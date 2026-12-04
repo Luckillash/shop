@@ -64,7 +64,7 @@ Hay **una fila por intento de pago**. Un pedido puede tener varias: rechazado �
 | `raw_response` | jsonb para auditar: `create` (url o `flowOrder`), `result` (respuesta de `commit` / `status` / `getStatus`, o los parámetros del retorno sin commit), `shop_reason` (`rejected` · `aborted` · `timeout` · `expired` · `gateway_error` · `mismatch`), `superseded_by` (intento que lo reemplazó), `refund` y `refund_status` |
 | `attempt` | Fase 6. Número de intento `n` del pedido (1, 2, …). unique (`order_id`, `attempt`) |
 | `reference` | Fase 6. `<order_number>-<n>` (D-013): `buy_order` de Webpay, `commerceOrder` de Flow, referencia de la transferencia. unique |
-| `confirming_until` | Fase 6. Lock de la BD mientras un proceso confirma el intento (`claim_payment`, 60 s). Respalda al lock de Redis (D-005) |
+| `confirming_until` | Fase 6. Lock de la BD mientras un proceso confirma el intento (`claim_payment`, 60 s). Es el único lock de confirmación (D-005, trampa 29) |
 
 Lo escribe **el backend con el cliente admin** (`service_role`): los clientes solo lo leen. Los intentos se crean con `start_payment_attempt` y el resultado se registra con `settle_payment` (ver [funciones](funciones-y-triggers.md)). Cuando `status` pasa a `paid`, el trigger **`sync_order_on_payment`** pasa el pedido de `pending` a `paid`.
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Borrador del agente (03-12-2026) que describe lo que hace la tienda hoy (cuentas e invitados en
 // Supabase, pagos en Webpay Plus y Flow, correos con Resend, sitio en Vercel, sin analítica ni
 // publicidad). NO es asesoría legal: un abogado debe revisarlo (Ley 19.628 y su reforma, Ley 21.719).
-// Si se agrega un servicio que recibe datos (analítica, newsletter, Redis con IP), actualizar aquí.
+// Si se agrega un servicio que recibe datos (analítica, newsletter), actualizar aquí.
 export default function PrivacyHelpPage() {
   const mail = <a href={`mailto:${STORE.contactEmail}`}>{STORE.contactEmail}</a>;
   return (

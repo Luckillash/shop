@@ -93,4 +93,4 @@ select p.*
 
 - Créala como función `search_products(q text)` con `security invoker` para respetar el RLS, o arma la consulta con `.textSearch('search_vector', q, { type: 'websearch', config: 'spanish' })` (en ese caso sin trigramas).
 - El operador `%` y `similarity` están en el esquema `extensions` en Supabase: califícalos (`extensions.similarity`) o agrega `extensions` al `search_path` de la función.
-- *Búsquedas populares* (chips) en Sin resultados: una lista fija por ahora. Opcional: contarlas en Redis.
+- *Búsquedas populares* (chips) en Sin resultados: una lista fija.

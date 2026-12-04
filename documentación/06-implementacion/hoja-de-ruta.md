@@ -78,7 +78,7 @@ Se hacen cuando se cumple su condición. Ninguno bloquea la compra. También est
 | ✅ Flow: create → confirmación → retorno → resultado (sin túnel en local, D-024) | [pagos-flow.md](pagos-flow.md) |
 | ✅ Transferencia + cron de vencimiento (M4, Vercel Cron, D-021) | [pago-transferencia.md](pago-transferencia.md) |
 | ✅ Confirmación, Pago rechazado, Flow no completado, Transferencia pendiente (+ confirmando, vencido, reembolsado) | [04-diseno/estados-y-mensajes.md](../04-diseno/estados-y-mensajes.md) |
-| ✅ Locks en Redis para el commit (D-005), fail-open con respaldo en la BD | [02-arquitectura/renderizado-y-cache.md](../02-arquitectura/renderizado-y-cache.md#rol-de-redis) |
+| ✅ Lock de confirmación en la BD para el commit (`claim_payment`, D-005) | [03-base-de-datos/funciones-y-triggers.md](../03-base-de-datos/funciones-y-triggers.md#intentos-de-pago-fase-6-migración-payments_attempts_m4) |
 | ✅ Reintentar / cambiar de medio sobre el mismo pedido; B13 con reembolso + alerta (D-020) | [checkout-y-pedidos.md](checkout-y-pedidos.md) |
 | ✅ Fuera de la fase: túnel o despliegue para `urlConfirmation` (probada en `audazia.dev`, 25-10-2026) y confirmación manual de transferencias (administración, 7.4) | — |
 
@@ -107,7 +107,7 @@ Todo lo que falta para abrir la tienda, por bloque. Los pasos detallados están 
 
 **Orden mínimo:** páginas legales y de ayuda → datos reales → proveedores en producción → Supabase y servidor de producción → verificación con una compra real.
 
-**Estado del sitio (03-12-2026):** `audazia.dev` con la 7.8 desplegada (commit `b24396d`). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, sin Redis, cron diario (Hobby). Datos de prueba sin cambios desde el 28-10-2026: 51 usuarios (8 con correo y 43 anónimos), pedidos 1001–1048 (no hay 1037; el próximo es el 1049), 0 reseñas. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
+**Estado del sitio (03-12-2026):** `audazia.dev` con la 7.8 desplegada (commit `b24396d`). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, rate limiting en la BD (M14, 03-12-2026), cron diario (Hobby). Datos de prueba sin cambios desde el 28-10-2026: 51 usuarios (8 con correo y 43 anónimos), pedidos 1001–1048 (no hay 1037; el próximo es el 1049), 0 reseñas. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
 
 ### Tareas del dueño
 
@@ -184,13 +184,12 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 
 | Qué | Prioridad |
 |---|---|
-| **Variables de producción que faltan:** `REDIS_URL`, credenciales de producción de Webpay y Flow, llave de Resend de producción; cuando las apruebes, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18) | 🔴 |
-| **Redis en producción** (Upstash desde el Marketplace de Vercel, o Redis Cloud): sin él, el rate limiting del login, el cupón, los invitados, los pedidos, los reintentos y las opiniones deja pasar todo (fail-open, D-005) | 🔴 |
-| Comprobar que la plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP) cuando haya Redis | 🔴 |
+| **Variables de producción que faltan:** credenciales de producción de Webpay y Flow, llave de Resend de producción; cuando las apruebes, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18) | 🔴 |
+| Comprobar que la plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP) | 🔴 |
 | **Cron:** ✅ corre a diario con 200 (T11, 03-12-2026); con Pro, volver a cada 10 min. Mientras siga en Hobby, un pedido abandonado retiene stock hasta ~24 h | 🔴 |
 | **Pagos en sandbox sobre un sitio público:** no anunciar el sitio hasta tener las credenciales de producción | 🔴 |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay más de una instancia | 🟠 |
-| **Monitoreo:** `/api/health` en un servicio de uptime (cuando haya Redis; hoy responde 503) y revisar *Observability* de Vercel después de las primeras compras | 🟠 |
+| **Monitoreo:** revisar *Observability* de Vercel después de las primeras compras (y, si se quiere, un servicio de uptime sobre la página de inicio) | 🟠 |
 | `get_advisors` (seguridad y rendimiento) justo antes de publicar | 🟠 |
 
 ### Verificación final (antes de abrir)
@@ -202,7 +201,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | **Compra real con Flow** (con la `urlConfirmation` de producción) y una **transferencia** confirmada desde la administración | 👥 | 🔴 |
 | Casos de pago en producción: aprobado, rechazado, abortado, timeout, recarga del retorno y pago tardío (✅ en integración/sandbox) | 🤖 | 🔴 |
 | Compra como invitado y con cuenta, en escritorio y en un celular real; un correo de transferencia llega con la llave de producción | 👥 | 🔴 |
-| Rate limiting con Redis: el cupón inexistente número 11 en 10 minutos queda bloqueado | 🤖 | 🔴 |
+| Rate limiting en producción (M14): el cupón inexistente número 11 en 10 minutos queda bloqueado | 🤖 | 🔴 |
 | Seed de prueba fuera de la base de producción y caché de Next invalidada después de cargar el catálogo real (trampa 47) | 🤖 | 🔴 |
 | Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
 | Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px | 👥 | 🟠 |
@@ -227,7 +226,7 @@ Se hacen cuando se cumple su condición o cuando el dueño las pida. Ninguna blo
 | Favorito pendiente al crear una cuenta nueva (con la confirmación de correo se pierde; se podría llevar en el enlace) | — | 7.5, D-030 |
 | Aviso *Te avisamos si baja de precio o se agota* en Favoritos | Necesita proveedor de correo (como 7c) | 7.5 |
 | Newsletter: leer `profiles.newsletter_opt_in_at` y poner el enlace para darse de baja en cada envío | Cuando haya proveedor (7c) | 7.5, B21 |
-| Moderar opiniones sin entrar a Supabase (hoy `is_published = false` a mano e invalidar `reviews:<productId>` y `products`, por ejemplo con `invalidate_by_tags`). Con Redis, el límite de 10 opiniones por hora empieza a valer | — | 7.6, D-031 |
+| Moderar opiniones sin entrar a Supabase (hoy `is_published = false` a mano e invalidar `reviews:<productId>` y `products`, por ejemplo con `invalidate_by_tags`) | — | 7.6, D-031 |
 | *Ver todas las opiniones* (paginación) con más de 10 por producto; responder una opinión | Sin diseño | 7.6, D-031 |
 | Orden *Más vendidos* en el Listado (necesita una vista o función con las unidades por producto) | Cuando haya ventas reales | 7.7, D-032 |
 | Ranking al instante después de un pago: invalidar un tag propio (`best-sellers`), no `products` | — | 7.7, D-032 |

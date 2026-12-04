@@ -1,9 +1,9 @@
 ---
 title: "Variables de entorno"
 description: "Todas las variables de entorno, actuales y previstas: para qué sirven, si son públicas o secretas, sus valores de desarrollo, cómo quedaron en Vercel (proyecto, secretas *sensitive*, Preview) y el problema de .gitignore con .env.example."
-keywords: ["env", ".env.local", ".env.example", "variables de entorno", "REDIS_URL", "SUPABASE", "SERVICE_ROLE", "WEBPAY", "FLOW", "CRON_SECRET", "NEXT_PUBLIC", "secretos", "vercel", "sensitive", "preview"]
+keywords: ["env", ".env.local", ".env.example", "variables de entorno", "SUPABASE", "SERVICE_ROLE", "WEBPAY", "FLOW", "CRON_SECRET", "NEXT_PUBLIC", "secretos", "vercel", "sensitive", "preview"]
 related: ["01-fundamentos/entorno-local.md", "06-implementacion/integrar-supabase.md", "07-referencia/checklist-produccion.md", "06-implementacion/hoja-de-ruta.md"]
-source: [".env.example", ".gitignore", "src/lib/redis.ts", "src/lib/payments/config.ts", "src/lib/email/send.ts"]
+source: [".env.example", ".gitignore", "src/lib/supabase/admin.ts", "src/lib/rate-limit-server.ts", "src/lib/payments/config.ts", "src/lib/email/send.ts"]
 estado: "vigente"
 ---
 
@@ -15,10 +15,9 @@ estado: "vigente"
 
 | Variable | Estado | Pública | Valor de desarrollo | Uso |
 |---|---|---|---|---|
-| `REDIS_URL` | ✅ en uso | No | `redis://localhost:6379` (es también el valor por defecto en el código) | `src/lib/redis.ts` |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ en uso | Sí | `https://nswchmyzgcutyehhuche.supabase.co` | Clientes de Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✅ en uso | Sí | MCP `supabase` → `get_publishable_keys` (`sb_publishable_…`) | `src/lib/supabase/config.ts`: clientes público y de usuario, y el proxy |
-| `SUPABASE_SECRET_KEY` | ✅ en uso (verificada el 2026-10-23) | **No (secreta)** | Dashboard → Project Settings → API Keys (`sb_secret_…`; la legacy `service_role` también sirve) | `src/lib/supabase/admin.ts`: pasarelas y crons |
+| `SUPABASE_SECRET_KEY` | ✅ en uso (verificada el 2026-10-23) | **No (secreta)** | Dashboard → Project Settings → API Keys (`sb_secret_…`; la legacy `service_role` también sirve) | `src/lib/supabase/admin.ts`: pasarelas, crons y el rate limiting (`src/lib/rate-limit-server.ts` llama con ella a `rate_limit_count`, `rate_limit_hit` y `purge_rate_limits`, M14). Si falta o falla, el rate limiting es fail-open: deja pasar y escribe `[rate-limit]` en el log (D-005) |
 | `NEXT_PUBLIC_SITE_URL` | ✅ en uso (fase 6) | Sí | `http://localhost:3310` (el puerto de `next start`; con túnel, su URL) | `return_url` de Webpay, `urlReturn`/`urlConfirmation`/`urlCallBack` de Flow, enlaces de los correos, destino de los 303 de los retornos. Queda fija en el build |
 | `WEBPAY_ENV` | ✅ en uso | No | `integration` | Elige el host de Transbank (`production` → `webpay3g.transbank.cl`) |
 | `WEBPAY_COMMERCE_CODE` | ✅ en uso | No | `597055555532` | Header `Tbk-Api-Key-Id` |
@@ -48,13 +47,13 @@ Primer despliegue: 25-10-2026 (`dpl_4JNAArWFKKNiZ4cWJdupzYwedcCS`, commit `e7a05
 | Git | `Luckillash/shop`, rama de producción `main`: **cada push a `main` despliega** |
 | Dominios | `audazia.dev` (producción, HTTPS de Vercel) y `www.audazia.dev` → 308 a `audazia.dev` |
 | Región de las funciones | `iad1` (Washington). Falta compararla con la región de Supabase ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)) |
-| Variables (Production y Preview) | 19, copiadas de `.env.local` salvo: `NEXT_PUBLIC_SITE_URL=https://audazia.dev`, un `CRON_SECRET` propio (distinto del local) y **sin** `REDIS_URL` (sin Redis el rate limiting es fail-open, D-005, y `/api/health` responde 503) |
+| Variables (Production y Preview) | 19, copiadas de `.env.local` salvo: `NEXT_PUBLIC_SITE_URL=https://audazia.dev` y un `CRON_SECRET` propio (distinto del local) |
 | Secretas | `SUPABASE_SECRET_KEY`, `WEBPAY_API_KEY`, `FLOW_SECRET_KEY`, `CRON_SECRET` y `RESEND_API_KEY` se cargaron como *sensitive*: **no se pueden volver a leer** desde Vercel. Para disparar el cron a mano (o para `pg_cron`, D-021) hay que generar un `CRON_SECRET` nuevo, cargarlo y redesplegar |
 | Sin definir todavía | `BEST_SELLERS_SINCE` (al lanzar, con la fecha de lanzamiento, por ejemplo `2026-11-15T00:00:00-03:00`; T17) y `ANON_CLEANUP_ENABLED` (`true` borra cada día hasta 500 invitados sin pedidos con 30 días sin actividad; T18). Las dos se aplican recién en el próximo deploy. Ver las [tareas del dueño](../06-implementacion/hoja-de-ruta.md#tareas-del-dueño) |
 
 - **`NEXT_PUBLIC_SITE_URL` de Preview apunta a producción.** En un despliegue de preview, el `return_url` de Webpay, `urlReturn`/`urlConfirmation` de Flow y los enlaces de los correos van a `audazia.dev`, no al preview. Si se van a probar pagos en previews: sacar la variable de Preview y hacer que el código use `VERCEL_URL` (o la URL del branch) cuando falte. Si no, se puede dejar así.
 - **Resend de producción:** en Vercel quedó la llave local (`almacen-local`), que comparte la llave entre el equipo del dueño y producción. Falta la llave `almacen-produccion` (*Sending access* solo para `mail.audazia.dev`): la crea el dueño en Resend → *API Keys* y la carga **él mismo** en Vercel (`RESEND_API_KEY`, Production), para que no pase por el chat. Después, redesplegar y comprobar con un pedido por transferencia que llega el correo.
-- **Para producción** también faltan `REDIS_URL` y las credenciales de producción de Webpay (`WEBPAY_ENV=production`, `WEBPAY_COMMERCE_CODE`, `WEBPAY_API_KEY`) y Flow (`FLOW_API_URL=https://www.flow.cl/api`, `FLOW_API_KEY`, `FLOW_SECRET_KEY`). Ver el [checklist de producción](checklist-produccion.md).
+- **Para producción** también faltan las credenciales de producción de Webpay (`WEBPAY_ENV=production`, `WEBPAY_COMMERCE_CODE`, `WEBPAY_API_KEY`) y Flow (`FLOW_API_URL=https://www.flow.cl/api`, `FLOW_API_KEY`, `FLOW_SECRET_KEY`). Ver el [checklist de producción](checklist-produccion.md).
 
 ## Reglas
 

@@ -19,7 +19,6 @@ estado: "vigente"
 | UI | React / React DOM | `19.3.0` |
 | Lenguaje | TypeScript (`strict: true`) | `^5` |
 | Estado del cliente | Zustand (+ `persist`) | `^5.0.16` |
-| Caché y datos rápidos | `redis` (cliente oficial de Node) | `^6.3.0` |
 | Protección de módulos de servidor | `server-only` | `^0.0.1` |
 | Linter | ESLint 9 (flat config) + `eslint-config-next` | `^9` / `16.4.2` |
 | Tests | Vitest + `@vitejs/plugin-react` + jsdom + Testing Library | `^5.0.5` / `^6.1.2` / `^30.1.3` / `@testing-library/react ^16.3.3` |
@@ -58,7 +57,7 @@ Antes de escribir código de Next.js, lee la guía correspondiente en `node_modu
 | `router.refresh()` desde el cliente | **`refresh()`** de `next/cache`, dentro de una Server Action |
 | `cookies()`, `headers()`, `params`, `searchParams` síncronos | **Todos son async**: `await cookies()`, `const { slug } = await params` |
 | `cookies()` dentro de una función cacheada | Lanza un error. Lee el valor fuera y pásalo como argumento, o usa **`'use cache: private'`** |
-| Para forzar que una ruta sea dinámica | `await connection()` de `next/server` (ver `src/app/api/health/route.ts`) |
+| Para forzar que una ruta sea dinámica | `await connection()` de `next/server` (ver `createSupabaseServer()` en `src/lib/supabase/server.ts`) |
 | Tipos de props escritos a mano | Helpers globales **`PageProps<'/ruta/[slug]'>`** y **`LayoutProps<'/'>`** (se generan con `next dev`/`build`) |
 | `next lint` | Eliminado. Se usa `npm run lint`, que ejecuta `eslint` |
 | Webpack por defecto | Turbopack por defecto en `dev` y `build` |

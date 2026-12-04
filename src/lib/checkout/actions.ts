@@ -7,8 +7,8 @@ import { normalizeCouponCode } from "@/lib/cart/coupon";
 import { syncUserCart } from "@/lib/cart/server";
 import { sanitizeLines } from "@/lib/cart/snapshot";
 import { startPaymentOrRedirect } from "@/lib/payments/start";
-import { getRedis } from "@/lib/redis";
-import { createRateLimiter, ORDER_RATE_LIMIT } from "@/lib/rate-limit";
+import { ORDER_RATE_LIMIT } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { CartItem } from "@/store/cart-store";
 import {
@@ -31,7 +31,6 @@ import {
 // sesión (normal o anónima) y a validar todo: lo que manda el cliente no es confiable.
 // Contacto y Despacho no crean el pedido; Pago sincroniza cart_items y llama a place_order.
 
-const rateLimiter = createRateLimiter(getRedis);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SESSION_EXPIRED = "Tu sesión terminó. Vuelve a ingresar o compra como invitado para continuar.";

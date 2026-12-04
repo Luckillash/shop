@@ -71,7 +71,7 @@ Pasos para `token_ws`:
 
 1. Busca `payments` con `provider = 'webpay'` y `provider_payment_id = token` (cliente admin). Si no existe → 404 a una página de error.
 2. Si ya **no** está `pending` (recarga o doble envío) → redirige al resultado sin hacer commit.
-3. Lock: `SET lock:pay:webpay:<token> 1 NX EX 60`. Si no lo obtienes, espera o redirige a una página que consulte el estado.
+3. Lock de la BD: `claim_payment(payment_id, 60)` (pone `confirming_until`). Si devuelve `false`, otro proceso lo está confirmando: redirige a una página que consulte el estado.
 4. `commitTransaction(token)`. Si falla por red, usa `getTransactionStatus` para decidir.
 5. Verifica que `amount` y `buy_order` de la respuesta coincidan con el pago esperado.
 6. `update payments set status, raw_response = <respuesta>` → si es `paid`, el trigger pasa el pedido a `paid`.
@@ -96,7 +96,7 @@ La Confirmación muestra el medio con `payment_type_code` (`VD` = débito, `VN` 
 | Crear el intento (`start_payment_attempt` → create → guarda el token) | `startAttempt` en `src/lib/payments/service.ts` |
 | Formulario POST con `token_ws` | `src/components/payment/webpay-redirect.tsx` (lo usan el checkout y *Elige cómo pagar*) |
 | Retorno GET/POST → 303 | `src/app/api/pagos/webpay/retorno/route.ts` |
-| Commit con lock (Redis fail-open + `claim_payment`), fallback a `status`, verificación de monto, `buy_order` y `session_id`, B13 | `reconcileWebpay` en `service.ts` |
+| Commit con lock (`claim_payment`, el único lock de confirmación), fallback a `status`, verificación de monto, `buy_order` y `session_id`, B13 | `reconcileWebpay` en `service.ts` |
 
 Diferencias con la propuesta de arriba:
 - `session_id` = `orders.id`; `buy_order` = `payments.reference` (`1020-1`). El intento se busca por el token (`commit`, `TBK_TOKEN`) o por `TBK_ORDEN_COMPRA` (timeout), y se comprueba que `TBK_ID_SESION` sea el pedido.

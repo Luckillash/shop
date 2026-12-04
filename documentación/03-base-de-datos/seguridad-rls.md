@@ -11,7 +11,7 @@ estado: "definido"
 
 > **Úsalo cuando:** una consulta devuelve vacío o falla por permisos, o vas a agregar una tabla o política.
 
-Las 17 tablas tienen RLS activado. **Sin una política que lo permita, no se puede acceder**: una consulta del cliente devuelve 0 filas, sin error. Si ves resultados vacíos inesperados, revisa esta tabla antes de buscar un bug en el código.
+Las 20 tablas tienen RLS activado. **Sin una política que lo permita, no se puede acceder**: una consulta del cliente devuelve 0 filas, sin error. Si ves resultados vacíos inesperados, revisa esta tabla antes de buscar un bug en el código.
 
 ## Matriz de permisos
 
@@ -38,6 +38,7 @@ L = lectura · E = escritura (insert/update/delete) · "propio" = `user_id = aut
 | `payment_alerts` | — | — | L / actualiza (`resolved_at`) | Fase 6. El backend inserta con `service_role`. La 7.4 la resuelve con `admin_resolve_alert` (M9), que además deja el evento en el pedido |
 | `order_events` | — | — | L | M8 (fase 7). Escribe el trigger `log_order_event` (`security definer`) o el backend con `service_role`. Verificado con la sesión de `prueba.fase5` antes de ser admin: 0 filas. Desde la 7.4 la administración lo lee con la sesión del admin |
 | `reviews` | L publicadas | L publicadas + propias · insert con un pedido `delivered` del producto y sin sesión anónima (M11) · update/delete propias | todo | `guard_review_publication` protege `is_published`. Grant por columna (M11): insert de `product_id`, `rating`, `title`, `body`; update de `rating`, `title`, `body`. La firma la pone `set_review_author` |
+| `rate_limits` | — | — | — | M14 (03-12-2026). RLS activado y **sin políticas**; además `revoke all` a `anon` y `authenticated`. Solo la usa el backend con `service_role`, a través de `rate_limit_count`, `rate_limit_hit` y `purge_rate_limits` |
 
 `service_role` salta RLS en todas las tablas.
 
@@ -47,7 +48,7 @@ L = lectura · E = escritura (insert/update/delete) · "propio" = `user_id = aut
 - Las políticas de `cart_items`, `order_items` y `payments` usan `exists (…)` contra la tabla padre para comprobar el dueño.
 - Las funciones `security definer` llevan `set search_path = ''`.
 - **Una sola política permisiva por rol y acción.** La gestión del admin se escribe como políticas `insert`/`update`/`delete` separadas (por ejemplo, `categories: admin inserta`), no como `FOR ALL`. Si fuera `FOR ALL`, se sumaría a la política de lectura y Postgres evaluaría las dos en cada `SELECT` (aviso *multiple_permissive_policies* del advisor). En `addresses` hay una sola política de lectura (`dueño o admin lee`) y tres de escritura solo para el dueño.
-- **Permisos de funciones:** las funciones de trigger `security definer` (`handle_new_user`, `sync_order_on_payment`, `log_order_event`) no tienen `EXECUTE` para `anon` ni `authenticated`, así que no se pueden llamar como RPC. `is_admin` sí lo tiene, porque las políticas la llaman también para `anon`. `place_order` y `cancel_order` solo para `authenticated` y `service_role`. `validate_coupon` solo para `service_role` (D-019): con `EXECUTE` para `anon`, cualquiera podría probar códigos por `/rest/v1/rpc` sin el rate limiting de la app. `best_selling_products` (M12, D-032) también solo para `service_role`, y es `security invoker`: `anon` no lee `order_items` ni `orders`, así que el Inicio la llama desde el servidor con la llave secreta en vez de abrirla como `security definer` (verificado el 28-10-2026: `anon` y `authenticated` reciben *permission denied*; sin avisos nuevos en el advisor). `delete_stale_anonymous_users` (M13, D-033) es `security definer` porque borra de `auth.users`, con `EXECUTE` solo para `service_role` (verificado el 28-10-2026 simulando `anon` y `authenticated`: *permission denied*; el advisor no la marca).
+- **Permisos de funciones:** las funciones de trigger `security definer` (`handle_new_user`, `sync_order_on_payment`, `log_order_event`) no tienen `EXECUTE` para `anon` ni `authenticated`, así que no se pueden llamar como RPC. `is_admin` sí lo tiene, porque las políticas la llaman también para `anon`. `place_order` y `cancel_order` solo para `authenticated` y `service_role`. `validate_coupon` solo para `service_role` (D-019): con `EXECUTE` para `anon`, cualquiera podría probar códigos por `/rest/v1/rpc` sin el rate limiting de la app. `best_selling_products` (M12, D-032) también solo para `service_role`, y es `security invoker`: `anon` no lee `order_items` ni `orders`, así que el Inicio la llama desde el servidor con la llave secreta en vez de abrirla como `security definer` (verificado el 28-10-2026: `anon` y `authenticated` reciben *permission denied*; sin avisos nuevos en el advisor). `delete_stale_anonymous_users` (M13, D-033) es `security definer` porque borra de `auth.users`, con `EXECUTE` solo para `service_role` (verificado el 28-10-2026 simulando `anon` y `authenticated`: *permission denied*; el advisor no la marca). `rate_limit_count`, `rate_limit_hit` y `purge_rate_limits` (M14, D-005) son `security definer` (la tabla `rate_limits` no tiene políticas) con `EXECUTE` solo para `service_role`: si `anon` pudiera llamarlas, podría inflar o borrar los contadores de otros.
 
 ### Avisos aceptados del advisor de seguridad
 
@@ -55,6 +56,7 @@ L = lectura · E = escritura (insert/update/delete) · "propio" = `user_id = aut
 |---|---|
 | `is_admin()` ejecutable por `anon` y `authenticated` | Las políticas de lectura del catálogo la llaman para `anon`; sin `EXECUTE`, el catálogo fallaría. Solo devuelve `true`/`false` del propio usuario |
 | `place_order` y `cancel_order` ejecutables por `authenticated` | Son la API del checkout. Validan el dueño y el estado por dentro |
+| `rate_limits` con RLS y sin políticas (`rls_enabled_no_policy`, nivel INFO, visto el 03-12-2026) | Es intencional (M14): nadie fuera de `service_role` debe leerla ni escribirla |
 
 ## Storage
 

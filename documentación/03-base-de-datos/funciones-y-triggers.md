@@ -1,7 +1,7 @@
 ---
 title: "Funciones RPC y triggers: place_order, cancel_order, is_admin y automatismos"
 description: "Contrato exacto de place_order y cancel_order (parámetros, validaciones, efectos, errores, permisos), is_admin, y qué hace cada trigger del esquema."
-keywords: ["place_order", "cancel_order", "rpc", "is_admin", "trigger", "handle_new_user", "sync_order_on_payment", "set_order_status_timestamps", "protect_profile_role", "guard_review_publication", "ensure_single_default_address", "set_updated_at", "security definer"]
+keywords: ["place_order", "cancel_order", "rpc", "is_admin", "trigger", "handle_new_user", "sync_order_on_payment", "set_order_status_timestamps", "protect_profile_role", "guard_review_publication", "ensure_single_default_address", "set_updated_at", "security definer", "rate_limit_count", "rate_limit_hit", "purge_rate_limits"]
 related: ["03-base-de-datos/tablas-pedidos-y-pagos.md", "05-dominio/ciclo-de-vida-del-pedido.md", "06-implementacion/checkout-y-pedidos.md"]
 source: ["03-base-de-datos/sql/ecommerce_schema.sql §2, §9, §10, §11"]
 estado: "vigente"
@@ -119,6 +119,20 @@ La app la llama desde `getBestSellers(since, 4)` en `src/lib/catalog/queries.ts`
 - Valida `p_inactive_days >= 1` y `p_limit` entre 1 y 1000 (si no, `raise exception`).
 - Probada el 28-10-2026 en una transacción revertida con 8 casos (ver D-033 y `sql/2026-10-28_anon_cleanup_m13.sql`).
 
+## Rate limiting (M14, D-005)
+
+Las tres son `security definer`, `search_path = ''` y **solo `service_role`** (revocado a `public`, `anon` y `authenticated`). Trabajan sobre la tabla [`rate_limits`](modelo-de-datos.md#tabla-rate_limits-m14) (ventana fija). Migración `rate_limits_m14` (03-12-2026), archivo `sql/2026-12-03_rate_limits_m14.sql`. Las llama `src/lib/rate-limit-server.ts` con `createSupabaseAdmin()`.
+
+### `rate_limit_count(p_key text) → int`
+- `stable`. Intentos de la ventana abierta de `p_key`; `0` si no hay fila o ya venció. La usa `rateLimiter.isLimited` (límite alcanzado si el total es `>=` al de la regla); no cuenta un intento.
+
+### `rate_limit_hit(p_key text, p_window_seconds int) → int`
+- `volatile`. Suma 1 y devuelve el total de la ventana, en una sola sentencia (`insert … on conflict (key) do update`): es atómica ante intentos simultáneos. Si no hay fila, la crea con `hits = 1` y `expires_at = now() + p_window_seconds`; si la ventana venció, abre una nueva desde 1. La usa `rateLimiter.hit`.
+- Valida `p_key` (no vacía, máx. 200 caracteres) y `p_window_seconds` entre 1 y 86400 (si no, `raise exception`).
+
+### `purge_rate_limits() → int`
+- `volatile`. Borra las filas con `expires_at <= now()` y devuelve cuántas. La llama el cron diario (`purgeRateLimits()`, trabajo `limpiar-rate-limits` de `/api/cron/expirar-pedidos`).
+
 ## `validate_coupon(p_code text, p_subtotal numeric, p_user_id uuid = null) → table (code, discount, description)`
 
 `security definer`, `stable`, `search_path = ''`. **Solo `service_role`** tiene `EXECUTE` (D-019). Migración M3, fase 4 (2026-10-24).
@@ -137,7 +151,7 @@ Las tres son `security definer`, `search_path = ''` y **solo `service_role`** (l
 - Marca `failed` los intentos `pending` anteriores (`raw_response.superseded_by = n`), cambia `orders.payment_method` y `expires_at` (D-023) e inserta el intento `pending` con `amount = orders.total` y `reference = <order_number>-<n>`. En transferencia, `provider_payment_id = reference`.
 
 ### `claim_payment(p_payment_id uuid, p_seconds int = 60) → boolean`
-- Lock de la BD: pone `confirming_until = now() + p_seconds` solo si el intento sigue `pending` y nadie lo tiene (o venció). `false` = otro proceso lo está confirmando, o ya no está pendiente.
+- Lock de la BD: pone `confirming_until = now() + p_seconds` solo si el intento sigue `pending` y nadie lo tiene (o venció). `false` = otro proceso lo está confirmando, o ya no está pendiente. Es el único lock de confirmación (D-005, trampa 29).
 
 ### `settle_payment(p_payment_id uuid, p_status payment_status, p_raw jsonb) → table (changed, payment_state, order_state, other_paid)`
 - Idempotente. Transiciones: `pending → paid | failed` y `failed → paid` (Flow puede cobrar un intento reemplazado). Libera `confirming_until`.

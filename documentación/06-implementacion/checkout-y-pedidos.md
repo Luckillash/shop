@@ -80,5 +80,5 @@ Notas:
 
 ## Seguridad
 - Toda acción vuelve a verificar la sesión con `getClaims()`.
-- Rate limiting en `placeOrderAndPay` (Redis), para que nadie bloquee stock en masa creando pedidos.
+- Rate limiting en `placeOrderAndPay` (tabla `rate_limits` de PostgreSQL, M14), para que nadie bloquee stock en masa creando pedidos.
 - Los errores de `place_order` se pueden mostrar, porque están pensados para el usuario. Otros errores de la BD no: registra el detalle y muestra un mensaje genérico.

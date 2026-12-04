@@ -930,6 +930,24 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          expires_at: string
+          hits: number
+          key: string
+        }
+        Insert: {
+          expires_at: string
+          hits: number
+          key: string
+        }
+        Update: {
+          expires_at?: string
+          hits?: number
+          key?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           author_commune: string | null
@@ -1137,6 +1155,12 @@ export type Database = {
           p_shipping_method: string
         }
         Returns: string
+      }
+      purge_rate_limits: { Args: never; Returns: number }
+      rate_limit_count: { Args: { p_key: string }; Returns: number }
+      rate_limit_hit: {
+        Args: { p_key: string; p_window_seconds: number }
+        Returns: number
       }
       search_products: {
         Args: { max_results?: number; q: string }

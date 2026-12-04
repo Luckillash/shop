@@ -1,7 +1,7 @@
 ---
 title: "Guía: carro, drawer y cupón"
-description: "Cómo está implementado el carro (store de Zustand, drawer, página /carro, Carro vacío), cómo se valida contra la base de datos y cómo se aplica el cupón con validate_coupon y rate limiting en Redis."
-keywords: ["carro", "carrito", "drawer", "zustand", "cupón", "validate_coupon", "aplicar cupón", "FreeShippingBar", "refreshCart", "applyCoupon", "syncCart", "carro vacío", "rate limiting", "deshacer"]
+description: "Cómo está implementado el carro (store de Zustand, drawer, página /carro, Carro vacío), cómo se valida contra la base de datos y cómo se aplica el cupón con validate_coupon y rate limiting en PostgreSQL."
+keywords: ["carro", "carrito", "drawer", "zustand", "cupón", "validate_coupon", "aplicar cupón", "FreeShippingBar", "refreshCart", "applyCoupon", "syncCart", "carro vacío", "rate limiting", "rate_limits", "deshacer"]
 related: ["02-arquitectura/estado-del-cliente.md", "03-base-de-datos/tablas-pedidos-y-pagos.md", "04-diseno/templates.md", "02-arquitectura/decisiones.md"]
 source: ["src/store/", "src/lib/cart/", "src/components/cart/", "src/app/(tienda)/carro/page.tsx", "03-base-de-datos/sql/ecommerce_schema.sql §11"]
 estado: "vigente (fase 4, 2026-10-24)"
@@ -22,7 +22,8 @@ estado: "vigente (fase 4, 2026-10-24)"
 | Filas de la BD → snapshot, saneo de lo que manda el cliente, subtotal del servidor | `src/lib/cart/snapshot.ts` | Puro |
 | Código del cupón y mensajes | `src/lib/cart/coupon.ts` | Puro |
 | `refreshCart`, `applyCoupon` | `src/lib/cart/actions.ts` | Server Actions (solo leen) |
-| Rate limiting (Redis, fail-open) | `src/lib/rate-limit.ts` | Puro (el cliente Redis se inyecta) |
+| Rate limiting (reglas, fail-open) | `src/lib/rate-limit.ts` | Puro (el cliente se inyecta) |
+| Rate limiting (cliente real: RPC `rate_limit_count` y `rate_limit_hit`, M14) | `src/lib/rate-limit-server.ts` | `server-only`, con `service_role` |
 | Drawer | `src/components/cart/cart-drawer.tsx` | Client, en el layout `(tienda)` |
 | Lista con *Eliminar* + *Deshacer* | `src/components/cart/cart-lines.tsx` | Client |
 | Carro y Carro vacío | `src/components/cart/cart-view.tsx` | Client |
@@ -99,9 +100,9 @@ El código queda en el store (`couponCode`). El descuento se recalcula en cada `
 
 Botón: *Aplicar cupón* → *Aplicando* (`Button loading`). Con un cupón aplicado: *Cupón BIENVENIDA10 aplicado · 10% en tu primera compra* + *Quitar cupón*; en el resumen, *Cupón BIENVENIDA10 −$2.498*.
 
-### Rate limiting y Redis caído
+### Rate limiting si la BD no responde
 
-`createRateLimiter(getRedis)` es **fail-open**: si Redis no responde en 500 ms, deja pasar y registra `[rate-limit] Redis no disponible, se deja pasar`. Se eligió así porque lo crítico (cupón, stock, total) lo vuelve a validar PostgreSQL. Con Redis caído, `getRedis()` rechaza al instante (trampa 53), así que el cupón no se demora; el timeout de 500 ms cubre el caso de un Redis que acepta la conexión pero no responde.
+Los contadores están en la tabla `rate_limits` de PostgreSQL (M14, ventana fija; ver [modelo de datos](../03-base-de-datos/modelo-de-datos.md#tabla-rate_limits-m14)). `rateLimiter` (`src/lib/rate-limit-server.ts`) llama a `rate_limit_count` para saber si ya se alcanzó el límite y a `rate_limit_hit` para contar un intento, con el cliente de `service_role`. Es **fail-open**: si la RPC falla o no responde en 500 ms, deja pasar y registra `[rate-limit] no disponible, se deja pasar`. Se eligió así porque lo crítico (cupón, stock, total) lo vuelve a validar PostgreSQL de todos modos. El cron diario borra los contadores vencidos (`purge_rate_limits`).
 
 ## Sincronización
 
@@ -113,5 +114,5 @@ Decisión del 2026-10-24 (D-018): **en la fase 4 el carro vive solo en Zustand.*
 
 ## Pruebas
 
-- Unitarias: `cart-store.test.ts`, `src/lib/cart/*.test.ts`, `src/lib/rate-limit.test.ts` (cliente Redis falso, fail-open y timeout), `cart-lines.test.tsx` (stepper con tope y *Deshacer*), `variantDescription` en `variants.test.ts`.
+- Unitarias: `cart-store.test.ts`, `src/lib/cart/*.test.ts`, `src/lib/rate-limit.test.ts` (cliente falso que imita `rate_limit_count` y `rate_limit_hit`, fail-open y timeout), `cart-lines.test.tsx` (stepper con tope y *Deshacer*), `variantDescription` en `variants.test.ts`.
 - Navegador (`next start`, Edge por CDP): drawer desde la Ficha y desde la tarjeta, foco y Esc, clic en el velo, cupones (vacío, inexistente, mínimo no alcanzado, válido y recálculo al cambiar la cantidad), carro alterado en `localStorage` (precio y cantidad corregidos), *Deshacer* en el Carro vacío, migración desde la versión 0. A 390 px se capturó con un `<iframe>` servido desde `localhost` (trampas 49 y 52).

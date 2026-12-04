@@ -1,8 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { getRedis } from "@/lib/redis";
-import { clientIp, COUPON_RATE_LIMIT, createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, COUPON_RATE_LIMIT } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { CartItem } from "@/store/cart-store";
@@ -19,8 +19,6 @@ import { sanitizeLines, serverSubtotal } from "./snapshot";
 
 // Acciones del carro. Sin sesión el carro vive solo en Zustand y refreshCart/applyCoupon solo leen.
 // Con sesión, syncCart escribe cart_items (D-018); el checkout lo llama antes de place_order.
-
-const rateLimiter = createRateLimiter(getRedis);
 
 // Usuario de la sesión, verificado (getClaims). null sin sesión: el límite por usuario
 // del cupón lo revisa place_order.

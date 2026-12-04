@@ -1,7 +1,7 @@
 ---
 title: "Checklist para pasar a producción"
-description: "Lista de verificación antes de publicar la tienda, con los pasos de cada tarea: seguridad, Supabase (ajustes, base compartida, borrar datos de prueba), Redis, pagos (validación de Transbank, credenciales de Flow, Vercel Pro y cron), correos, datos legales, calidad y verificación final."
-keywords: ["producción", "checklist", "deploy", "lanzamiento", "seguridad", "validación transbank", "credenciales", "HTTPS", "advisors", "npm audit", "legal", "datos de prueba", "borrar pedidos", "redis", "vercel pro", "resend"]
+description: "Lista de verificación antes de publicar la tienda, con los pasos de cada tarea: seguridad, Supabase (ajustes, base compartida, borrar datos de prueba), pagos (validación de Transbank, credenciales de Flow, Vercel Pro y cron), correos, datos legales, calidad y verificación final."
+keywords: ["producción", "checklist", "deploy", "lanzamiento", "seguridad", "validación transbank", "credenciales", "HTTPS", "advisors", "npm audit", "legal", "datos de prueba", "borrar pedidos", "rate limiting", "vercel pro", "resend"]
 related: ["06-implementacion/hoja-de-ruta.md", "07-referencia/variables-de-entorno.md", "06-implementacion/pagos-webpay-plus.md", "06-implementacion/pagos-flow.md", "08-estado/avance.md"]
 source: ["../transbank/documentación/07-referencia/checklist-produccion.md", "../flow/documentación/07-referencia/checklist-produccion.md", "node_modules/next/dist/docs/01-app/02-guides/production-checklist.md", "pendientes de producción y del despliegue (consolidados el 2026-12-03)"]
 estado: "vigente"
@@ -11,17 +11,17 @@ estado: "vigente"
 
 > **Úsalo cuando:** te preparas para publicar o cierras una tarea de la [fase 8 de la hoja de ruta](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-). La hoja de ruta dice **qué** falta, quién y con qué prioridad; aquí están los **pasos**. Revisa también los checklists de Flow y Transbank (en `source`) y la guía `production-checklist.md` de Next.
 
-**Cuando el dueño termine algo**, que le avise al agente qué hizo (por ejemplo: *"Ya creé el Redis en Upstash; voy con un proyecto de Supabase nuevo"*). El agente vuelve a desplegar, comprueba cada punto y actualiza este checklist, la hoja de ruta, el avance y el registro de cambios.
+**Cuando el dueño termine algo**, que le avise al agente qué hizo (por ejemplo: *"Ya pasé a Vercel Pro; voy con un proyecto de Supabase nuevo"*). El agente vuelve a desplegar, comprueba cada punto y actualiza este checklist, la hoja de ruta, el avance y el registro de cambios.
 
 ## Seguridad
 - [ ] `SUPABASE_SECRET_KEY`, `WEBPAY_API_KEY`, `FLOW_SECRET_KEY`, `CRON_SECRET` y `RESEND_API_KEY` solo en el servidor, nunca con `NEXT_PUBLIC_`. En Vercel están como *sensitive* (no se pueden volver a leer).
 - [ ] `get_advisors` (security y performance) de Supabase sin errores, justo antes de publicar.
 - [ ] *Leaked password protection* activada en Supabase: *Authentication → Sign In / Providers → Email* (o *Password security*). Es el aviso `auth_leaked_password_protection` de los advisors.
 - [ ] *Secure password change* activada: *Authentication → Providers → Email*. Hoy Datos personales cambia la contraseña sin pedir la actual (así es el artboard, D-030). Con la opción activa, una sesión antigua debe volver a ingresar y la app ya muestra *Por seguridad, vuelve a ingresar con tu contraseña actual y cámbiala de nuevo.*
-- [ ] Captcha (Cloudflare Turnstile o hCaptcha) para crear cuentas y sesiones anónimas, en *Authentication → Sign In / Providers*. **Primero** el agente agrega `captchaToken` en `signInAnonymously` y `signUp`; si se activa antes, fallan. Protege también cuando Redis no está.
+- [ ] Captcha (Cloudflare Turnstile o hCaptcha) para crear cuentas y sesiones anónimas, en *Authentication → Sign In / Providers*. **Primero** el agente agrega `captchaToken` en `signInAnonymously` y `signUp`; si se activa antes, fallan. Protege también si el rate limiting no responde (es fail-open).
 - [ ] Todas las tablas nuevas tienen RLS y políticas.
-- [ ] Rate limiting en login, sesión anónima, cupón, pedidos, reintentos de pago y opiniones (✅ en el código; necesita Redis en producción: sin Redis deja pasar todo). Prueba: el cupón inexistente número 11 en 10 minutos queda bloqueado.
-- [ ] La plataforma sobrescribe `x-forwarded-for` (el rate limiting usa esa IP, `clientIp` toma la primera): enviar uno inventado a `audazia.dev` cuando haya Redis y comprobar que el límite igual se aplica.
+- [ ] Rate limiting en login, sesión anónima, cupón, pedidos, reintentos de pago y opiniones, en PostgreSQL (✅ en el código; migración M14 `rate_limits_m14` aplicada el 03-12-2026; usa `SUPABASE_SECRET_KEY`). Prueba en `audazia.dev` después del deploy: 11 cupones inexistentes seguidos (en menos de 10 minutos) → el 11.º queda bloqueado. Si no bloquea, buscar `[rate-limit]` en los logs (fail-open, D-005).
+- [ ] La plataforma sobrescribe `x-forwarded-for` (el rate limiting usa esa IP, `clientIp` toma la primera): repetir la prueba del cupón enviando uno inventado distinto en cada intento y comprobar que el límite igual se aplica.
 - [x] Confirmación de correo probada con un correo real (enlace → `/auth/confirm` → sesión iniciada). *Site URL* y *Redirect URLs* de Supabase con el dominio real ([autenticación](../02-arquitectura/autenticacion-y-autorizacion.md)). ✅ 25-10-2026 en `audazia.dev`, junto con *¿Olvidaste tu contraseña?*.
 - [x] `/api/cron/*` protegido con un secreto (`Authorization: Bearer CRON_SECRET`, 401 sin él). `CRON_SECRET` de producción cargado en Vercel (25-10-2026), distinto del local.
 - [ ] `npm audit` revisado: hay 5 vulnerabilidades *high* en las dependencias de la plantilla; no se aplicó `--force`.
@@ -33,7 +33,7 @@ estado: "vigente"
 - [ ] **Decidir si producción tiene un proyecto propio.** Hoy `nswchmyzgcutyehhuche` es el de desarrollo y el de `audazia.dev`: lo que se prueba en local se ve en producción.
   - Opción a: un proyecto de Supabase nuevo para producción. Ejecutar `ecommerce_schema.sql` completo (es idempotente; ver [migraciones](../03-base-de-datos/migraciones-y-seed.md)), cargar el catálogo real, configurar Auth (URL, SMTP, plantillas, anónimos) y cambiar las variables `*SUPABASE*` en Vercel. El de ahora queda para el desarrollo.
   - Opción b: seguir con uno solo. Antes de abrir, borrar los datos de prueba (abajo) y dejar de probar contra él (o usar las ramas de Supabase).
-- [ ] Migraciones aplicadas y documentadas (M1–M4 y M6–M13 ✅; falta M5 con los filtros Tipo y Color).
+- [ ] Migraciones aplicadas y documentadas (M1–M4 y M6–M14 ✅; falta M5 con los filtros Tipo y Color).
 - [ ] Seed de prueba **no** cargado en producción (o borrado). Cupones de prueba desactivados.
 - [x] Al menos un admin: `lucassalazarc@outlook.com` (`role = 'admin'`, 27-10-2026). El rol de `prueba.fase5@almacen.cl` ya se quitó (T9 ✅, 03-12-2026); se borra con los demás usuarios de prueba.
 - [x] M1 y M2 registradas en el historial de migraciones (`orders_checkout_fields_place_order_v2`, 24-10-2026).
@@ -43,12 +43,6 @@ estado: "vigente"
   2. Borrar los pedidos de prueba de `orders`. Caen en cascada `order_items`, `payments`, `payment_alerts`, `order_events` y `coupon_redemptions`; los `inventory_movements` quedan con `order_id` nulo.
   3. Borrar los usuarios de prueba en *Authentication → Users*: **todos salvo la cuenta real del dueño** (`lucassalazarc@outlook.com`). Con correo: `prueba.fase5@almacen.cl`, `almacen.invitado72@`, `almacen.registro72@`, `almacen.invitado73@`, `almacen.asuntos72@`, `almacen.asuntos74@` y `almacen.registro75@mailinator.com`; y los 43 anónimos. La limpieza automática (T18) no basta: solo borra invitados sin pedidos con 30 días sin actividad.
   4. Comprobar que el stock cuadra con el catálogo real y que los cupones quedan con `used_count` correcto. Invalidar la caché de Next después de cargar el catálogo real (trampa 47).
-
-## Redis
-- [ ] **Redis de producción.** Sin él: el rate limiting deja pasar todo, los locks de pago caen al de la BD (`claim_payment`), cada intento de conexión espera hasta 500 ms (las rutas con rate limiting son más lentas) y `/api/health` responde 503.
-  1. 👤 Crear un Redis desde el Marketplace de Vercel (*Storage* → Redis, por ejemplo Upstash) y conectarlo al proyecto `shop`, o en Redis Cloud. Conviene la región más cercana a las funciones.
-  2. 🤖 Comprobar que la variable se llama `REDIS_URL` (la integración puede crear otros nombres) y volver a desplegar.
-  3. Comprobar: `https://audazia.dev/api/health` responde 200 con `{"redis":"PONG"}` y el rate limiting bloquea (ver *Seguridad*).
 
 ## Pagos
 - [ ] **Mientras no haya credenciales de producción, no anunciar el sitio.** Con `WEBPAY_ENV=integration` y `FLOW_API_URL=https://sandbox.flow.cl/api`, cualquiera que use la tarjeta de prueba deja un pedido **pagado** que descuenta stock. Para cerrarlo: *Settings → Deployment Protection* también en producción, o pedirle al agente una página "próximamente".
@@ -61,7 +55,7 @@ estado: "vigente"
   1. 👤 Pasar a Pro en *Settings → Billing*.
   2. 🤖 Volver a `"schedule": "*/10 * * * *"` en `vercel.json`, actualizar el comentario de `src/app/api/cron/expirar-pedidos/route.ts` y D-021, y hacer push a `main`.
   - Mientras siga en Hobby: cron diario (`0 9 * * *`, corre entre las 09:00 y las 09:59 UTC) y sin `pg_cron` (decisión del 26-10-2026). Un pedido abandonado retiene stock hasta ~24 h.
-- [x] **Cron funcionando (T11, 03-12-2026).** En *Settings → Cron Jobs* aparece `/api/cron/expirar-pedidos` y la ejecución responde 200 (no 401). En los logs aparecen `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` (respuesta `{ expire, anonymous }`); solo se escriben después de validar el secreto. La primera ejecución corrió el 26-10-2026 a las 09:00:47 UTC (200); la del 27-10 no aparece (el sitio estaba deshabilitado). Las del 02-12 y del 03-12 (09:00:48 UTC) escribieron los dos logs sin error, así que respondieron 200. El MCP de Vercel no llega más atrás de unos 2 días. Para volver a revisarlo: `get_runtime_logs` con `query: "cron"` y `since` del día anterior. Para dispararlo a mano: el `CRON_SECRET` no se puede leer desde Vercel; el agente genera uno nuevo, lo carga, redespliega y lo usa en el `curl`.
+- [x] **Cron funcionando (T11, 03-12-2026).** En *Settings → Cron Jobs* aparece `/api/cron/expirar-pedidos` y la ejecución responde 200 (no 401). En los logs aparecen `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` (respuesta `{ expire, anonymous }`); solo se escriben después de validar el secreto. La primera ejecución corrió el 26-10-2026 a las 09:00:47 UTC (200); la del 27-10 no aparece (el sitio estaba deshabilitado). Las del 02-12 y del 03-12 (09:00:48 UTC) escribieron los dos logs sin error, así que respondieron 200. Desde el 03-12-2026 (M14) corre además `limpiar-rate-limits` (`purge_rate_limits()`; respuesta `{ expire, anonymous, rateLimits }` y un tercer log `[cron] limpiar-rate-limits`): comprobarlo en la primera ejecución después del deploy. El MCP de Vercel no llega más atrás de unos 2 días. Para volver a revisarlo: `get_runtime_logs` con `query: "cron"` y `since` del día anterior. Para dispararlo a mano: el `CRON_SECRET` no se puede leer desde Vercel; el agente genera uno nuevo, lo carga, redespliega y lo usa en el `curl`.
 - [x] Datos bancarios reales de la transferencia en `BANK_*` de `.env.local` y en Vercel (Production y Preview) (25-10-2026, D-024).
 - [x] Datos reales del retiro en tienda (25-10-2026): Local Tajamar, Tajamar 223, Departamento 302, Las Condes, en `src/lib/store.ts` y en `place_order` (`store.test.ts` vigila que coincidan).
 - [ ] Revisar las alertas abiertas de `payment_alerts` (B13, doble pago, reembolsos fallidos; hoy la `refund_failed` del 1042, que se va con los datos de prueba) y definir quién las atiende.
@@ -82,10 +76,10 @@ estado: "vigente"
 - [ ] Emisión de boleta o factura electrónica resuelta (D-012). El pedido ya guarda el tipo de documento y los datos de la factura, pero no se emite nada.
 
 ## Infraestructura y monitoreo
-- [ ] Variables de producción: `REDIS_URL`, credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18).
+- [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18).
 - [ ] Región de las funciones: mirar la región del proyecto de Supabase y, si no coincide con `iad1`, cambiar *Settings → Functions → Function Region* (por ejemplo `gru1`, São Paulo) y volver a desplegar. Comparar el tiempo de respuesta de la Ficha antes y después.
 - [ ] `NEXT_PUBLIC_SITE_URL` en Preview: decidir si se prueban pagos en previews ([variables de entorno](variables-de-entorno.md)).
-- [ ] Monitoreo: cuando haya Redis, `https://audazia.dev/api/health` en un servicio de uptime; revisar *Observability* de Vercel (errores de las funciones) después de las primeras compras.
+- [ ] Monitoreo: la portada `https://audazia.dev` en un servicio de uptime; revisar *Observability* de Vercel (errores de las funciones) después de las primeras compras.
 
 ## Calidad
 - [ ] `npm run build` (borrando `.next`), `npm run lint` y `npm run test:run` sin errores.

@@ -2,7 +2,7 @@
 --  E-COMMERCE · Esquema para Supabase (PostgreSQL 15+)
 --  Ejecutar completo en: Supabase Dashboard → SQL Editor → Run
 --  Incluye: tablas, índices, triggers, RLS, funciones de checkout,
---           vista de catálogo y bucket de Storage para imágenes.
+--           rate limiting, vista de catálogo y bucket de Storage para imágenes.
 --  Idempotente: se puede volver a ejecutar sobre una base que ya lo tiene.
 --  Incluye las correcciones de los advisors de Supabase del 2026-10-23
 --  (permisos de funciones de trigger, índices de FK y políticas sin solapes).
@@ -327,7 +327,7 @@ create index if not exists orders_pending_expires_idx
 -- Un pedido tiene N intentos (D-013): attempt = n, reference = "<order_number>-<n>"
 -- (buy_order de Webpay, commerceOrder de Flow, referencia de la transferencia).
 -- confirming_until: lock en la BD mientras se confirma el intento (commit de Webpay, getStatus
--- de Flow). Respalda al lock de Redis (D-005), que es fail-open.
+-- de Flow). Es el único lock de confirmación (D-005, trampa 29).
 alter table public.payments
   add column if not exists attempt          int,
   add column if not exists reference        text,
@@ -423,6 +423,17 @@ create table if not exists public.reviews (
 );
 create index if not exists reviews_product_id_idx on public.reviews (product_id) where is_published;
 create index if not exists reviews_user_id_idx    on public.reviews (user_id);
+
+-- Rate limiting (M14, 2026-12-03, D-005): contadores de ventana fija por clave
+-- rl:<acción>:<ip|usuario>. Solo la usa el backend con service_role (src/lib/rate-limit-server.ts);
+-- RLS sin policies (§13). El cron diario borra los vencidos con purge_rate_limits (§12).
+-- Detalle: sql/2026-12-03_rate_limits_m14.sql.
+create table if not exists public.rate_limits (
+  key text primary key,
+  hits integer not null check (hits > 0),
+  expires_at timestamptz not null
+);
+create index if not exists rate_limits_expires_at_idx on public.rate_limits (expires_at);
 
 -- ---------------------------------------------------------------------
 -- 9. FUNCIONES DE SEGURIDAD
@@ -1071,7 +1082,7 @@ begin
   return query select v_id, v_ref, v_attempt, v_order.total, v_order.order_number, v_order.contact_email, v_expires;
 end $$;
 
--- Toma el lock de confirmación de un intento pending (D-005, respaldo del lock de Redis).
+-- Toma el lock de confirmación de un intento pending (D-005; es el único lock de confirmación).
 -- true = este proceso confirma; false = ya no está pending o alguien lo está confirmando.
 create or replace function public.claim_payment(p_payment_id uuid, p_seconds int default 60)
 returns boolean language plpgsql security definer set search_path = '' as $$
@@ -1134,7 +1145,7 @@ grant  execute on function public.settle_payment(uuid, public.payment_status, js
 -- Los errores llevan un hint estable para que la app elija el mensaje:
 --   invalid · exhausted · used · min_order (detail = compra mínima en CLP).
 -- Solo service_role: la llama la Server Action applyCoupon, que calcula el subtotal con los
--- precios de la BD y aplica el rate limiting (Redis). Con EXECUTE para anon, cualquiera podría
+-- precios de la BD y aplica el rate limiting (PostgreSQL, M14). Con EXECUTE para anon, cualquiera podría
 -- probar códigos por /rest/v1/rpc sin pasar por ese límite.
 -- p_user_id: el usuario de la sesión (verificado en el servidor); null = sin sesión, y entonces
 -- no se revisa el límite por usuario (place_order lo vuelve a revisar al crear el pedido).
@@ -1631,6 +1642,77 @@ grant execute on function public.delete_stale_anonymous_users(integer, integer, 
 comment on function public.delete_stale_anonymous_users(integer, integer, boolean) is
   'Limpieza de anónimos (M13, D-033): borra hasta p_limit usuarios anónimos sin correo, sin pedidos ni registros históricos y sin actividad desde hace p_inactive_days. Devuelve { checked, deleted }. Solo service_role (cron diario).';
 
+-- Rate limiting (M14, 2026-12-03, D-005): ventana fija sobre public.rate_limits (§8).
+-- security definer con EXECUTE solo para service_role (src/lib/rate-limit-server.ts y el cron diario).
+-- Detalle: sql/2026-12-03_rate_limits_m14.sql.
+
+-- Intentos de la ventana abierta (0 si no hay o ya venció)
+create or replace function public.rate_limit_count(p_key text)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(
+    (select r.hits from public.rate_limits r where r.key = p_key and r.expires_at > now()),
+    0
+  );
+$$;
+
+-- Suma un intento y devuelve el total de la ventana (una sola sentencia: atómico ante concurrencia)
+create or replace function public.rate_limit_hit(p_key text, p_window_seconds integer)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_hits integer;
+begin
+  if p_key is null or length(p_key) = 0 or length(p_key) > 200 then
+    raise exception 'p_key inválida';
+  end if;
+  if p_window_seconds is null or p_window_seconds < 1 or p_window_seconds > 86400 then
+    raise exception 'p_window_seconds debe estar entre 1 y 86400';
+  end if;
+
+  insert into public.rate_limits as r (key, hits, expires_at)
+  values (p_key, 1, now() + make_interval(secs => p_window_seconds))
+  on conflict (key) do update
+    set hits = case when r.expires_at <= now() then 1 else r.hits + 1 end,
+        expires_at = case when r.expires_at <= now() then excluded.expires_at else r.expires_at end
+  returning r.hits into v_hits;
+
+  return v_hits;
+end;
+$$;
+
+-- Borra los contadores vencidos; devuelve cuántos
+create or replace function public.purge_rate_limits()
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_deleted integer;
+begin
+  delete from public.rate_limits where expires_at <= now();
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
+end;
+$$;
+
+revoke all on function public.rate_limit_count(text) from public, anon, authenticated;
+revoke all on function public.rate_limit_hit(text, integer) from public, anon, authenticated;
+revoke all on function public.purge_rate_limits() from public, anon, authenticated;
+grant execute on function public.rate_limit_count(text) to service_role;
+grant execute on function public.rate_limit_hit(text, integer) to service_role;
+grant execute on function public.purge_rate_limits() to service_role;
+
 -- ---------------------------------------------------------------------
 -- 13. ROW LEVEL SECURITY
 -- ---------------------------------------------------------------------
@@ -1653,6 +1735,9 @@ alter table public.coupon_redemptions  enable row level security;
 alter table public.reviews             enable row level security;
 alter table public.payment_alerts      enable row level security;
 alter table public.order_events        enable row level security;
+-- M14: rate_limits sin policies; solo service_role (salta RLS) la usa
+alter table public.rate_limits         enable row level security;
+revoke all on table public.rate_limits from anon, authenticated;
 
 -- Perfiles
 drop policy if exists "profiles: ver el propio o admin" on public.profiles;

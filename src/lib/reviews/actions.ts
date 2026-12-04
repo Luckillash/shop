@@ -4,8 +4,8 @@ import { refresh, revalidateTag, updateTag } from "next/cache";
 import { fullNameOf } from "@/lib/account/profile";
 import { canCreateAccountFrom } from "@/lib/auth/guest-account";
 import { getPendingEmail } from "@/lib/auth/session";
-import { getRedis } from "@/lib/redis";
-import { createRateLimiter, REVIEW_RATE_LIMIT } from "@/lib/rate-limit";
+import { REVIEW_RATE_LIMIT } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isProductId } from "@/lib/wishlist/state";
 import {
@@ -23,8 +23,6 @@ import {
 // después de hidratar. Las acciones usan el cliente del usuario: el RLS decide quién puede opinar
 // (pedido entregado, sin invitados) y el trigger set_review_author pone la firma. Al publicar,
 // updateTag del producto (la persona ve su opinión al instante) y revalidateTag de los listados.
-
-const rateLimiter = createRateLimiter(getRedis);
 
 /** Qué muestra el modal: Ingresar, crear la cuenta del invitado, sin pedido entregado o el formulario */
 export async function getReviewEligibility(productId: string): Promise<ReviewEligibility> {

@@ -3,19 +3,20 @@ import { clientIp, createRateLimiter, rateLimitKey, type RateLimitClient, type R
 
 const rule: RateLimitRule = { action: "coupon", limit: 3, windowSeconds: 600 };
 
-function fakeRedis() {
-  const data = new Map<string, number>();
-  const ttl = new Map<string, number>();
+// Imita rate_limit_count / rate_limit_hit (M14): la ventana empieza con el primer intento
+function fakeStore() {
+  const hits = new Map<string, number>();
+  const windows = new Map<string, number>();
   const client: RateLimitClient = {
-    get: async (key) => (data.has(key) ? String(data.get(key)) : null),
-    incr: async (key) => {
-      const next = (data.get(key) ?? 0) + 1;
-      data.set(key, next);
+    count: async (key) => hits.get(key) ?? 0,
+    hit: async (key, windowSeconds) => {
+      const next = (hits.get(key) ?? 0) + 1;
+      hits.set(key, next);
+      if (next === 1) windows.set(key, windowSeconds);
       return next;
     },
-    expire: async (key, seconds) => ttl.set(key, seconds),
   };
-  return { client, ttl };
+  return { client, windows };
 }
 
 afterEach(() => {
@@ -23,7 +24,7 @@ afterEach(() => {
 });
 
 test("bloquea al llegar al límite y la ventana empieza con el primer intento", async () => {
-  const { client, ttl } = fakeRedis();
+  const { client, windows } = fakeStore();
   const limiter = createRateLimiter(async () => client);
 
   for (let i = 0; i < 3; i++) {
@@ -32,13 +33,13 @@ test("bloquea al llegar al límite y la ventana empieza con el primer intento", 
   }
   expect(await limiter.isLimited(rule, "1.2.3.4")).toBe(true);
   expect(await limiter.isLimited(rule, "5.6.7.8")).toBe(false);
-  expect(ttl.get(rateLimitKey(rule, "1.2.3.4"))).toBe(600);
-  expect(ttl.size).toBe(1);
+  expect(windows.get(rateLimitKey(rule, "1.2.3.4"))).toBe(600);
+  expect(windows.size).toBe(1);
 });
 
-test("fail-open: si Redis falla o no responde a tiempo, deja pasar", async () => {
+test("fail-open: si la BD falla o no responde a tiempo, deja pasar", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const failing = createRateLimiter(() => Promise.reject(new Error("ECONNREFUSED")));
+  const failing = createRateLimiter(() => Promise.reject(new Error("fetch failed")));
   expect(await failing.isLimited(rule, "ip")).toBe(false);
   await expect(failing.hit(rule, "ip")).resolves.toBeUndefined();
 

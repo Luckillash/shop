@@ -17,7 +17,7 @@ estado: "actual: vigente · objetivo: propuesta"
 shop/
 ├── AGENTS.md                 ← lo regenera `next dev`. Pide leer node_modules/next/dist/docs
 ├── .mcp.json                 ← servidores MCP: supabase, vercel, github, flow, transbank
-├── .env.example · .env.local ← Redis y Supabase (.gitignore ignora `.env*` salvo `.env.example`)
+├── .env.example · .env.local ← Supabase, pagos, Resend y CRON_SECRET (.gitignore ignora `.env*` salvo `.env.example`)
 ├── next.config.ts            ← cacheComponents + partialPrefetching
 ├── vitest.config.mts         ← tests: jsdom, React, alias @/ nativo, setup en src/test/setup.ts
 ├── documentación/            ← esta documentación
@@ -47,7 +47,6 @@ shop/
     │   │   └── pedido/no-encontrado/page.tsx
     │   ├── auth/confirm/route.ts ← enlace de confirmación del correo
     │   └── api/
-    │       ├── health/route.ts   ← GET: PING a Redis
     │       ├── pagos/webpay/retorno/route.ts · pagos/flow/{confirmacion,retorno,reembolso}/route.ts
     │       └── cron/expirar-pedidos/route.ts  ← Vercel Cron (vercel.json)
     ├── components/
@@ -67,11 +66,11 @@ shop/
     │   ├── chile/                ← regions.ts (16 regiones, 346 comunas) · business-days.ts (feriados, días hábiles) (+ *.test.ts)
     │   ├── format/               ← clp.ts · rut.ts · phone.ts · dates.ts (+ *.test.ts)
     │   ├── supabase/             ← config.ts · public.ts (anon) · server.ts (usuario) · admin.ts (secreta) · proxy.ts (updateSession + redirect/404 de /cuenta y /admin) · proxy-routes.ts (qué rutas revisa, 7.8)
-    │   ├── payments/             ← webpay.ts · flow.ts (HTTP, server-only) · webpay-core / flow-core (puro) · service.ts (intentos, conciliación, B13) · start.ts · actions.ts (retryPayment, checkPayment) · expire.ts (cron) · lock.ts · labels.ts · screen.ts · order-view.ts · config.ts (+ *.test.ts)
+    │   ├── payments/             ← webpay.ts · flow.ts (HTTP, server-only) · webpay-core / flow-core (puro) · service.ts (intentos, conciliación, B13) · start.ts · actions.ts (retryPayment, checkPayment) · expire.ts (cron) · labels.ts · screen.ts · order-view.ts · config.ts (+ *.test.ts)
     │   ├── email/                ← send.ts (Resend, server-only) · templates.ts (+ *.test.ts)
     │   ├── store.ts              ← STORE: nombre, razón social, RUT, correo, umbral de despacho gratis, retiro en tienda
-    │   ├── rate-limit.ts         ← rate limiting en Redis (ventana fija, fail-open)
-    │   └── redis.ts              ← getRedis(): conexión única (globalThis)
+    │   ├── rate-limit.ts         ← reglas y lógica pura del rate limiting (ventana fija, fail-open, createRateLimiter, clientIp) (+ test)
+    │   └── rate-limit-server.ts  ← rateLimiter y purgeRateLimits(): RPC de rate_limits con service_role (server-only)
     ├── proxy.ts                  ← refresca la sesión de Supabase (getClaims) y da el código HTTP de /cuenta/* y /admin/*
     ├── store/                    ← cart-store.ts (useCartStore, persist "cart" v1) · cart-ui-store.ts (drawer, Deshacer) · payment-ui-store.ts (pagando: *Volver al carro* sin enlace)
     ├── test/setup.ts             ← cleanup de Testing Library
@@ -102,7 +101,6 @@ src/
 │   │   ├── checkout/page.tsx
 │   │   └── pedido/[id]/…            ← confirmación, rechazo, transferencia
 │   └── api/
-│       ├── health/route.ts
 │       ├── pagos/webpay/retorno/route.ts      ← GET y POST
 │       ├── pagos/flow/confirmacion/route.ts   ← POST servidor a servidor
 │       ├── pagos/flow/retorno/route.ts        ← POST desde el navegador
@@ -112,12 +110,11 @@ src/
 │   ├── layout/                      ← Header, Footer, CheckoutHeader
 │   └── <dominio>/                   ← product/, cart/, checkout/, account/
 ├── lib/
-│   ├── redis.ts
 │   ├── supabase/                    ← public.ts (anon) · server.ts (usuario) · admin.ts (service_role)
 │   ├── catalog/                     ← queries.ts ('use cache') · types.ts
 │   ├── cart/                        ← actions.ts (refresh, cupón; syncCart en la fase 5)
 │   ├── checkout/                    ← actions.ts (place_order + iniciar pago) · shipping.ts
-│   ├── payments/                    ← ✅ webpay.ts · flow.ts (HTTP) · *-core.ts (puro) · service.ts · start.ts · actions.ts · expire.ts · lock.ts · labels.ts · screen.ts · order-view.ts · config.ts
+│   ├── payments/                    ← ✅ webpay.ts · flow.ts (HTTP) · *-core.ts (puro) · service.ts · start.ts · actions.ts · expire.ts · labels.ts · screen.ts · order-view.ts · config.ts
 │   ├── email/                       ← ✅ send.ts (Resend) · templates.ts
 │   ├── orders/                      ← ✅ order-status.ts (estados, transiciones, entrega estimada) · customer-view.ts (línea de estado, resumen y seguimiento del cliente, B24) · account.ts (pedidos de la cuenta, server-only) · queries.ts · actions.ts
 │   └── format/                      ← clp.ts · rut.ts · phone.ts · dates.ts

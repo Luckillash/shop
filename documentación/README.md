@@ -2,7 +2,7 @@
 title: "Shop (tienda Almacén): índice de documentación para agentes"
 description: "Punto de entrada. Resume las invariantes del proyecto y enruta cada tarea al archivo que hay que leer: fundamentos, arquitectura, base de datos, diseño, dominio, implementación, referencia y estado."
 generated: "2026-10-23"
-stack: "Next.js 16.4.2 · React 19.3 · TypeScript · Zustand 5 · Redis 6 · Supabase (PostgreSQL 15+)"
+stack: "Next.js 16.4.2 · React 19.3 · TypeScript · Zustand 5 · Supabase (PostgreSQL 15+)"
 sources: ["avance-del-proyecto.md (original, en git)", "diseno-almacen.md (original, en git)", "03-base-de-datos/sql/", "src/", "../flow/documentación/", "../transbank/documentación/"]
 ---
 
@@ -53,7 +53,7 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Next.js | **16.4** con `cacheComponents` y `partialPrefetching`. `proxy.ts` (no `middleware.ts`), `'use cache'` + `cacheLife` + `cacheTag`, APIs de request async dentro de `<Suspense>`, `revalidateTag(tag, 'max')`, `updateTag` solo en Server Actions → [stack](01-fundamentos/stack-y-versiones.md) |
 | Estilos | CSS Modules + tokens en `globals.css`. **Sin Tailwind**. Solo `var(--token)` → [tokens](04-diseno/tokens.md) |
 | Idioma | Código e identificadores en inglés · comentarios, UI y documentación en español de Chile (se trata al cliente de tú, sentence case, sin exclamaciones) |
-| Servidor/cliente | `import "server-only"` en todo lo que tenga secretos, la BD o Redis. Las mutaciones van en Server Actions. **Se verifica la sesión en cada acción** |
+| Servidor/cliente | `import "server-only"` en todo lo que tenga secretos o la BD. Las mutaciones van en Server Actions. **Se verifica la sesión en cada acción** |
 | Fuente de verdad | **PostgreSQL**: stock, precios, cupones, totales y estados. El carro de Zustand es solo para mostrar |
 | Crear un pedido | Solo con `rpc('place_order')` y el cliente **del usuario** (necesita `auth.uid()`). Antes, sincroniza `cart_items` (`syncUserCart`) |
 | Dinero | CLP **entero** en la app y en las pasarelas (`numeric(12,2)` en la BD). Se muestra con `formatCLP` → `$12.490` |
@@ -62,7 +62,7 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Webpay | Aprobado = `response_code === 0 && status === "AUTHORIZED"`. Sin webhooks: el retorno llega por GET o POST. Con `TBK_TOKEN` no se hace commit. `buy_order` ≤ 26 |
 | Flow | El callback trae solo `token` → `getStatus`. `2` = pagada. `urlConfirmation` debe responder 200 en < 15 s. Envía siempre `timeout` |
 | Pedido | `pending` → `paid` (trigger al registrar un pago `paid`) → `processing` → `shipped` → `delivered`. `cancel_order` devuelve el stock pero no reembolsa |
-| Carro | Zustand + `localStorage` (`persist` v1), por `variantId`. Con sesión se sincroniza con `cart_items` (`syncUserCart`; fusión al ingresar, D-018). Precios y stock se validan con `refreshCart`; el cupón con `validate_coupon` (solo `service_role`) + rate limiting en Redis |
+| Carro | Zustand + `localStorage` (`persist` v1), por `variantId`. Con sesión se sincroniza con `cart_items` (`syncUserCart`; fusión al ingresar, D-018). Precios y stock se validan con `refreshCart`; el cupón con `validate_coupon` (solo `service_role`) + rate limiting en PostgreSQL (`rate_limits`, D-005) |
 | Despacho | Lo calcula `place_order` (D-011): gratis desde $39.990 **después del cupón** · RM $3.990 · Regiones $6.990 · Express $4.990 · Retiro gratis |
 | Supabase compartido | Un solo proyecto (`nswchmyzgcutyehhuche`) para desarrollo y `audazia.dev`: toda migración o dato de prueba se ve en el sitio público. No borres ni cambies datos sin permiso → [forma de trabajo](01-fundamentos/forma-de-trabajo.md) |
 | Git y despliegue | Cada push a `main` despliega en producción (Vercel). Commit o push solo si el dueño lo pide |
@@ -83,7 +83,7 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Dónde va una pieza de lógica / diagrama general | [02-arquitectura/vision-de-arquitectura.md](02-arquitectura/vision-de-arquitectura.md) |
 | Dónde crear un archivo | [02-arquitectura/estructura-de-carpetas.md](02-arquitectura/estructura-de-carpetas.md) |
 | URL de una página, su template y su renderizado | [02-arquitectura/rutas-y-paginas.md](02-arquitectura/rutas-y-paginas.md) |
-| Cachear o invalidar datos; para qué sirve Redis | [02-arquitectura/renderizado-y-cache.md](02-arquitectura/renderizado-y-cache.md) |
+| Cachear o invalidar datos; rate limiting y lock de pago | [02-arquitectura/renderizado-y-cache.md](02-arquitectura/renderizado-y-cache.md) |
 | Carro en Zustand y su sincronización | [02-arquitectura/estado-del-cliente.md](02-arquitectura/estado-del-cliente.md) |
 | Login, sesión, roles, invitados, qué cliente de Supabase usar | [02-arquitectura/autenticacion-y-autorizacion.md](02-arquitectura/autenticacion-y-autorizacion.md) |
 | Decisiones tomadas y pendientes | [02-arquitectura/decisiones.md](02-arquitectura/decisiones.md) |
@@ -162,7 +162,7 @@ documentación/
 │   ├── vision-de-arquitectura.md      diagrama, responsabilidades, dónde vive cada regla
 │   ├── estructura-de-carpetas.md      árbol actual y objetivo; dónde va cada archivo
 │   ├── rutas-y-paginas.md             URL → template → datos → renderizado
-│   ├── renderizado-y-cache.md         use cache, tags, invalidación, rol de Redis
+│   ├── renderizado-y-cache.md         use cache, tags, invalidación, rate limiting y lock de pago
 │   ├── estado-del-cliente.md          carro en Zustand y sincronización con la BD
 │   ├── autenticacion-y-autorizacion.md  clientes de Supabase, proxy, roles, invitados
 │   └── decisiones.md                  registro D-001…D-033

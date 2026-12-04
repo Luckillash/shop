@@ -1,7 +1,7 @@
 ---
 title: "Entorno local: instalación, ejecución y servidores MCP"
-description: "Cómo levantar el proyecto (Redis, npm run dev), qué scripts existen, cómo verificar que funciona, cómo hacer las pruebas de punta a punta (next start, Edge por CDP, curl -I), qué datos y cuentas de prueba usar y qué servidores MCP tiene disponibles un agente."
-keywords: ["instalación", "npm run dev", "build", "lint", "redis", "docker", "health", "mcp", "supabase", "vercel", "github", "flow", "transbank", ".mcp.json", "e2e", "punta a punta", "next start", "cdp", "edge", "curl", "cuentas de prueba", "mailinator", "maildrop"]
+description: "Cómo levantar el proyecto (npm run dev), qué scripts existen, cómo hacer las pruebas de punta a punta (next start, Edge por CDP, curl -I), qué datos y cuentas de prueba usar y qué servidores MCP tiene disponibles un agente."
+keywords: ["instalación", "npm run dev", "build", "lint", "mcp", "supabase", "vercel", "github", "flow", "transbank", ".mcp.json", "e2e", "punta a punta", "next start", "cdp", "edge", "curl", "cuentas de prueba", "mailinator", "maildrop"]
 related: ["01-fundamentos/forma-de-trabajo.md", "07-referencia/variables-de-entorno.md", "07-referencia/recursos-externos.md", "07-referencia/trampas-conocidas.md", "02-arquitectura/vision-de-arquitectura.md"]
 source: ["avance-del-proyecto.md (original, en git) §5", "package.json", ".mcp.json", ".claude/settings.local.json"]
 estado: "vigente"
@@ -14,30 +14,19 @@ estado: "vigente"
 ## Requisitos
 
 - Node.js 24 y npm 11 (las versiones con que se creó el proyecto).
-- Redis es opcional en local: sin él, el rate limiting y los locks de Redis dejan pasar (fail-open, D-005) y `/api/health` responde 503. Si lo quieres, local con Docker o en la nube.
 - Para la base de datos: el proyecto de Supabase `nswchmyzgcutyehhuche`. Es **el mismo que usa producción** (`audazia.dev`): lo que hagas en local se ve en el sitio público ([forma-de-trabajo.md](forma-de-trabajo.md#base-de-supabase-compartida-con-producción)).
 - No hay Python en la máquina. Para scripts usa Node (`.mjs`) o Bash.
 
 ## Pasos
 
 ```bash
-# 1. Redis local (opcional)
-docker run -d -p 6379:6379 redis
+# 1. Variables de entorno (ver 07-referencia/variables-de-entorno.md)
+#    .env.local necesita las variables de Supabase, pagos, Resend y CRON_SECRET
 
-# 2. Variables de entorno (ver 07-referencia/variables-de-entorno.md)
-#    .env.local necesita las variables de Supabase, pagos, Resend y CRON_SECRET; REDIS_URL es opcional
-
-# 3. Dependencias y servidor de desarrollo
+# 2. Dependencias y servidor de desarrollo
 npm install
 npm run dev          # http://localhost:3000
 ```
-
-Para verificar, abre `http://localhost:3000/api/health`:
-
-| Respuesta | Significado |
-|---|---|
-| `200 {"redis":"PONG"}` | Redis responde |
-| `503 {"redis":"unavailable","error":"..."}` | No hay conexión con Redis. Revisa `REDIS_URL` y que el contenedor esté corriendo |
 
 ## Scripts
 

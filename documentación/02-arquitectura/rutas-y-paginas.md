@@ -11,7 +11,7 @@ estado: "propuesta"
 
 > **Úsalo cuando:** vas a crear una página y necesitas su URL, su template, sus datos y su estrategia de renderizado.
 
-Las URL están en español. Existen `/api/health` y, desde la fase 3 (2026-10-24), `/`, `/categorias/[slug]`, `/novedades`, `/ofertas`, `/buscar` y `/productos/[slug]` ([guía del catálogo](../06-implementacion/catalogo-y-busqueda.md#implementación-fase-3-2026-10-24-)).
+Las URL están en español. Desde la fase 3 (2026-10-24) existen `/`, `/categorias/[slug]`, `/novedades`, `/ofertas`, `/buscar` y `/productos/[slug]` ([guía del catálogo](../06-implementacion/catalogo-y-busqueda.md#implementación-fase-3-2026-10-24-)).
 
 ## Tienda
 
@@ -47,8 +47,7 @@ Las URL están en español. Existen `/api/health` y, desde la fase 3 (2026-10-24
 | `/api/pagos/flow/confirmacion` | POST | **Servidor de Flow** (`urlConfirmation`) | Lee `token` → `payment/getStatus` → actualiza `payments` → responde 200 en < 15 s |
 | `/api/pagos/flow/retorno` | POST (y GET por si acaso) | El navegador (`urlReturn`) | Lee `token` → `getStatus` → 303 al resultado |
 | `/api/pagos/flow/reembolso` | POST | **Servidor de Flow** (`urlCallBack` de `refund/create`) | Lee `token` → `refund/getStatus` → lo guarda en el intento; si se rechazó, alerta `refund_failed` |
-| `/api/cron/expirar-pedidos` | GET/POST con `Authorization: Bearer CRON_SECRET` | Vercel Cron cada 10 min (D-021) | Consulta la pasarela de los intentos pendientes (recupera los pagados) y anula el resto con `cancel_order`. Responde `{ checked, cancelled, recovered, skipped }` |
-| `/api/health` | GET | Monitoreo | ✅ Existe. PING a Redis |
+| `/api/cron/expirar-pedidos` | GET/POST con `Authorization: Bearer CRON_SECRET` | Vercel Cron cada 10 min (D-021) | Consulta la pasarela de los intentos pendientes (recupera los pagados) y anula el resto con `cancel_order`; además limpia los invitados sin pedidos (D-033) y borra los contadores vencidos del rate limiting (`purge_rate_limits()`). Trabajos independientes. Responde `{ expire, anonymous, rateLimits }` (500 si uno falla) |
 
 Detalle en [06-implementacion/pagos-webpay-plus.md](../06-implementacion/pagos-webpay-plus.md) y [06-implementacion/pagos-flow.md](../06-implementacion/pagos-flow.md).
 

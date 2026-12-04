@@ -1,14 +1,12 @@
 import "server-only";
 import { after } from "next/server";
 import { sendOrderEmail } from "@/lib/email/order-emails";
-import { getRedis } from "@/lib/redis";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/types/database";
 import { siteUrl } from "./config";
 import * as flow from "./flow";
 import { flowOutcome, type FlowStatus } from "./flow-core";
 import { GatewayError } from "./gateway-error";
-import { createPaymentLock, type LockClient } from "./lock";
 import type { PaymentProvider } from "./labels";
 import * as webpay from "./webpay";
 import { isFullyRefunded, webpayOutcome, type AttemptOutcome, type FailureReason, type WebpayResult } from "./webpay-core";
@@ -19,8 +17,6 @@ import { isFullyRefunded, webpayOutcome, type AttemptOutcome, type FailureReason
 
 type Payment = Database["public"]["Tables"]["payments"]["Row"];
 type Admin = ReturnType<typeof createSupabaseAdmin>;
-
-const lock = createPaymentLock(getRedis as unknown as () => Promise<LockClient>);
 
 /** Flow: la orden expira a los 20 min (el pedido, a los 30: D-010) */
 const FLOW_TIMEOUT_SECONDS = 1200;
@@ -307,13 +303,10 @@ async function applyOutcome(
   return { status: "paid", orderId };
 }
 
-/** Toma el lock de Redis (fail-open) y el de la BD. false = otro proceso está confirmando */
+/** Toma el lock de confirmación en la BD (claim_payment, trampa 29). false = otro proceso está confirmando */
 async function claim(admin: Admin, payment: Payment): Promise<boolean> {
-  const token = payment.provider_payment_id!;
-  if ((await lock.acquire(payment.provider, token)) === "busy") return false;
   const { data, error } = await admin.rpc("claim_payment", { p_payment_id: payment.id, p_seconds: 60 });
   if (error) throw error;
-  if (!data) await lock.release(payment.provider, token);
   return Boolean(data);
 }
 
@@ -334,26 +327,22 @@ export async function reconcileWebpay(payment: Payment, options: { final?: boole
   if (!(await claim(admin, payment))) return { status: "busy", orderId };
 
   const token = payment.provider_payment_id;
+  let result: WebpayResult;
   try {
-    let result: WebpayResult;
+    result = await webpay.commitTransaction(token);
+  } catch (error) {
+    // 422: ya confirmado, sin pagar todavía o reversado. Red: no sabemos. En ambos casos, status
+    if (!(error instanceof GatewayError)) throw error;
+    console.warn("[payments] webpay commit falló, se consulta status:", error.message);
     try {
-      result = await webpay.commitTransaction(token);
-    } catch (error) {
-      // 422: ya confirmado, sin pagar todavía o reversado. Red: no sabemos. En ambos casos, status
-      if (!(error instanceof GatewayError)) throw error;
-      console.warn("[payments] webpay commit falló, se consulta status:", error.message);
-      try {
-        result = await webpay.getTransactionStatus(token);
-      } catch (statusError) {
-        console.error("[payments] webpay status", statusError);
-        await releaseClaim(admin, payment.id);
-        return { status: "error", orderId };
-      }
+      result = await webpay.getTransactionStatus(token);
+    } catch (statusError) {
+      console.error("[payments] webpay status", statusError);
+      await releaseClaim(admin, payment.id);
+      return { status: "error", orderId };
     }
-    return await applyOutcome(admin, payment, webpayOutcome(result, expected(payment), options.final), result, Math.round(Number(result.amount)));
-  } finally {
-    await lock.release("webpay", token);
   }
+  return applyOutcome(admin, payment, webpayOutcome(result, expected(payment), options.final), result, Math.round(Number(result.amount)));
 }
 
 /** Webpay sin commit: el usuario anuló (TBK_TOKEN) o se acabó el tiempo del formulario */
@@ -387,17 +376,13 @@ export async function reconcileFlow(payment: Payment, options: { final?: boolean
   }
 
   if (!(await claim(admin, payment))) return { status: "busy", orderId };
+  let status: FlowStatus;
   try {
-    let status: FlowStatus;
-    try {
-      status = await flow.getStatus(token);
-    } catch (error) {
-      console.error("[payments] flow getStatus", error);
-      await releaseClaim(admin, payment.id);
-      return { status: "error", orderId };
-    }
-    return await applyOutcome(admin, payment, flowOutcome(status, expected(payment), options.final), status, Math.round(Number(status.amount)));
-  } finally {
-    await lock.release("flow", token);
+    status = await flow.getStatus(token);
+  } catch (error) {
+    console.error("[payments] flow getStatus", error);
+    await releaseClaim(admin, payment.id);
+    return { status: "error", orderId };
   }
+  return applyOutcome(admin, payment, flowOutcome(status, expected(payment), options.final), status, Math.round(Number(status.amount)));
 }

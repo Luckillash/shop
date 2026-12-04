@@ -1,7 +1,7 @@
 ---
 title: "Visión general del proyecto Shop (tienda Almacén)"
 description: "Qué es el proyecto, qué vende, qué está implementado (fases 0 a 7 terminadas), qué falta para abrir al público y qué servicios externos usa."
-keywords: ["visión", "alcance", "almacén", "e-commerce", "módulos", "estado", "supabase", "vercel", "github", "redis", "webpay", "flow"]
+keywords: ["visión", "alcance", "almacén", "e-commerce", "módulos", "estado", "supabase", "vercel", "github", "rate limiting", "webpay", "flow"]
 related: ["01-fundamentos/stack-y-versiones.md", "02-arquitectura/vision-de-arquitectura.md", "08-estado/avance.md"]
 source: ["avance-del-proyecto.md (original, en git) §1-§4", "diseno-almacen.md (original, en git) §1", "package.json", ".mcp.json"]
 estado: "vigente"
@@ -23,7 +23,7 @@ estado: "vigente"
 
 ## Estado por capa
 
-**Las fases 0 a 7 están terminadas** (la 7, postcompra y operación, el 28-10-2026) y la tienda está publicada en `https://audazia.dev`. Lo que falta es para abrirla al público: credenciales reales de los pagos, Redis y llave de Resend de producción, y separar la base de datos de prueba. Detalle en [08-estado/avance.md](../08-estado/avance.md) y el [checklist de producción](../07-referencia/checklist-produccion.md).
+**Las fases 0 a 7 están terminadas** (la 7, postcompra y operación, el 28-10-2026) y la tienda está publicada en `https://audazia.dev`. Lo que falta es para abrirla al público: credenciales reales de los pagos, la llave de Resend de producción y separar la base de datos de prueba. Detalle en [08-estado/avance.md](../08-estado/avance.md) y el [checklist de producción](../07-referencia/checklist-produccion.md).
 
 | Capa | Estado | Dónde está |
 |---|---|---|
@@ -38,7 +38,7 @@ estado: "vigente"
 | Correos (Resend) | ✅ | `src/lib/email/` |
 | Reseñas | ✅ | Ficha |
 | Administración mínima (pedidos y alertas de pago) | ✅ | `src/app/admin/` |
-| Redis (rate limiting y locks de pago) | ✅ En el código, fail-open. ⏳ Sin Redis en producción | `src/lib/redis.ts`, `src/lib/rate-limit.ts` |
+| Rate limiting en PostgreSQL (tabla `rate_limits`, ventana fija, fail-open) | ✅ También en producción | `src/lib/rate-limit.ts`, `src/lib/rate-limit-server.ts` |
 | Boleta o factura electrónica | ⏳ Sin proveedor (D-012) | — |
 | Administración del catálogo (productos, stock, cupones) | ⏳ Sin diseño | — |
 
@@ -62,10 +62,9 @@ Leyenda: ✅ implementado · ⏳ pendiente.
 
 | Servicio | Para qué | Cómo lo usa un agente |
 |---|---|---|
-| **Supabase** (PostgreSQL, Auth, Storage) | Base de datos, usuarios, imágenes | MCP `supabase` (proyecto `nswchmyzgcutyehhuche`, ver `.mcp.json`) |
+| **Supabase** (PostgreSQL, Auth, Storage) | Base de datos, usuarios, imágenes y rate limiting (tabla `rate_limits`) | MCP `supabase` (proyecto `nswchmyzgcutyehhuche`, ver `.mcp.json`) |
 | **Vercel** | Hosting, Vercel Cron (`vercel.json`), DNS de `audazia.dev` | MCP `vercel` (plan Hobby, con cron diario; el dueño planea pasar a Pro). Proyecto `shop`, publicado en `audazia.dev` desde el 25-10-2026 |
 | **GitHub** | Repositorio `Luckillash/shop` (público, rama `main`) | MCP `github` (issues, PRs, ramas, commits) |
-| **Redis** | Rate limiting, locks de pago y `/api/health`. Producción todavía no tiene Redis (trampa 99) | `REDIS_URL` |
 | **Resend** | Correos de pedidos (`pedidos@mail.audazia.dev`) y SMTP de Supabase Auth | `RESEND_API_KEY` |
 | **Transbank Webpay Plus** | Pago con tarjeta | MCP `transbank` (ambiente de integración) + documentación en `../transbank-mcp/documentación/` (relativa a `shop/`) |
 | **Flow** | Pago con otros medios | MCP `flow` (sandbox) + documentación en `../flow-mcp/documentación/` (relativa a `shop/`) |

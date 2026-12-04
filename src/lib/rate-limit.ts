@@ -1,13 +1,15 @@
-// Rate limiting con ventana fija en Redis (D-005): INCR + EXPIRE sobre rl:<acción>:<ip|usuario>.
-// Fail-open: si Redis no responde a tiempo, deja pasar y lo registra. Lo crítico (cupones,
-// stock, totales) lo vuelve a validar PostgreSQL, así que una caída de Redis no abre un agujero.
-// Sin "server-only" para poder probarlo con un cliente falso: el cliente real lo pasa la acción.
+// Rate limiting con ventana fija en PostgreSQL (D-005, M14): tabla rate_limits con claves
+// rl:<acción>:<ip|usuario>, vía las RPC rate_limit_count y rate_limit_hit (solo service_role).
+// Fail-open: si la BD no responde a tiempo, deja pasar y lo registra. Lo crítico (cupones, stock,
+// totales) lo vuelve a validar PostgreSQL en la operación misma, así que no se abre un agujero.
+// Sin "server-only" para poder probarlo con un cliente falso: el real está en rate-limit-server.ts.
 
-/** Lo mínimo de node-redis que se usa */
+/** Lo mínimo que necesita el limitador */
 export type RateLimitClient = {
-  get(key: string): Promise<string | null>;
-  incr(key: string): Promise<number>;
-  expire(key: string, seconds: number): Promise<unknown>;
+  /** Intentos de la ventana abierta (0 si no hay o ya venció) */
+  count(key: string): Promise<number>;
+  /** Suma un intento; si no hay ventana abierta, abre una de windowSeconds. Devuelve el total */
+  hit(key: string, windowSeconds: number): Promise<number>;
 };
 
 export type RateLimitRule = {
@@ -45,7 +47,7 @@ export const PASSWORD_RATE_LIMIT: RateLimitRule = { action: "password", limit: 5
 /** Publicar o editar una opinión (7.6): 10 por hora por usuario */
 export const REVIEW_RATE_LIMIT: RateLimitRule = { action: "review", limit: 10, windowSeconds: 3600 };
 
-const REDIS_TIMEOUT_MS = 500;
+const TIMEOUT_MS = 500;
 
 export function rateLimitKey(rule: RateLimitRule, id: string): string {
   return `rl:${rule.action}:${id}`;
@@ -53,7 +55,7 @@ export function rateLimitKey(rule: RateLimitRule, id: string): string {
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Redis no respondió en ${ms} ms`)), ms);
+    const timer = setTimeout(() => reject(new Error(`El rate limiting no respondió en ${ms} ms`)), ms);
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -67,7 +69,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-export function createRateLimiter(getClient: () => Promise<RateLimitClient>, timeoutMs = REDIS_TIMEOUT_MS) {
+export function createRateLimiter(getClient: () => Promise<RateLimitClient>, timeoutMs = TIMEOUT_MS) {
   async function run<T>(fallback: T, task: (client: RateLimitClient) => Promise<T>): Promise<T> {
     try {
       return await withTimeout(
@@ -75,7 +77,7 @@ export function createRateLimiter(getClient: () => Promise<RateLimitClient>, tim
         timeoutMs,
       );
     } catch (error) {
-      console.error("[rate-limit] Redis no disponible, se deja pasar:", error);
+      console.error("[rate-limit] no disponible, se deja pasar:", error);
       return fallback;
     }
   }
@@ -83,14 +85,12 @@ export function createRateLimiter(getClient: () => Promise<RateLimitClient>, tim
   return {
     /** true si ya se alcanzó el límite (no cuenta un intento) */
     isLimited(rule: RateLimitRule, id: string): Promise<boolean> {
-      return run(false, async (client) => Number((await client.get(rateLimitKey(rule, id))) ?? 0) >= rule.limit);
+      return run(false, async (client) => (await client.count(rateLimitKey(rule, id))) >= rule.limit);
     },
     /** Cuenta un intento; la ventana empieza con el primero */
     hit(rule: RateLimitRule, id: string): Promise<void> {
       return run(undefined, async (client) => {
-        const key = rateLimitKey(rule, id);
-        const count = await client.incr(key);
-        if (count === 1) await client.expire(key, rule.windowSeconds);
+        await client.hit(rateLimitKey(rule, id), rule.windowSeconds);
       });
     },
   };

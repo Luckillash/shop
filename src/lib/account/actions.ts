@@ -3,8 +3,8 @@
 import { refresh } from "next/cache";
 import { AUTH_MESSAGES } from "@/lib/auth/validation";
 import type { FieldErrors } from "@/lib/checkout/validation";
-import { getRedis } from "@/lib/redis";
-import { createRateLimiter, PASSWORD_RATE_LIMIT } from "@/lib/rate-limit";
+import { PASSWORD_RATE_LIMIT } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { accountClient } from "@/lib/wishlist/server";
 import { ADDRESS_MESSAGES, MAX_ADDRESSES, validateAddress } from "./addresses";
 import { PROFILE_MESSAGES, validatePasswordChange, validateProfile } from "./profile";
@@ -13,8 +13,6 @@ import { PROFILE_MESSAGES, validatePasswordChange, validateProfile } from "./pro
 // normal (no invitado), usa el cliente del usuario (RLS) y filtra además por user_id: así nunca toca
 // una fila ajena, tampoco con la sesión de un admin. La entrada se valida aquí, no en el navegador.
 // Después de escribir, refresh(): las páginas de la cuenta se renderizan en cada petición.
-
-const rateLimiter = createRateLimiter(getRedis);
 
 const SESSION_EXPIRED = "Tu sesión se cerró. Ingresa de nuevo para guardar los cambios.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

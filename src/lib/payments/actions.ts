@@ -1,7 +1,7 @@
 "use server";
 
-import { getRedis } from "@/lib/redis";
-import { createRateLimiter, PAYMENT_RATE_LIMIT } from "@/lib/rate-limit";
+import { PAYMENT_RATE_LIMIT } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isPaymentProvider } from "./labels";
@@ -13,7 +13,6 @@ import { startPaymentOrRedirect, type PaymentStart } from "./start";
 // y volver a consultar un pago que quedó pendiente. Cada acción verifica la sesión y que el pedido
 // sea del usuario con su propio cliente (RLS); recién entonces usa el cliente admin.
 
-const rateLimiter = createRateLimiter(getRedis);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type RetryState = { status: "idle" } | PaymentStart;

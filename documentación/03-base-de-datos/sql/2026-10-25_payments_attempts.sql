@@ -10,7 +10,7 @@ create index if not exists orders_pending_expires_idx
 -- Un pedido tiene N intentos (D-013): attempt = n, reference = "<order_number>-<n>"
 -- (buy_order de Webpay, commerceOrder de Flow, referencia de la transferencia).
 -- confirming_until: lock en la BD mientras se confirma el intento (commit de Webpay, getStatus
--- de Flow). Respalda al lock de Redis (D-005), que es fail-open.
+-- de Flow). Es el único lock de confirmación (D-005, trampa 29).
 alter table public.payments
   add column if not exists attempt          int,
   add column if not exists reference        text,
@@ -105,7 +105,7 @@ begin
   return query select v_id, v_ref, v_attempt, v_order.total, v_order.order_number, v_order.contact_email, v_expires;
 end $$;
 
--- Toma el lock de confirmación de un intento pending (D-005, respaldo del lock de Redis).
+-- Toma el lock de confirmación de un intento pending (D-005; es el único lock de confirmación).
 -- true = este proceso confirma; false = ya no está pending o alguien lo está confirmando.
 create or replace function public.claim_payment(p_payment_id uuid, p_seconds int default 60)
 returns boolean language plpgsql security definer set search_path = '' as $$

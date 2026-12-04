@@ -5,15 +5,14 @@ import { syncUserCart } from "@/lib/cart/server";
 import { sanitizeLines } from "@/lib/cart/snapshot";
 import { normalizeEmail, type FieldErrors } from "@/lib/checkout/validation";
 import { asAddress, isOrderId } from "@/lib/payments/order-view";
-import { getRedis } from "@/lib/redis";
 import {
   clientIp,
-  createRateLimiter,
   GUEST_RATE_LIMIT,
   LOGIN_RATE_LIMIT,
   RESET_RATE_LIMIT,
   SIGNUP_RATE_LIMIT,
 } from "@/lib/rate-limit";
+import { rateLimiter } from "@/lib/rate-limit-server";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { writeWishlist } from "@/lib/wishlist/server";
 import type { CartItem } from "@/store/cart-store";
@@ -37,8 +36,6 @@ import {
 // @supabase/ssr: por eso son Server Actions (un Server Component no puede escribir cookies, trampa 9).
 // Al entrar, el carro del cliente se fusiona con el guardado en cart_items (D-018) y se devuelve
 // el resultado para reemplazar el store.
-
-const rateLimiter = createRateLimiter(getRedis);
 
 export type AuthState =
   | { status: "idle" }

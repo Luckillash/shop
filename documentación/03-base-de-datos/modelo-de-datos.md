@@ -1,10 +1,10 @@
 ---
 title: "Modelo de datos: visión general y relaciones"
-description: "Las 19 tablas del esquema de Supabase agrupadas por dominio, el diagrama de relaciones, qué se borra en cascada y qué queda en null, los tipos enum, la vista product_catalog y las convenciones del esquema."
-keywords: ["modelo de datos", "ER", "relaciones", "tablas", "esquema", "supabase", "postgres", "enum", "product_catalog", "uuid", "snapshot", "jsonb"]
+description: "Las 20 tablas del esquema de Supabase agrupadas por dominio, el diagrama de relaciones, qué se borra en cascada y qué queda en null, los tipos enum, la vista product_catalog, la tabla rate_limits y las convenciones del esquema."
+keywords: ["modelo de datos", "ER", "relaciones", "tablas", "esquema", "supabase", "postgres", "enum", "product_catalog", "uuid", "snapshot", "jsonb", "rate_limits", "rate limiting"]
 related: ["03-base-de-datos/tablas-catalogo.md", "03-base-de-datos/tablas-usuarios-y-carrito.md", "03-base-de-datos/tablas-pedidos-y-pagos.md", "03-base-de-datos/funciones-y-triggers.md", "03-base-de-datos/seguridad-rls.md"]
 source: ["03-base-de-datos/sql/ecommerce_schema.sql"]
-estado: "vigente (aplicado en Supabase, M1–M4 y M6–M13)"
+estado: "vigente (aplicado en Supabase, M1–M4 y M6–M14)"
 ---
 
 # Modelo de datos
@@ -23,6 +23,7 @@ estado: "vigente (aplicado en Supabase, M1–M4 y M6–M13)"
 | Cupones | `coupons`, `coupon_redemptions` | [tablas-pedidos-y-pagos.md](tablas-pedidos-y-pagos.md) |
 | Pedidos y pagos | `orders`, `order_items`, `payments`, `payment_alerts` (M4), `order_events` (M8) | [tablas-pedidos-y-pagos.md](tablas-pedidos-y-pagos.md) |
 | Opiniones | `reviews` | [tablas-catalogo.md](tablas-catalogo.md) |
+| Rate limiting | `rate_limits` (M14) | [abajo](#tabla-rate_limits-m14) |
 
 ## Diagrama de relaciones
 
@@ -59,9 +60,9 @@ coupons ─1:N─ coupon_redemptions ─N:1─ orders ─1:N─ order_items ─N
 
 ## Convenciones del esquema
 
-- Las claves primarias son `uuid` (`gen_random_uuid()`), salvo `profiles.id` = `auth.users.id`, y `wishlist_items`, que tiene una PK compuesta.
+- Las claves primarias son `uuid` (`gen_random_uuid()`), salvo `profiles.id` = `auth.users.id`, `wishlist_items`, que tiene una PK compuesta, y `rate_limits`, cuya PK es la clave de texto.
 - `orders.order_number` es un `bigint identity` que **empieza en 1001**: es el número visible (*Pedido N.º 1001*).
-- Todas las tablas tienen `created_at`. Las que cambian tienen además `updated_at`, que mantiene el trigger `set_updated_at`.
+- Todas las tablas tienen `created_at` (salvo `rate_limits`, que solo guarda contadores temporales). Las que cambian tienen además `updated_at`, que mantiene el trigger `set_updated_at`.
 - Montos en `numeric(12,2)` con `check (>= 0)`. Moneda en `char(3)`, por defecto `'CLP'`. La app usa enteros ([convenciones](../01-fundamentos/convenciones-de-codigo.md#dinero)).
 - **Snapshots:** `orders.shipping_address` (jsonb) y `order_items.product_name/variant_name/sku/unit_price` copian los datos al momento de comprar. Editar el catálogo no cambia los pedidos.
 - `jsonb` libre: `products.metadata` (detalles de la ficha: material, medidas, cuidado…), `product_variants.attributes` (`{"talla":"M","color":"Negro"}`) y `payments.raw_response` (respuesta completa de la pasarela).
@@ -83,6 +84,20 @@ Es la vista de lectura para listados y tarjetas. Usa `security_invoker = true`, 
 | `avg_rating` (1 decimal), `review_count` | Reseñas publicadas |
 
 > No tiene `brand_slug`, ni datos de color o tipo para los filtros del Listado, ni un descuento calculado. Si los necesitas, extiende la vista con una migración (ver [migraciones-y-seed.md](migraciones-y-seed.md)).
+
+## Tabla `rate_limits` (M14)
+
+Contadores del rate limiting de la app (D-005), con **ventana fija**. No se relaciona con ninguna otra tabla. Migración `rate_limits_m14` (03-12-2026), archivo [`sql/2026-12-03_rate_limits_m14.sql`](sql/2026-12-03_rate_limits_m14.sql) y `ecommerce_schema.sql` §8.
+
+| Columna | Notas |
+|---|---|
+| `key` | PK. `rl:<acción>:<ip>` o `rl:<acción>:<usuario>` (por ejemplo, `rl:coupon:<ip>`). Máx. 200 caracteres (lo valida `rate_limit_hit`) |
+| `hits` | Intentos de la ventana abierta. `check (hits > 0)` |
+| `expires_at` | Cuándo vence la ventana. Índice `rate_limits_expires_at_idx` (lo usa la limpieza) |
+
+- **Solo la usa el backend** con `service_role` (`src/lib/rate-limit-server.ts`), a través de las funciones `rate_limit_count`, `rate_limit_hit` y `purge_rate_limits` ([funciones](funciones-y-triggers.md#rate-limiting-m14-d-005)). RLS activado y **sin políticas**; `anon` y `authenticated` no tienen permisos sobre la tabla ([seguridad](seguridad-rls.md)).
+- La primera vez que se usa una clave, la ventana empieza a correr; cada intento suma 1, y cuando vence, el siguiente intento abre una ventana nueva desde 1. Las filas vencidas se ignoran y las borra el cron diario (`/api/cron/expirar-pedidos`, trabajo `limpiar-rate-limits`).
+- Las reglas (acciones, límites y ventanas) están en `src/lib/rate-limit.ts`. Es **fail-open**: si PostgreSQL no responde en 500 ms, la acción sigue; lo crítico (cupón, stock, totales) lo vuelve a validar la BD.
 
 ## Lo que el esquema **no** tiene todavía
 

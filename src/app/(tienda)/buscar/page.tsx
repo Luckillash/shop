@@ -13,7 +13,7 @@ import { getFeaturedProducts, searchProducts } from "@/lib/catalog/queries";
 
 export const metadata: Metadata = { title: "Buscar" };
 
-// Lista fija por ahora (contarlas en Redis queda como opción, D-005)
+// Lista fija por ahora
 const POPULAR_SEARCHES = ["Tazas", "Mantas", "Velas", "Tablas", "Cojines"];
 
 export default function SearchPage({ searchParams }: PageProps<"/buscar">) {

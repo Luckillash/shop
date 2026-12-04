@@ -2,11 +2,13 @@ import { timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { cleanupAnonymousUsers } from "@/lib/auth/anon-cleanup";
 import { expireOrders } from "@/lib/payments/expire";
+import { purgeRateLimits } from "@/lib/rate-limit-server";
 
 // Cron diario (Vercel Cron, vercel.json: diario en Hobby; cada 10 min con Pro). Vercel envía
 // Authorization: Bearer ${CRON_SECRET}. En local: curl -H "Authorization: Bearer …".
-// Dos trabajos independientes: vencer pedidos y, desde la 7.8 (D-033), limpiar invitados sin
-// pedidos. Si uno falla, el otro corre igual y la respuesta es 500 con el error de ese trabajo.
+// Trabajos independientes: vencer pedidos, desde la 7.8 (D-033) limpiar invitados sin pedidos y,
+// desde M14, borrar los contadores vencidos del rate limiting. Si uno falla, los demás corren
+// igual y la respuesta es 500 con el error de ese trabajo.
 
 function authorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET?.trim();
@@ -31,8 +33,9 @@ async function handle(request: NextRequest) {
   if (!authorized(request)) return Response.json({ error: "No autorizado" }, { status: 401 });
   const expire = await runJob("expirar-pedidos", () => expireOrders());
   const anonymous = await runJob("limpiar-anonimos", () => cleanupAnonymousUsers());
-  const failed = "error" in expire || "error" in anonymous;
-  return Response.json({ expire, anonymous }, { status: failed ? 500 : 200 });
+  const rateLimits = await runJob("limpiar-rate-limits", () => purgeRateLimits());
+  const failed = "error" in expire || "error" in anonymous || "error" in rateLimits;
+  return Response.json({ expire, anonymous, rateLimits }, { status: failed ? 500 : 200 });
 }
 
 export const GET = handle;

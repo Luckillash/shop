@@ -90,6 +90,6 @@ Compra en Flow sandbox desde `https://audazia.dev`, pedido **1036** ($18.990), c
 - Antes de comprar: la ruta respondió `200 ok` con un token desconocido y `400` sin token.
 - Flow envió el **POST** a `/api/pagos/flow/confirmacion` a las **00:29:23 UTC** (petición `wt6jl-1792974562240-e3480420aafd`, despliegue `dpl_7i3NUYBRvUy6brAJCyEyHeTNhwc1`). El intento `1036-1` pasó a `paid` **0,8 s** después y el pedido a `paid`, con el stock descontado (movimiento `sale` −1) y el correo de confirmación enviado desde `pedidos@mail.audazia.dev`.
 - **No hubo ningún GET a `/api/pagos/flow/retorno`**: el pago quedó registrado solo por el aviso del servidor.
-- Sin Redis en producción, el lock cayó al de la BD (`claim_payment`), como estaba previsto (D-005).
+- La confirmación tomó el lock de la BD (`claim_payment`, D-005), el único que hay: un aviso repetido de Flow no confirma dos veces (trampa 29).
 
 ⏳ **Repetirla con las credenciales de producción** de Flow (`FLOW_API_URL=https://www.flow.cl/api`, `FLOW_API_KEY`, `FLOW_SECRET_KEY`) antes de abrir la tienda ([checklist de producción](../07-referencia/checklist-produccion.md)). El pedido 1036 es de prueba: se borra con los demás.

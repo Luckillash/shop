@@ -3,7 +3,7 @@ title: "Convenciones de código"
 description: "Idioma, nombres, imports, separación servidor/cliente, estilos, manejo de dinero y fechas, git y despliegue, y cómo dar una tarea por terminada."
 keywords: ["convenciones", "naming", "idioma", "alias @/", "server-only", "use client", "css modules", "dinero", "CLP", "enteros", "fechas", "zona horaria", "git", "commit", "push", "despliegue", "definition of done"]
 related: ["01-fundamentos/stack-y-versiones.md", "01-fundamentos/forma-de-trabajo.md", "01-fundamentos/entorno-local.md", "02-arquitectura/estructura-de-carpetas.md", "05-dominio/formatos-chile.md"]
-source: ["src/lib/redis.ts", "src/store/cart-store.ts", "src/app/api/health/route.ts", "tsconfig.json", "diseno-almacen.md (original, en git) §2.2, §6"]
+source: ["src/lib/supabase/server.ts", "src/store/cart-store.ts", "tsconfig.json", "diseno-almacen.md (original, en git) §2.2, §6"]
 estado: "vigente"
 ---
 
@@ -15,9 +15,9 @@ estado: "vigente"
 
 | Qué | Idioma | Ejemplo |
 |---|---|---|
-| Identificadores (variables, funciones, tipos, archivos) | **Inglés** | `getRedis`, `useCartStore`, `CartItem`, `cart-store.ts` |
+| Identificadores (variables, funciones, tipos, archivos) | **Inglés** | `createSupabaseServer`, `useCartStore`, `CartItem`, `cart-store.ts` |
 | Tablas y columnas SQL | **Inglés**, `snake_case` | `product_variants.compare_at_price` |
-| Comentarios en código y SQL | **Español** | `// Reutiliza la conexión entre recargas en desarrollo (HMR)` |
+| Comentarios en código y SQL | **Español** | `// Un Server Component no puede escribir cookies: proxy.ts refresca la sesión` |
 | Textos de la interfaz | **Español de Chile**, se trata al cliente de tú y con *sentence case* | *Agregar al carro* (ver [04-diseno/principios-voz-y-accesibilidad.md](../04-diseno/principios-voz-y-accesibilidad.md)) |
 | Mensajes de error de la base de datos | Español | `raise exception 'El carrito está vacío'` |
 | Rutas URL | Español, en minúsculas y con guiones | `/carro`, `/checkout`, `/cuenta/pedidos` (ver [02-arquitectura/rutas-y-paginas.md](../02-arquitectura/rutas-y-paginas.md)) |
@@ -28,15 +28,15 @@ estado: "vigente"
 - Archivos y carpetas en `kebab-case`: `cart-store.ts`, `order-summary.tsx`.
 - Componentes React en `PascalCase`, con un export nombrado por archivo: `export function OrderSummary()`. Las páginas y layouts usan `export default` (lo exige Next.js).
 - Hooks de Zustand: `use<Nombre>Store`.
-- Imports internos con el alias **`@/`** → `src/`: `import { getRedis } from "@/lib/redis"`.
+- Imports internos con el alias **`@/`** → `src/`: `import { createSupabaseServer } from "@/lib/supabase/server"`.
 - Comillas dobles, punto y coma, coma final en listas multilínea (el estilo de Prettier por defecto que ya usa el código).
 
 ## Servidor vs. cliente
 
-- Todo módulo que use secretos, la base de datos o Redis debe empezar con **`import "server-only";`**.
+- Todo módulo que use secretos o la base de datos debe empezar con **`import "server-only";`**.
 - `"use client"` solo en hojas interactivas: botones, steppers, drawer, formularios con estado. Las páginas son Server Components.
 - Las mutaciones van en **Server Actions** (`"use server"`), en archivos `actions.ts` junto a la ruta o en `src/lib/<dominio>/actions.ts`.
-- Los Route Handlers (`route.ts`) solo se usan para lo que llega desde fuera: el retorno de Webpay, la confirmación de Flow, el health check y los crons.
+- Los Route Handlers (`route.ts`) solo se usan para lo que llega desde fuera: el retorno de Webpay, la confirmación de Flow y los crons.
 - **Se vuelve a verificar la sesión dentro de cada Server Action y cada Route Handler.** El proxy y la UI no autorizan.
 - Variables con prefijo `NEXT_PUBLIC_` = públicas (se incluyen en el bundle). Las llaves secretas nunca llevan ese prefijo.
 
@@ -60,7 +60,7 @@ estado: "vigente"
 
 ## Comentarios
 
-- Pocos y en español. Explican el *por qué*, no el *qué* (ver `src/lib/redis.ts`).
+- Pocos y en español. Explican el *por qué*, no el *qué* (ver `src/lib/supabase/server.ts`).
 
 ## Git y despliegue
 

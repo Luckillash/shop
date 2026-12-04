@@ -1,7 +1,7 @@
 ---
 title: "Trampas conocidas del proyecto"
-description: "Errores fáciles de cometer en este proyecto: Next.js 16 con Cache Components, Supabase (RLS, place_order, numeric), Zustand, pagos (Webpay, Flow), fechas, pruebas por CDP, operación en Vercel (cron, variables sensitive, Redis, x-forwarded-for) y la documentación misma."
-keywords: ["trampas", "gotchas", "errores comunes", "bugs", "next 16", "cache", "RLS vacío", "place_order", "numeric", "hydration", "token_ws", "TBK_TOKEN", "urlConfirmation", "buy_order", "localhost", "cron", "logs", "sensitive", "CRON_SECRET", "redis", "x-forwarded-for", "rate limiting", "git"]
+description: "Errores fáciles de cometer en este proyecto: Next.js 16 con Cache Components, Supabase (RLS, place_order, numeric), Zustand, pagos (Webpay, Flow), fechas, pruebas por CDP, operación en Vercel (cron, variables sensitive, x-forwarded-for) y la documentación misma."
+keywords: ["trampas", "gotchas", "errores comunes", "bugs", "next 16", "cache", "RLS vacío", "place_order", "numeric", "hydration", "token_ws", "TBK_TOKEN", "urlConfirmation", "buy_order", "localhost", "cron", "logs", "sensitive", "CRON_SECRET", "x-forwarded-for", "rate limiting", "git"]
 related: ["01-fundamentos/stack-y-versiones.md", "07-referencia/brechas-diseno-vs-datos.md", "../flow-mcp/documentación/07-referencia/trampas-conocidas.md", "../transbank-mcp/documentación/07-referencia/trampas-conocidas.md"]
 source: ["análisis del código, del SQL y de la documentación (2026-10-23)"]
 estado: "vigente"
@@ -50,7 +50,7 @@ estado: "vigente"
 26. **HTTP 200 de Webpay no es "aprobado".** Es aprobado solo si `response_code === 0 && status === "AUTHORIZED"`.
 27. **Con `TBK_TOKEN` no se hace commit**, aunque también venga `token_ws`.
 28. **El retorno de Webpay llega por GET o por POST.** Exporta los dos en el Route Handler.
-29. **El `commit` no se puede repetir.** Una recarga del retorno falla la segunda vez: comprueba el estado en `payments` y usa un lock.
+29. **El `commit` no se puede repetir.** Una recarga del retorno (o una confirmación repetida de Flow) falla la segunda vez: comprueba el estado en `payments` y toma el lock de la BD con `claim_payment` (`payments.confirming_until`, 60 s; `releaseClaim` en `src/lib/payments/service.ts` lo suelta si la confirmación falla). Es el único lock: dos retornos simultáneos confirman una sola vez.
 30. **`buy_order` máximo 26 caracteres y único.** Usa `<order_number>-<n>`, no el uuid (36 caracteres).
 31. **Flow no expira sin `timeout`.** Envíalo siempre.
 32. **`urlConfirmation` de Flow no llega a localhost.** Usa un túnel. Responde 200 en menos de 15 s.
@@ -89,7 +89,7 @@ estado: "vigente"
 ## Carro (agregadas en la fase 4)
 
 52. **Un `<iframe>` dentro de una página `data:` (o de otro *site*) no puede usar `localStorage`**, o lo tiene particionado: el carro sale vacío o da *SecurityError*. Para las capturas a 390 px (trampa 49), sirve la página anfitriona desde `localhost` en otro puerto: es el mismo *site* que la app. Como el iframe queda en el mismo proceso, para evaluar dentro de él con CDP usa `Page.createIsolatedWorld` con su `frameId`.
-53. **Con Redis apagado, node-redis reintenta la conexión inicial para siempre** y la promesa de `connect()` no se rechaza. ✅ Corregido el 2026-10-24 en `src/lib/redis.ts`: `reconnectStrategy` falla de inmediato si nunca conectó (y reintenta con espera si se cae después), `connectTimeout` de 2 s y `disableOfflineQueue` (los comandos fallan en vez de quedar en cola). Sin Redis, `/api/health` responde 503 en milisegundos. El error que rechaza es un `ReconnectStrategyError` con el mensaje vacío: el motivo está en `socketError` (un `AggregateError` con los intentos por IPv6 e IPv4).
+53. **Obsoleta (03-12-2026).** El componente se eliminó; ver registro de cambios.
 54. **`validate_coupon` no se puede llamar con el cliente del usuario ni con el anónimo** (solo `service_role`, D-019): devuelve *permission denied*. Llámala desde una Server Action con `createSupabaseAdmin()`, después del rate limiting.
 55. **El drawer es un `<dialog>` modal.** No lo abras con el atributo `open`: usa `useCartUi.show()`, que llama a `showModal()`. Sin eso no hay foco atrapado, ni Esc, ni `::backdrop`.
 
@@ -164,7 +164,7 @@ estado: "vigente"
 
 ## Producción y operación (agregadas el 03-12-2026)
 
-97. **Los logs del cron en el MCP de Vercel se consultan en una ventana corta alrededor de las 09:00 UTC.** En Hobby, el cron diario corre en algún momento entre las 09:00 y las 09:59 UTC; las consultas de logs con un rango largo (días) se cortan y pueden no traer nada. Además, `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` solo se escriben **después de validar `CRON_SECRET`** (el 401 no deja log): si no aparecen, eso no distingue entre un 401, una ejecución que no ocurrió o un log perdido. Revisa también *Settings → Cron Jobs* y el estado de la petición antes de concluir.
+97. **Los logs del cron en el MCP de Vercel se consultan en una ventana corta alrededor de las 09:00 UTC.** En Hobby, el cron diario corre en algún momento entre las 09:00 y las 09:59 UTC; las consultas de logs con un rango largo (días) se cortan y pueden no traer nada. Además, `[cron] expirar-pedidos`, `[cron] limpiar-anonimos` y `[cron] limpiar-rate-limits` (M14) solo se escriben **después de validar `CRON_SECRET`** (el 401 no deja log): si no aparecen, eso no distingue entre un 401, una ejecución que no ocurrió o un log perdido. Revisa también *Settings → Cron Jobs* y el estado de la petición antes de concluir.
 98. **Las variables *sensitive* de Vercel no se pueden volver a leer** (`SUPABASE_SECRET_KEY`, `WEBPAY_API_KEY`, `FLOW_SECRET_KEY`, `CRON_SECRET`, `RESEND_API_KEY`). Para disparar el cron de producción a mano con `curl` o para configurar `pg_cron` hay que generar un `CRON_SECRET` nuevo, cargarlo en Vercel y volver a desplegar (el valor de `.env.local` es otro). No pidas ni imprimas el valor en el chat salvo el nuevo que generes.
-99. **Sin Redis en producción, cada intento de conexión espera hasta 500 ms** antes de seguir (fail-open, D-005), así que las rutas con rate limiting (login, cupón, invitado, pedidos, reintentos de pago) son más lentas, y `/api/health` responde 503 (`ECONNREFUSED 127.0.0.1:6379`). Sin `REDIS_URL`, `src/lib/redis.ts` usa `redis://localhost:6379`, que en Vercel no existe. Los locks de pago caen a `claim_payment`. Se arregla cargando `REDIS_URL` (ver [checklist de producción](checklist-produccion.md)).
-100. **El rate limiting usa la IP de `x-forwarded-for`** (`clientIp` en `src/lib/rate-limit.ts` toma la primera de la lista). Si el cliente pudiera inventar esa cabecera, cambiaría de IP en cada intento y se saltaría el límite. En Vercel la plataforma la sobrescribe, pero hay que comprobarlo en producción cuando haya Redis (por ejemplo, el cupón inexistente número 11 en 10 minutos queda bloqueado aunque cambies la cabecera). Si algún día la tienda corre detrás de otro proxy, revisa quién escribe la cabecera.
+99. **Obsoleta (03-12-2026).** El componente se eliminó; ver registro de cambios.
+100. **El rate limiting usa la IP de `x-forwarded-for`** (`clientIp` en `src/lib/rate-limit.ts` toma la primera de la lista). Si el cliente pudiera inventar esa cabecera, cambiaría de IP en cada intento y se saltaría el límite. En Vercel la plataforma la sobrescribe, pero hay que comprobarlo en producción (por ejemplo, el cupón inexistente número 11 en 10 minutos queda bloqueado aunque cambies la cabecera). Si algún día la tienda corre detrás de otro proxy, revisa quién escribe la cabecera.

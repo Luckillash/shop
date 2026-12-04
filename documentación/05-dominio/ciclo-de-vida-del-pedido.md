@@ -87,7 +87,7 @@ Cron (`/api/cron/expirar-pedidos`, cada 10–15 min):
 
 | Caso | Qué pasa | Qué hacer |
 |---|---|---|
-| El usuario recarga el retorno de Webpay o hace doble clic | El segundo `commit` falla (el token ya se confirmó) | Lock en Redis (`SET NX`) + si `payments` ya no está `pending`, solo redirige al resultado |
+| El usuario recarga el retorno de Webpay o hace doble clic | El segundo `commit` falla (el token ya se confirmó) | Lock de la BD (`claim_payment`, trampa 29) + si `payments` ya no está `pending`, solo redirige al resultado |
 | Flow envía `urlConfirmation` varias veces | Se repite la actualización | `upsert` por (`provider`, `provider_payment_id`). Si ya está `paid`, responde 200 sin hacer nada |
 | **El pago se aprueba después de que el cron anuló el pedido** | El trigger no cambia el pedido (solo actúa sobre `pending`). El stock ya volvió | ✅ **Reembolso automático + alerta** `paid_after_cancel` (D-020): `settle_payment` devuelve el estado del pedido después del trigger. En Webpay no se llega a cobrar (sin commit); en Flow sí (pedido 1030) |
 | Dos pestañas pagan el mismo pedido | Dos intentos `paid` | ✅ `start_payment_attempt` rechaza un intento nuevo si ya hay uno `paid` (`already_paid`). Si igual ocurre (Flow cobra un intento reemplazado), reembolso + alerta `double_payment` (D-020) |
