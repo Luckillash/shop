@@ -27,7 +27,8 @@ estado: "propuesta"
 | Productos destacados y nuevos (Inicio) | `getFeaturedProducts()`, `getNewProducts()` | `hours` | `products` | |
 | *Los más vendidos* (Inicio, 7.7) | `getBestSellers(since, 4)` → `rpc('best_selling_products')` con `createSupabaseAdmin()` + `getProductsByIds(ids)` | `hours` | `products` | `since` sale de `BEST_SELLERS_SINCE` (D-032): sin ella devuelve `[]` sin consultar. Si falla, `[]` y un `console.error`. Ningún pago lo invalida: se pone al día con la revalidación de 1 h |
 | Listado por categoría y filtros | `listProducts({ category, filters, sort, page })` | `minutes` | `products`, `category:<slug>` | Los argumentos forman la clave. Normaliza el orden de los filtros para no fragmentar la caché |
-| Ficha de producto | `getProductBySlug(slug)` | `hours` | `products`, `product:<slug>` | Sin stock. El stock se lee aparte |
+| Opciones de Tipo y Color del Listado (M5) | `getListingFacets(scope)` | `hours` | `products`, `category:<slug>` | Lee `product_catalog`, `product_types` y `colors`. Al editar tipos o colores en Supabase, invalidar `products` |
+| Ficha de producto | `getProductBySlug(slug)` | `hours` | `products`, `product:<slug>` | Sin stock. El stock se lee aparte. Incluye el código de cada color (`colors`, B33) |
 | Stock de las variantes | `getVariantStock(productId)` | `seconds` o sin caché | `stock:<productId>` | Es lo que más cambia. Va en su propio `<Suspense>` |
 | Reseñas publicadas | `getReviews(productId)` | `hours` | `reviews:<productId>` | Las 10 más recientes con su firma (M11) y el promedio y total de `product_catalog` (7.6) |
 | Búsqueda | `searchProducts(q)` | `minutes` | `products` | No pongas datos personales en la clave |

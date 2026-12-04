@@ -12,8 +12,8 @@ import {
 
 // Como la Taza de gres del seed: Terracota agotada, Verde pino con stock bajo
 const taza: VariantInfo[] = [
-  { id: "ter", sku: "CER-TAZ-TER", name: "Terracota", attributes: { color: "Terracota" }, price: 12490 },
-  { id: "pin", sku: "CER-TAZ-PIN", name: "Verde pino", attributes: { color: "Verde pino" }, price: 12490 },
+  { id: "ter", sku: "CER-TAZ-TER", name: "Terracota", attributes: { color: "Terracota" }, price: 12490, swatch: "#b4532a" },
+  { id: "pin", sku: "CER-TAZ-PIN", name: "Verde pino", attributes: { color: "Verde pino" }, price: 12490, swatch: "#2f5d46" },
   { id: "are", sku: "CER-TAZ-ARE", name: "Arena", attributes: { color: "Arena" }, price: 12490 },
 ];
 const stock = { ter: 0, pin: 2, are: 18 };
@@ -25,7 +25,12 @@ describe("attributeGroups", () => {
     expect(group.label).toBe("Color");
     expect(group.type).toBe("color");
     expect(group.options.map((o) => o.label)).toEqual(["Terracota", "Verde pino", "Arena"]);
-    expect(group.options[0].color).toMatch(/^#/);
+    expect(group.options[0].color).toBe("#b4532a");
+  });
+
+  test("un color sin código en la tabla colors se ve neutro", () => {
+    const [group] = attributeGroups(taza);
+    expect(group.options[2].color).toBe("var(--surface-sunken)");
   });
 
   test("usa el nombre de la variante como etiqueta de la talla", () => {

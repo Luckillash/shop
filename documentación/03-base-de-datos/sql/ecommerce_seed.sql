@@ -131,3 +131,53 @@ from public.products;
 insert into public.coupons (code, description, discount_type, value, min_order_amount, max_uses_per_user) values
   ('BIENVENIDA10',  '10% en tu primera compra',         'percentage', 10,   0,     1),
   ('DESCUENTO5000', '$5.000 en compras sobre $30.000',  'fixed',      5000, 30000, null);
+
+-- 8. Filtros Tipo y Color del Listado (M5, 2026-12-04). Los tipos caen en cascada al borrar las
+--    categorías (paso 1); los colores se conservan. Tipos aprobados por el dueño el 04-12-2026.
+insert into public.colors (slug, name, hex, sort_order) values
+  ('arena',      'Arena',      '#d9c7a7', 1),
+  ('crudo',      'Crudo',      '#efe8d8', 2),
+  ('terracota',  'Terracota',  '#b4532a', 3),
+  ('oliva',      'Oliva',      '#76763f', 4),
+  ('verde-pino', 'Verde pino', '#2f5d46', 5),
+  ('grafito',    'Grafito',    '#3d3c39', 6)
+on conflict (slug) do nothing;
+
+insert into public.product_types (category_id, name, slug, sort_order)
+select c.id, t.name, t.slug, t.sort_order
+  from (values
+    ('ceramica',       'Tazas',      'tazas',      1),
+    ('ceramica',       'Platos',     'platos',     2),
+    ('ceramica',       'Fuentes',    'fuentes',    3),
+    ('ceramica',       'Floreros',   'floreros',   4),
+    ('textiles',       'Cojines',    'cojines',    1),
+    ('textiles',       'Mantas',     'mantas',     2),
+    ('textiles',       'Paños',      'panos',      3),
+    ('velas-y-aromas', 'Velas',      'velas',      1),
+    ('velas-y-aromas', 'Difusores',  'difusores',  2),
+    ('cocina',         'Frascos',    'frascos',    1),
+    ('cocina',         'Utensilios', 'utensilios', 2),
+    ('cocina',         'Tablas',     'tablas',     3)
+  ) as t(category_slug, name, slug, sort_order)
+  join public.categories c on c.slug = t.category_slug
+on conflict (category_id, slug) do nothing;
+
+update public.products p
+   set type_id = t.id
+  from (values
+    ('taza-de-gres-esmaltado',     'tazas'),
+    ('plato-hondo-de-gres',        'platos'),
+    ('fuente-ovalada-para-horno',  'fuentes'),
+    ('florero-de-greda',           'floreros'),
+    ('cojin-de-lino',              'cojines'),
+    ('manta-de-lana-tejida',       'mantas'),
+    ('set-de-panos-de-cocina',     'panos'),
+    ('vela-de-soya-en-frasco',     'velas'),
+    ('difusor-de-varillas',        'difusores'),
+    ('frasco-de-vidrio-con-tapa',  'frascos'),
+    ('set-de-cucharas-de-madera',  'utensilios'),
+    ('tabla-de-rauli-para-picar',  'tablas')
+  ) as m(product_slug, type_slug)
+  join public.product_types t on t.slug = m.type_slug
+ where p.slug = m.product_slug
+   and t.category_id = p.category_id;

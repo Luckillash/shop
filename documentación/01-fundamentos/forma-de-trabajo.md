@@ -55,7 +55,7 @@ Si algo cambió desde que se escribió el prompt (pedidos de prueba, respuestas 
 
 ## Base de Supabase compartida con producción
 
-**Hay un solo proyecto de Supabase (`nswchmyzgcutyehhuche`) para el desarrollo y para `audazia.dev`.** Toda migración o dato de prueba se ve en el sitio público.
+**Hay un solo proyecto de Supabase (`nswchmyzgcutyehhuche`) para el desarrollo y para `audazia.dev`.** Toda migración o dato de prueba se ve en el sitio público. Así va a seguir (D-038): es el proyecto de producción, y después de abrir la tienda los tests E2E de checkout se corren solo con permiso del dueño.
 
 - Migraciones con `apply_migration` y SQL **idempotente** (si falla la herramienta, trampa 46).
 - **No borres ni cambies datos de prueba sin permiso.** Para probar un cambio de estado de un pedido de prueba, usa una transacción revertida (`begin … rollback`), o pide permiso y restáuralo idéntico.

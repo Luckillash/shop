@@ -10,6 +10,8 @@ export type VariantInfo = {
   attributes: Record<string, string>;
   /** Precio efectivo en CLP: coalesce(variant.price, product.base_price) */
   price: number;
+  /** Código del color (#rrggbb) desde la tabla colors (M5, B33), si la variante tiene color */
+  swatch?: string;
 };
 
 /** Stock por id de variante. null = todavía no se conoce (se carga aparte) */
@@ -23,16 +25,6 @@ const ATTRIBUTE_LABELS: Record<string, string> = {
   talla: "Tamaño",
   aroma: "Aroma",
   capacidad: "Capacidad",
-};
-
-// Muestras de color: la BD guarda solo el nombre (sin código de color, ver B33)
-const COLOR_SWATCHES: Record<string, string> = {
-  Arena: "#d9c7a7",
-  Crudo: "#efe8d8",
-  Grafito: "#3d3c39",
-  Oliva: "#76763f",
-  Terracota: "#b4532a",
-  "Verde pino": "#2f5d46",
 };
 
 export type AttributeGroup = {
@@ -63,7 +55,8 @@ export function attributeGroups(variants: VariantInfo[]): AttributeGroup[] {
       group.options.push({
         value,
         label: entries.length === 1 ? variant.name : value,
-        color: key === "color" ? (COLOR_SWATCHES[value] ?? "var(--surface-sunken)") : undefined,
+        // Un color que no está en la tabla colors se ve neutro (agrégalo allí con su código)
+        color: key === "color" ? (variant.swatch ?? "var(--surface-sunken)") : undefined,
       });
     }
   }

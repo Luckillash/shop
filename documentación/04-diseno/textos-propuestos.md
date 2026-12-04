@@ -248,3 +248,12 @@ Lo que agregó o decidió el agente, para que el dueño lo confirme:
 - **Pantalla de error (checkout y resultado del pago):** igual, con *Fue un problema nuestro. Si ya pagaste, no vuelvas a pagar: revisa el correo de confirmación o escríbenos.* y *Volver al carro*.
 - **Pantalla de error (administración):** *No pudimos cargar esta vista*, *Intenta de nuevo. Si se repite, revisa los logs de Vercel con el código del error.* y *Volver a pedidos*.
 - **Captcha rechazado** (Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?*, invitado): *No pudimos comprobar que no eres un robot. Espera unos segundos y vuelve a intentarlo.* Casi nadie verá el captcha: Turnstile solo muestra una casilla si Cloudflare duda.
+
+## Fase 8 · Filtros Tipo y Color
+
+**Estado:** ⏳ (04-12-2026). El diseño solo nombra los filtros (D-039). Los tipos y la forma de mostrar el color los decidió el dueño; lo demás lo propuso el agente y queda así si no dices nada.
+
+- **Títulos de los grupos:** *Tipo* y *Color*, en el orden del diseño: Tipo, Color, Precio y Disponibilidad.
+- **Varios a la vez:** se pueden marcar varios tipos o colores, y muestra los productos con cualquiera de ellos. *Limpiar filtros* también los quita.
+- **Cuándo aparecen:** Tipo, solo en las categorías. Cada grupo muestra solo las opciones con productos en esa sección, y no aparece si no tiene ninguna (Cocina no tiene Color).
+- **Color:** un chip por color con su muestra redonda y el nombre exacto de la variante (*Arena*, *Verde pino*). Sin conteo de productos por opción.

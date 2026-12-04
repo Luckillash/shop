@@ -50,7 +50,7 @@ Se hacen cuando se cumple su condición. Ninguno bloquea la compra. También est
 
 | Tarea | Se hace cuando… | Referencia |
 |---|---|---|
-| Filtros **Tipo** y **Color** del Listado: migración M5 (colores y tipo en `product_catalog`) + chips | El dueño define la lista de tipos por categoría (por ejemplo, Cerámica: Tazas, Platos, Fuentes, Floreros) | B17 · [migraciones](../03-base-de-datos/migraciones-y-seed.md) |
+| ✅ Filtros **Tipo** y **Color** del Listado (04-12-2026, D-039): migración M5 + chips. Tipos aprobados por el dueño | — | B17 · [migraciones](../03-base-de-datos/migraciones-y-seed.md) |
 | `next/image` en `ProductCard`, galería de la Ficha y categorías del Inicio + `images.remotePatterns` hacia Storage | El dueño sube las fotos reales al bucket `product-images`. **Obligatorio antes de producción** | D-015 · [checklist](../07-referencia/checklist-produccion.md) |
 
 ## Fase 4 · Carro
@@ -143,7 +143,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ `npm audit` en 0 (04-12-2026, D-036): eran 9 (1 crítica de desarrollo y 7 avisos de Next 16.4.2); `npm audit fix` y Next 16.5.0, con el visto bueno del dueño | 🟠 |
 | Región de las funciones: **no coinciden** (04-12-2026). Vercel en `iad1` (Washington) y Supabase en `us-west-2` (Oregón): mover las funciones a `pdx1` (Portland) y medir la Ficha antes y después. El dueño lo dejó para más adelante | 🟠 (pendiente, decisión del dueño) |
 | `NEXT_PUBLIC_SITE_URL` de Preview apunta a producción ([variables](../07-referencia/variables-de-entorno.md)) | 🟢 |
-| Filtros **Tipo** y **Color** del Listado (M5, B17, B20, B33): esperan que el dueño defina los tipos de producto | 🟢 |
+| ✅ Filtros **Tipo** y **Color** del Listado (04-12-2026, M5, D-039): tablas `product_types` y `colors`, chips con muestra, `brand_slug` (B20) y muestras de la Ficha desde la BD (B33). Al cargar el catálogo real, cada producto necesita su tipo y cada color nuevo su fila en `colors` ([checklist](../07-referencia/checklist-produccion.md)). **Sin commit ni despliegue**: la migración ya está en la base | 🟢 |
 | Feriados de **2028** en `src/lib/chile/business-days.ts` antes de diciembre de 2027, y después cada año; si se quieren, los regionales (Arica 7 de junio, Chillán 20 de agosto) | 🟢 |
 | Revisión de accesibilidad (teclado, foco, contraste en claro y oscuro, lectores de pantalla) y metadata/Open Graph por página | 🟢 |
 
@@ -156,7 +156,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | **Catálogo real:** productos, precios, stock y fotos 4:5 | 🔴 |
 | **Cupones reales** (desactivar o borrar BIENVENIDA10 y DESCUENTO5000) | 🔴 |
 | Textos de *Despacho y plazos* y del contacto: borradores en `/ayuda/*` (T20) | 🟠 |
-| Tipos de producto para los filtros del Listado | 🟠 |
+| ✅ Tipos de producto para los filtros del Listado (04-12-2026): Cerámica (Tazas, Platos, Fuentes, Floreros), Textiles (Cojines, Mantas, Paños), Velas y aromas (Velas, Difusores), Cocina (Frascos, Utensilios, Tablas). Se cambian en la tabla `product_types` sin tocar el código | 🟠 |
 | Confirmar las reglas propuestas: express en todas las comunas de la RM (también las rurales), retiro desde el día hábil siguiente | 🟢 |
 
 ### Proveedores y cuentas (👤)
@@ -174,7 +174,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 
 | Qué | Quién | Prioridad |
 |---|---|---|
-| **Base de datos compartida:** decidir si producción tiene un proyecto propio (opción a: proyecto nuevo con las migraciones y el catálogo real; opción b: seguir con uno solo, limpiarlo y dejar de probar contra él o usar ramas) | 👥 | 🔴 |
+| ✅ **Base de datos compartida:** el dueño decidió seguir con un solo proyecto, `nswchmyzgcutyehhuche`, que es el de producción (04-12-2026, D-038). No habrá un proyecto aparte para desarrollo. Antes de abrir hay que borrar los datos de prueba (fila siguiente) | 👥 | 🔴 |
 | **Borrar los usuarios y pedidos de prueba** (pasos en el checklist, *Base de datos*) | 👥 | 🔴 |
 | Activar **Leaked password protection** | 👤 | 🔴 |
 | **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |

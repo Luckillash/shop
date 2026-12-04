@@ -3,8 +3,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabasePublic } from "@/lib/supabase/public";
 import {
+  buildFacets,
   PAGE_SIZE,
   priceRange,
+  type ListingFacets,
   type ListingFilters,
   type ListingScope,
 } from "./listing";
@@ -157,6 +159,10 @@ export async function listProducts(
 
   if (scope.kind === "category") query = query.eq("category_slug", scope.slug);
   if (scope.kind === "sale") query = query.not("compare_at_price", "is", null);
+  // Tipo: solo en las categorías (los tipos son de una categoría). Varios valores = cualquiera de ellos
+  if (scope.kind === "category" && filters.types.length > 0) query = query.in("type_slug", filters.types);
+  // Color: el producto tiene alguna variante activa de esos colores (color_slugs, M5)
+  if (filters.colors.length > 0) query = query.overlaps("color_slugs", filters.colors);
   if (filters.inStock) query = query.gt("total_stock", 0);
   if (filters.price) {
     const { min, max } = priceRange(filters.price);
@@ -188,6 +194,49 @@ export async function listProducts(
 
   if (error) throw error;
   return { items: await withVariants(data), total: count ?? data.length };
+}
+
+// Opciones de los filtros Tipo y Color del Listado (M5): solo las que tienen productos en la
+// sección, sin mirar los demás filtros (así un chip no desaparece al elegir otro)
+export async function getListingFacets(scope: ListingScope): Promise<ListingFacets> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+  if (scope.kind === "category") cacheTag(`category:${scope.slug}`);
+
+  const supabase = createSupabasePublic();
+  let catalog = supabase.from("product_catalog").select("type_slug, color_slugs");
+  if (scope.kind === "category") catalog = catalog.eq("category_slug", scope.slug);
+  if (scope.kind === "sale") catalog = catalog.not("compare_at_price", "is", null);
+
+  const loadTypes = async () => {
+    if (scope.kind !== "category") return [];
+    const { data, error } = await supabase
+      .from("product_types")
+      .select("slug, name, category:categories!inner(slug)")
+      .eq("category.slug", scope.slug)
+      .order("sort_order")
+      .order("name");
+    if (error) throw error;
+    return data;
+  };
+
+  const [rows, colors, types] = await Promise.all([
+    catalog,
+    supabase.from("colors").select("slug, name, hex").order("sort_order").order("name"),
+    loadTypes(),
+  ]);
+  if (rows.error) throw rows.error;
+  if (colors.error) throw colors.error;
+
+  return buildFacets(rows.data, types, colors.data);
+}
+
+// Código de cada color por nombre, para las muestras de la Ficha (B33)
+async function getColorSwatches(): Promise<Record<string, string>> {
+  const { data, error } = await createSupabasePublic().from("colors").select("name, hex");
+  if (error) throw error;
+  return Object.fromEntries(data.map((c) => [c.name, c.hex]));
 }
 
 export async function getRelatedProducts(categoryId: string, excludeId: string, limit = 4): Promise<CatalogItem[]> {
@@ -239,18 +288,21 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   cacheLife("hours");
   cacheTag("products", `product:${slug}`);
 
-  const { data, error } = await createSupabasePublic()
-    .from("products")
-    .select(
-      `id, slug, name, description, base_price, compare_at_price, metadata,
-       brand:brands(name),
-       category:categories(id, name, slug),
-       images:product_images(id, url, alt, sort_order),
-       variants:product_variants(id, sku, name, attributes, price, is_active, created_at)`,
-    )
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
+  const [{ data, error }, swatches] = await Promise.all([
+    createSupabasePublic()
+      .from("products")
+      .select(
+        `id, slug, name, description, base_price, compare_at_price, metadata,
+         brand:brands(name),
+         category:categories(id, name, slug),
+         images:product_images(id, url, alt, sort_order),
+         variants:product_variants(id, sku, name, attributes, price, is_active, created_at)`,
+      )
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle(),
+    getColorSwatches(),
+  ]);
 
   if (error) throw error;
   if (!data) return null;
@@ -259,13 +311,18 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   const variants = data.variants
     .filter((v) => v.is_active)
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.sku.localeCompare(b.sku))
-    .map((v) => ({
-      id: v.id,
-      sku: v.sku,
-      name: v.name,
-      attributes: toMetadata(v.attributes),
-      price: v.price == null ? basePrice : toCLP(v.price),
-    }));
+    .map((v) => {
+      const attributes = toMetadata(v.attributes);
+      const swatch = attributes.color ? swatches[attributes.color] : undefined;
+      return {
+        id: v.id,
+        sku: v.sku,
+        name: v.name,
+        attributes,
+        price: v.price == null ? basePrice : toCLP(v.price),
+        ...(swatch ? { swatch } : {}),
+      };
+    });
   const compareAt = data.compare_at_price == null ? null : toCLP(data.compare_at_price);
 
   return {

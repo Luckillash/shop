@@ -21,6 +21,10 @@ const row: CatalogRow = {
   avg_rating: null,
   review_count: 0,
   created_at: "2026-10-23T00:00:00Z",
+  brand_slug: "telar-andino",
+  type_slug: "mantas",
+  type_name: "Mantas",
+  color_slugs: ["crudo", "grafito"],
 };
 
 test("toCatalogItem normaliza numeric a CLP entero y marca la oferta", () => {

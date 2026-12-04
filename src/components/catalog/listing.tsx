@@ -2,15 +2,17 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import {
+  CLEARED_FILTERS,
   hasActiveFilters,
   listingHref,
   parseListingParams,
   productCount,
+  withValidFacets,
   type ListingScope,
   type RawSearchParams,
   type SortKey,
 } from "@/lib/catalog/listing";
-import { listProducts } from "@/lib/catalog/queries";
+import { getListingFacets, listProducts } from "@/lib/catalog/queries";
 import { Breadcrumbs, type Crumb } from "./breadcrumbs";
 import { ListingControls } from "./listing-controls";
 import { ProductGrid, ProductGridSkeleton } from "./product-grid";
@@ -54,12 +56,14 @@ export async function ListingBody({
   defaultSort = "destacados",
   emptyText = "Todavía no hay productos en esta sección.",
 }: ListingBodyProps) {
-  const filters = parseListingParams(await searchParams, defaultSort);
+  const facets = await getListingFacets(scope);
+  // Sin chip para quitarlo, un tipo o color que la sección no tiene no filtra (y no fragmenta la caché)
+  const filters = withValidFacets(parseListingParams(await searchParams, defaultSort), facets);
   const { items, total } = await listProducts(scope, filters);
   const filtered = hasActiveFilters(filters);
 
   return (
-    <ListingControls filters={filters} pathname={pathname} defaultSort={defaultSort}>
+    <ListingControls filters={filters} facets={facets} pathname={pathname} defaultSort={defaultSort}>
       <p className={styles.count} role="status">
         {productCount(total)}
       </p>
@@ -71,7 +75,7 @@ export async function ListingBody({
             {filtered ? "No hay productos con estos filtros" : emptyText}
           </p>
           {filtered && (
-            <Button variant="secondary" href={listingHref(pathname, filters, { inStock: false, price: null, page: 1 }, defaultSort)} scroll={false}>
+            <Button variant="secondary" href={listingHref(pathname, filters, CLEARED_FILTERS, defaultSort)} scroll={false}>
               Limpiar filtros
             </Button>
           )}

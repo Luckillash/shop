@@ -101,6 +101,19 @@ create table if not exists public.brands (
   updated_at  timestamptz not null default now()
 );
 
+-- Tipos de producto por categoría para el filtro Tipo del Listado (M5, 2026-12-04)
+create table if not exists public.product_types (
+  id           uuid primary key default gen_random_uuid(),
+  category_id  uuid not null references public.categories (id) on delete cascade,
+  name         text not null check (length(name) between 1 and 60),
+  slug         text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  sort_order   int not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  unique (category_id, slug),
+  unique (id, category_id)          -- destino de la FK compuesta de products
+);
+
 create table if not exists public.products (
   id                uuid primary key default gen_random_uuid(),
   category_id       uuid references public.categories (id) on delete set null,
@@ -126,6 +139,18 @@ create index if not exists products_brand_id_idx    on public.products (brand_id
 create index if not exists products_search_idx      on public.products using gin (search_vector);
 create index if not exists products_name_trgm_idx   on public.products using gin (name extensions.gin_trgm_ops);
 
+-- Tipo del producto (M5): de su misma categoría (FK compuesta, MATCH SIMPLE: sin tipo no se revisa)
+alter table public.products add column if not exists type_id uuid;
+create index if not exists products_type_category_idx on public.products (type_id, category_id);
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'products_type_category_fkey') then
+    alter table public.products
+      add constraint products_type_category_fkey
+      foreign key (type_id, category_id) references public.product_types (id, category_id);
+  end if;
+end $$;
+
 -- Cada producto se vende a través de variantes (talla, color, etc.).
 -- Un producto sin opciones tiene una sola variante "Única".
 create table if not exists public.product_variants (
@@ -142,6 +167,20 @@ create table if not exists public.product_variants (
   updated_at    timestamptz not null default now()
 );
 create index if not exists product_variants_product_id_idx on public.product_variants (product_id);
+
+-- Colores de las variantes (M5): el nombre es el de product_variants.attributes->>'color';
+-- el slug va en la URL del Listado (?color=verde-pino) y hex es la muestra (B33)
+create table if not exists public.colors (
+  slug        text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name        text not null unique check (length(name) between 1 and 40),
+  hex         text not null check (hex ~ '^#[0-9a-f]{6}$'),
+  sort_order  int not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists product_variants_color_idx
+  on public.product_variants ((attributes->>'color'))
+  where attributes ? 'color';
 
 create table if not exists public.product_images (
   id          uuid primary key default gen_random_uuid(),
@@ -455,7 +494,7 @@ declare t text;
 begin
   foreach t in array array['profiles','addresses','categories','brands','products',
                            'product_variants','carts','cart_items','coupons','orders',
-                           'payments','reviews']
+                           'payments','reviews','product_types','colors']
   loop
     execute format('drop trigger if exists set_updated_at on public.%I', t);
     execute format('create trigger set_updated_at before update on public.%I
@@ -1454,10 +1493,16 @@ select
   img.url as cover_image,
   rv.avg_rating,
   coalesce(rv.review_count, 0) as review_count,
-  p.created_at
+  p.created_at,
+  -- M5 (2026-12-04): al final, porque create or replace view solo permite agregar columnas ahí
+  b.slug  as brand_slug,
+  t.slug  as type_slug,
+  t.name  as type_name,
+  coalesce(col.slugs, '{}'::text[]) as color_slugs
 from public.products p
-left join public.categories c on c.id = p.category_id
-left join public.brands     b on b.id = p.brand_id
+left join public.categories    c on c.id = p.category_id
+left join public.brands        b on b.id = p.brand_id
+left join public.product_types t on t.id = p.type_id
 left join lateral (
   select min(coalesce(v.price, p.base_price)) as min_price,
          coalesce(sum(v.stock), 0)::int      as total_stock
@@ -1475,6 +1520,13 @@ left join lateral (
     from public.reviews r
    where r.product_id = p.id and r.is_published
 ) rv on true
+-- Colores de las variantes activas que están en la tabla colors (filtro Color)
+left join lateral (
+  select array_agg(distinct k.slug order by k.slug) as slugs
+    from public.product_variants v
+    join public.colors k on k.name = v.attributes->>'color'
+   where v.product_id = p.id and v.is_active
+) col on true
 where p.is_active;
 
 -- Búsqueda del catálogo (fase 3, 2026-10-24) en dos pasos:
@@ -1517,7 +1569,8 @@ as $$
   )
   select id, slug, name, description, base_price, compare_at_price, currency, is_featured,
          category_id, category_slug, category_name, brand_name, min_price, total_stock,
-         cover_image, avg_rating, review_count, created_at
+         cover_image, avg_rating, review_count, created_at,
+         brand_slug, type_slug, type_name, color_slugs
     from (
       select * from full_text
       union all
@@ -1720,6 +1773,8 @@ alter table public.profiles            enable row level security;
 alter table public.addresses           enable row level security;
 alter table public.categories          enable row level security;
 alter table public.brands              enable row level security;
+alter table public.product_types       enable row level security;
+alter table public.colors              enable row level security;
 alter table public.products            enable row level security;
 alter table public.product_variants    enable row level security;
 alter table public.product_images      enable row level security;
@@ -1799,6 +1854,14 @@ drop policy if exists "brands: lectura pública" on public.brands;
 create policy "brands: lectura pública" on public.brands
   for select to anon, authenticated using (true);
 
+drop policy if exists "product_types: lectura pública" on public.product_types;
+create policy "product_types: lectura pública" on public.product_types
+  for select to anon, authenticated using (true);
+
+drop policy if exists "colors: lectura pública" on public.colors;
+create policy "colors: lectura pública" on public.colors
+  for select to anon, authenticated using (true);
+
 drop policy if exists "products: lectura pública" on public.products;
 create policy "products: lectura pública" on public.products
   for select to anon, authenticated using (is_active or (select public.is_admin()));
@@ -1822,6 +1885,8 @@ begin
     select * from (values
       ('categories',       'categories: admin gestiona', 'categories: admin'),
       ('brands',           'brands: admin gestiona',     'brands: admin'),
+      ('product_types',    'product_types: admin gestiona', 'product_types: admin'),
+      ('colors',           'colors: admin gestiona',     'colors: admin'),
       ('products',         'products: admin gestiona',   'products: admin'),
       ('product_variants', 'variants: admin gestiona',   'variants: admin'),
       ('product_images',   'images: admin gestiona',     'images: admin'),

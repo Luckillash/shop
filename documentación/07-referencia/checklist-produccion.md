@@ -30,10 +30,9 @@ estado: "vigente"
 - [ ] Variables de producción completas (ver *Infraestructura*) y `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay varias instancias.
 
 ## Supabase y base de datos
-- [ ] **Decidir si producción tiene un proyecto propio.** Hoy `nswchmyzgcutyehhuche` es el de desarrollo y el de `audazia.dev`: lo que se prueba en local se ve en producción.
-  - Opción a: un proyecto de Supabase nuevo para producción. Ejecutar `ecommerce_schema.sql` completo (es idempotente; ver [migraciones](../03-base-de-datos/migraciones-y-seed.md)), cargar el catálogo real, configurar Auth (URL, SMTP, plantillas, anónimos) y cambiar las variables `*SUPABASE*` en Vercel. El de ahora queda para el desarrollo.
-  - Opción b: seguir con uno solo. Antes de abrir, borrar los datos de prueba (abajo) y dejar de probar contra él (o usar las ramas de Supabase).
-- [ ] Migraciones aplicadas y documentadas (M1–M4 y M6–M14 ✅; falta M5 con los filtros Tipo y Color).
+- [x] **Decidir si producción tiene un proyecto propio.** Decisión del dueño (04-12-2026, D-038): **un solo proyecto**, `nswchmyzgcutyehhuche`, que es el de producción. No se crea otro para desarrollo. Antes de abrir hay que borrar los datos de prueba (abajo). Después de abrir, las pruebas que escriben en la base (E2E de checkout, pedidos y cuentas de prueba) afectan a la tienda real (ver D-038).
+- [x] Migraciones aplicadas y documentadas (M1–M14 ✅; M5, los filtros Tipo y Color, el 04-12-2026).
+- [ ] **Filtros del catálogo real (M5):** al cargar cada producto, asignarle su tipo (`products.type_id`, un tipo de su misma categoría; la base rechaza uno de otra). Cada color nuevo de las variantes necesita su fila en `colors` (nombre **exacto** como en `attributes.color`, slug y código `#rrggbb`); si falta, el color no aparece en el filtro y su muestra en la Ficha se ve gris. Para agregar o renombrar tipos, editar `product_types`. Después, invalidar la caché (`products` y `category:<slug>`, trampa 47).
 - [ ] Seed de prueba **no** cargado en producción (o borrado). Cupones de prueba desactivados.
 - [x] Al menos un admin: `lucassalazarc@outlook.com` (`role = 'admin'`, 27-10-2026). El rol de `prueba.fase5@almacen.cl` ya se quitó (T9 ✅, 03-12-2026); se borra con los demás usuarios de prueba.
 - [x] M1 y M2 registradas en el historial de migraciones (`orders_checkout_fields_place_order_v2`, 24-10-2026).

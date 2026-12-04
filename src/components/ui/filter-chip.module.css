@@ -25,6 +25,19 @@
   color: var(--surface-raised);
 }
 
+/* Muestra del filtro Color: el borde la separa del fondo en colores claros (Crudo) y en oscuro */
+.swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.chip[aria-pressed="true"] .swatch {
+  box-shadow: 0 0 0 1px var(--surface-raised);
+}
+
 .count {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;

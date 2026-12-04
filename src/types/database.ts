@@ -221,6 +221,33 @@ export type Database = {
           },
         ]
       }
+      colors: {
+        Row: {
+          created_at: string
+          hex: string
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          hex: string
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hex?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coupon_redemptions: {
         Row: {
           coupon_id: string
@@ -762,6 +789,44 @@ export type Database = {
           },
         ]
       }
+      product_types: {
+        Row: {
+          category_id: string
+          created_at: string
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_types_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_variants: {
         Row: {
           attributes: Json
@@ -835,6 +900,7 @@ export type Database = {
           name: string
           search_vector: unknown
           slug: string
+          type_id: string | null
           updated_at: string
         }
         Insert: {
@@ -852,6 +918,7 @@ export type Database = {
           name: string
           search_vector?: unknown
           slug: string
+          type_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -869,6 +936,7 @@ export type Database = {
           name?: string
           search_vector?: unknown
           slug?: string
+          type_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -885,6 +953,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_type_category_fkey"
+            columns: ["type_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "product_types"
+            referencedColumns: ["id", "category_id"]
           },
         ]
       }
@@ -1059,9 +1134,11 @@ export type Database = {
           avg_rating: number | null
           base_price: number | null
           brand_name: string | null
+          brand_slug: string | null
           category_id: string | null
           category_name: string | null
           category_slug: string | null
+          color_slugs: string[] | null
           compare_at_price: number | null
           cover_image: string | null
           created_at: string | null
@@ -1074,6 +1151,8 @@ export type Database = {
           review_count: number | null
           slug: string | null
           total_stock: number | null
+          type_name: string | null
+          type_slug: string | null
         }
         Relationships: [
           {
@@ -1168,9 +1247,11 @@ export type Database = {
           avg_rating: number | null
           base_price: number | null
           brand_name: string | null
+          brand_slug: string | null
           category_id: string | null
           category_name: string | null
           category_slug: string | null
+          color_slugs: string[] | null
           compare_at_price: number | null
           cover_image: string | null
           created_at: string | null
@@ -1183,6 +1264,8 @@ export type Database = {
           review_count: number | null
           slug: string | null
           total_stock: number | null
+          type_name: string | null
+          type_slug: string | null
         }[]
         SetofOptions: {
           from: "*"
