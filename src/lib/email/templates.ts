@@ -45,7 +45,7 @@ type LayoutOptions = {
 };
 
 /**
- * Página 640 px del artboard: fondo crema, tarjeta blanca de 560 px con el logo en Georgia y el pie
+ * Página 640 px del artboard: fondo crema, tarjeta blanca de 560 px con el logotipo *audazia.* y el pie
  * con los datos de la tienda. `viewport` para que en el móvil no se vea al ancho de escritorio; en
  * pantallas angostas los márgenes bajan (los clientes que no leen <style> quedan con los de escritorio).
  */
@@ -60,7 +60,8 @@ export function layout({ subject, preview, blocks, footerNote }: LayoutOptions):
     `<div style="max-width:560px;margin:0 auto">`,
     `<p style="margin:0 0 16px;font-size:12px;line-height:16px;color:${COLOR.muted}">${escapeHtml(preview)}</p>`,
     `<div class="card" style="padding:32px;border-radius:12px;background:${COLOR.card}">`,
-    `<p style="margin:0;font-family:Georgia,serif;font-size:22px;line-height:28px;font-weight:700">${escapeHtml(STORE.name)}</p>`,
+    // Logotipo *audazia.* (Wordmark): en el correo no hay Bricolage, va en Arial negrita
+    `<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:28px;font-weight:700;letter-spacing:-0.5px">${escapeHtml(STORE.name.toLowerCase())}<span style="color:${COLOR.brand}">.</span></p>`,
     body,
     `</div>`,
     `<p style="margin:24px 0 0;font-size:12px;line-height:18px;color:${COLOR.muted}">${footer}</p>`,

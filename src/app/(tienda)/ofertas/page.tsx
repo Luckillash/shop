@@ -5,7 +5,7 @@ import { ListingBody, ListingHeader, ListingSkeleton } from "@/components/catalo
 
 export const metadata: Metadata = {
   title: "Ofertas",
-  description: "Productos con precio rebajado en Almacén.",
+  description: "Productos con precio rebajado en Audazia.",
 };
 
 // Productos con compare_at_price (precio normal tachado)

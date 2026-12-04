@@ -15,7 +15,7 @@ function parseMailbox(value: string | undefined): string | null {
 }
 
 export const STORE = {
-  name: "Almacén",
+  name: "Audazia",
   legalName: "Almacén SpA",
   rut: "76.543.210-3",
   contactEmail: contactMailbox ?? "hola@almacen.cl",

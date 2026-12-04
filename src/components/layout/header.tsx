@@ -9,6 +9,7 @@ import { formatCLP } from "@/lib/format/clp";
 import { STORE } from "@/lib/store";
 import { CartLink } from "./cart-link";
 import styles from "./header.module.css";
+import { Wordmark } from "@/components/ui/wordmark";
 
 // Header de la tienda (templates Header y HeaderMovil). Responsivo: en móvil la navegación
 // pasa a un menú desplegable y el buscador baja a su propia fila.
@@ -45,7 +46,7 @@ export async function Header() {
         </details>
 
         <Link href="/" className={styles.logo}>
-          {STORE.name}
+          <Wordmark />
         </Link>
 
         <nav aria-label="Categorías" className={styles.nav}>

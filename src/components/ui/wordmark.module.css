@@ -1,0 +1,8 @@
+.wordmark {
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dot {
+  color: var(--brand);
+}

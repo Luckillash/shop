@@ -5,7 +5,7 @@ import { ListingBody, ListingHeader, ListingSkeleton } from "@/components/catalo
 
 export const metadata: Metadata = {
   title: "Novedades",
-  description: "Lo último que llegó a Almacén: cerámica, textiles, velas y cocina.",
+  description: "Lo último que llegó a Audazia: cerámica, textiles, velas y cocina.",
 };
 
 // Todo el catálogo, ordenado por fecha de llegada por defecto

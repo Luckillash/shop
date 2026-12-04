@@ -9,7 +9,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="es-CL">
       <body>
-        <title>Algo falló · Almacén</title>
+        <title>Algo falló · Audazia</title>
         <ErrorContent error={error} retry={retry} />
       </body>
     </html>

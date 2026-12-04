@@ -186,7 +186,7 @@ describe("Seguir el envío", () => {
   });
 
   it("sin enlace en el despacho propio, sin código o con un transportista desconocido", () => {
-    expect(carrierTrackingUrl("Almacén", "A-1")).toBeNull();
+    expect(carrierTrackingUrl("Audazia", "A-1")).toBeNull();
     expect(carrierTrackingUrl("Starken", null)).toBeNull();
     expect(carrierTrackingUrl("Otro", "1")).toBeNull();
     expect(carrierTrackingUrl(null, null)).toBeNull();

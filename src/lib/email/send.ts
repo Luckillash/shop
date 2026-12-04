@@ -19,7 +19,7 @@ export async function sendEmail(email: Email): Promise<string | null> {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM?.trim() || "Almacén <pedidos@mail.audazia.dev>",
+        from: process.env.EMAIL_FROM?.trim() || "Audazia <pedidos@mail.audazia.dev>",
         to: [email.to],
         // El remitente no tiene buzón: las respuestas van al de la tienda, si hay uno real (T8)
         ...(STORE.acceptsReplies ? { reply_to: STORE.contactEmail } : {}),

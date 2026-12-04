@@ -16,8 +16,8 @@ const instrument = Instrument_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Almacén · Objetos para la casa",
-    template: "%s · Almacén",
+    default: "Audazia · Objetos para la casa",
+    template: "%s · Audazia",
   },
   description:
     "Cerámica, textiles, velas y cocina. Despacho gratis sobre $39.990 a todo Chile.",

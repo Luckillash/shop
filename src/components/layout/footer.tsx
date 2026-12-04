@@ -5,6 +5,7 @@ import fieldStyles from "@/components/ui/field.module.css";
 import { getCategories } from "@/lib/catalog/queries";
 import { STORE } from "@/lib/store";
 import styles from "./footer.module.css";
+import { Wordmark } from "@/components/ui/wordmark";
 
 const HELP_LINKS = [
   { href: "/ayuda/despacho", label: "Despacho y plazos" },
@@ -34,7 +35,7 @@ export async function Footer() {
         <div className={styles.columns}>
           <div className={styles.brand}>
             <Link href="/" className={styles.logo}>
-              {STORE.name}
+              <Wordmark />
             </Link>
             <p className={styles.description}>
               Objetos para la casa: cerámica, textiles, velas y cocina, elegidos para el uso de todos los días.

@@ -65,8 +65,8 @@ describe("layout", () => {
     const { html } = orderConfirmedEmail(order(), LINKS);
     expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
     expect(html).toContain("Pedido N.º 1040 · Llega el martes 27 de octubre</p>");
-    expect(html).toContain("Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl<br>Recibes este correo porque compraste en Almacén.");
-    expect(html).toContain("font-family:Georgia,serif");
+    expect(html).toContain("Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl<br>Recibes este correo porque compraste en Audazia.");
+    expect(html).toContain("letter-spacing:-0.5px\">audazia<span style=\"color:#1f5a44\">.</span></p>");
   });
 
   it("escapa los datos del pedido", () => {
@@ -144,7 +144,7 @@ describe("CorreoDespacho", () => {
   });
 
   it("despacho propio: sin Seguir el envío", () => {
-    const email = orderShippedEmail(shipped({ carrier: "Almacén", tracking_number: "A-1040" }), { ...LINKS, hasAccount: true }, NOW);
+    const email = orderShippedEmail(shipped({ carrier: "Audazia", tracking_number: "A-1040" }), { ...LINKS, hasAccount: true }, NOW);
     expect(email.text).toContain("Tu pedido N.º 1040 salió con nuestro despacho.");
     expect(email.text).toContain("Código de seguimiento: A-1040");
     expect(email.html).not.toContain("Seguir el envío");

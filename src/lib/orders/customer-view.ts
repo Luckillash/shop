@@ -166,7 +166,7 @@ export function trackingTimeline(order: CustomerOrder, now: Date): TrackingStep[
 /**
  * Transportistas (decisión 2, aprobada por el dueño el 26-10-2026). `name` es lo que se guarda en
  * orders.carrier y lo que lee el cliente (*Despacha Starken*); `label`, la opción de *Marcar como
- * enviado* (7.4). El despacho propio se guarda como la tienda (*Despacha Almacén*) y no tiene enlace.
+ * enviado* (7.4). El despacho propio se guarda como la tienda (*Despacha Audazia*) y no tiene enlace.
  */
 export const CARRIERS = [
   { name: "Starken", label: "Starken" },

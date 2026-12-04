@@ -135,7 +135,7 @@ Primero se usan bordes y después sombras: en reposo, las tarjetas solo tienen u
 - **Producto:** 4:5, mínimo 1200 × 1500 px, fondo liso y cálido, el producto ocupa ≈ 70% del cuadro, sin texto encima. Mientras carga, el espacio se reserva con `surface-sunken`. El `alt` describe el producto.
 - **Movimiento:** 150–200 ms `ease-out`, solo en color, borde, sombra y barras. El drawer entra desde la derecha en 250 ms. Se respeta `prefers-reduced-motion`.
 - **Íconos:** un set propio de 20 íconos lineales (grilla de 24, trazo 1.75, extremos redondeados), en 16/20/24 px, que heredan `currentColor`: `cart heart star plus minus check close trash truck returns alert info search tag image lock user menu chevronRight chevronDown`. No mezcles otros sets ni uses emoji.
-- **Marca:** sin logo. Se escribe "Almacén" en Bricolage Grotesque 700 con color `ink`.
+- **Marca:** logotipo *audazia.* (dueño, 04-12-2026; antes *Almacén* sin logo): el nombre en minúsculas en Bricolage Grotesque 700 con color `ink`, tracking −0,02 em, y el punto final en `brand`. Componente `Wordmark` (`src/components/ui/wordmark.tsx`). Favicon: *a.* en `#f7f5f0` con el punto en `#7cc8a6` sobre un cuadrado `#1b1a17` de radio 8/32 (`src/app/favicon.ico`, `icon.png`, `apple-icon.png` sin redondear). En los correos, *audazia.* en Arial negrita con el punto en `#1f5a44`.
 
 ## Cómo están declarados
 

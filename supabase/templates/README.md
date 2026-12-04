@@ -10,7 +10,7 @@ Supabase → **Authentication → Emails → Templates** (asunto y cuerpo, en *S
 | Reset password | `recovery.html` | Crea una contraseña nueva |
 | Change email address | `email_change.html` | Confirma tu correo |
 | Magic link | `magic_link.html` | Tu enlace para ingresar |
-| Invite user | `invite.html` | Te invitamos a Almacén |
+| Invite user | `invite.html` | Te invitamos a Audazia |
 | Reauthentication | `reauthentication.html` | Tu código de verificación |
 
 ## Enlaces
@@ -30,3 +30,5 @@ abra en otro navegador (la plantilla por defecto usa PKCE y solo sirve en el mis
 Si cambias el texto o el estilo, cambia los seis archivos igual (comparten el mismo `layout`) y vuelve a pegarlos.
 
 **26-10-2026 (7.3):** el `layout` pasó al del artboard `CorreoConfirmacion` (logo en Georgia, márgenes del diseño, pie fuera de la tarjeta), igual que los correos de pedidos. Los textos, enlaces y asuntos no cambiaron. El dueño volvió a pegar los cuerpos el mismo día (T7 de `documentación/_archivo/pendientes-del-dueno-fase-7.md`), verificado con *Crea una contraseña nueva*. El `<style>` lleva espacios entre las llaves para no confundirse con las de los Go templates.
+
+**04-12-2026:** la tienda pasa a llamarse *Audazia* y el logo en Georgia se reemplaza por el logotipo *audazia.* (Arial negrita, el punto en `#1f5a44`), igual que en los correos de pedidos. La razón social del pie (*Almacén SpA*) no cambió. Falta que el dueño vuelva a pegar los seis cuerpos y el asunto de *Invite user*.

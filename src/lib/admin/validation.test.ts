@@ -29,7 +29,7 @@ describe("Marcar como enviado", () => {
   });
 
   test("despacho propio sin código; retiro en tienda sin transportista", () => {
-    expect(parseShipment({ carrier: "Almacén", tracking: "" }, false)).toEqual({ ok: true, value: { carrier: "Almacén", tracking: null } });
+    expect(parseShipment({ carrier: "Audazia", tracking: "" }, false)).toEqual({ ok: true, value: { carrier: "Audazia", tracking: null } });
     expect(parseShipment({ carrier: "Starken", tracking: "x" }, true)).toEqual({ ok: true, value: { carrier: null, tracking: null } });
   });
 });

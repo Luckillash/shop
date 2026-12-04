@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdminNav } from "./admin-nav";
 import styles from "./admin.module.css";
+import { Wordmark } from "@/components/ui/wordmark";
 
 // Template AdminHeader: sin el header de la tienda. El número rojo son las alertas sin resolver
 export function AdminHeader({ openAlerts }: { openAlerts: number }) {
@@ -12,7 +13,7 @@ export function AdminHeader({ openAlerts }: { openAlerts: number }) {
       <div className={styles.headerInner}>
         <div className={styles.brand}>
           <Link href="/admin" className={styles.logo}>
-            Almacén
+            <Wordmark />
           </Link>
           <Badge icon="lock">Administración</Badge>
         </div>
