@@ -185,7 +185,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Qué | Prioridad |
 |---|---|
 | **Variables de producción que faltan:** credenciales de producción de Webpay y Flow, llave de Resend de producción; cuando las apruebes, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18) | 🔴 |
-| Comprobar que la plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP) | 🔴 |
+| ✅ La plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP): comprobado en producción el 04-12-2026 ([checklist](../07-referencia/checklist-produccion.md)) | 🔴 |
 | **Cron:** ✅ corre a diario con 200 (T11, 03-12-2026); con Pro, volver a cada 10 min. Mientras siga en Hobby, un pedido abandonado retiene stock hasta ~24 h | 🔴 |
 | **Pagos en sandbox sobre un sitio público:** no anunciar el sitio hasta tener las credenciales de producción | 🔴 |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay más de una instancia | 🟠 |
