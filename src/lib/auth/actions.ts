@@ -14,6 +14,7 @@ import {
   SIGNUP_RATE_LIMIT,
 } from "@/lib/rate-limit";
 import { rateLimiter } from "@/lib/rate-limit-server";
+import { publicSiteUrl } from "@/lib/site-url";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { writeWishlist } from "@/lib/wishlist/server";
 import type { CartItem } from "@/store/cart-store";
@@ -59,11 +60,11 @@ async function requestIp(): Promise<string> {
 /**
  * Enlace de los correos de Supabase Auth: /auth/confirm con el destino en ?volver=. Las plantillas
  * de los correos lo usan como {{ .RedirectTo }}&token_hash=…, así que siempre debe llevar su
- * propia query (sin Origin, que las Server Actions siempre traen, cae en NEXT_PUBLIC_SITE_URL).
+ * propia query (sin Origin, que las Server Actions siempre traen, cae en publicSiteUrl()).
  * Tiene que estar en Redirect URLs de Supabase o Auth lo reemplaza por la Site URL.
  */
 async function confirmUrl(next: string): Promise<string | undefined> {
-  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const origin = (await headers()).get("origin") ?? publicSiteUrl();
   return origin ? `${origin}/auth/confirm?volver=${encodeURIComponent(next)}` : undefined;
 }
 

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList, HelpList, HelpPage, HelpSection, HelpText } from "@/components/help/help-page";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Cambios y devoluciones",
-  description: "Tienes 30 días desde que recibes tu pedido para cambiar o devolver un producto.",
-};
+  description: "Tienes 30 días desde que recibes tu pedido para cambiar o devolver un producto. Te contamos cómo hacerlo.",
+  path: "/ayuda/cambios-y-devoluciones",
+});
 
 // Borrador del agente (03-12-2026). Regla del diseño: cambios y devoluciones en 30 días desde que se
 // recibe el pedido. Quién paga el despacho de vuelta y la garantía legal son propuestas para revisar

@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSiteUrl } from "@/lib/site-url";
 
 // Variables de las pasarelas (07-referencia/variables-de-entorno.md). Se leen al usarlas, no al
 // importar el módulo, para que el build no exija las credenciales.
@@ -9,9 +10,14 @@ function required(name: string): string {
   return value;
 }
 
-/** URL pública del sitio, sin / final: return_url de Webpay, urlReturn y urlConfirmation de Flow */
+/**
+ * URL pública del sitio, sin / final: return_url de Webpay, urlReturn y urlConfirmation de Flow,
+ * enlaces de los correos. En un preview sin NEXT_PUBLIC_SITE_URL, la URL del despliegue.
+ */
 export function siteUrl(): string {
-  return required("NEXT_PUBLIC_SITE_URL").replace(/\/+$/, "");
+  const url = publicSiteUrl();
+  if (!url) throw new Error("Falta la variable de entorno NEXT_PUBLIC_SITE_URL (ver .env.example)");
+  return url;
 }
 
 const WEBPAY_HOSTS = {

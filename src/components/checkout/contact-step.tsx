@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { saveContact, type ContactState } from "@/lib/checkout/actions";
 import { validateContact } from "@/lib/checkout/validation";
+import { useFocusFirstError } from "@/components/auth/use-focus-first-error";
 import { StepCard } from "./parts";
 import styles from "./checkout.module.css";
 
@@ -22,12 +23,13 @@ const IDLE: ContactState = { status: "idle" };
 export function ContactStep({ state, email, onSaved, onEdit, editDisabled }: ContactStepProps) {
   const [value, setValue] = useState(email ?? "");
   const [error, setError] = useState<string | undefined>();
-  const [, action, pending] = useActionState(async (prev: ContactState, formData: FormData) => {
+  const [result, action, pending] = useActionState(async (prev: ContactState, formData: FormData) => {
     const next = await saveContact(prev, formData);
     setError(next.status === "error" ? next.errors.email : undefined);
     if (next.status === "saved") onSaved(next.email);
     return next;
   }, IDLE);
+  const formRef = useFocusFirstError(result, pending);
 
   if (state === "done") {
     return (
@@ -46,7 +48,7 @@ export function ContactStep({ state, email, onSaved, onEdit, editDisabled }: Con
 
   return (
     <StepCard step="contact" number={1} state="current">
-      <form className={styles.form} onSubmit={submit} noValidate>
+      <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
         <TextField
           id="email"
           label="Correo"

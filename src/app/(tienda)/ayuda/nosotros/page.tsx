@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpPage, HelpSection, HelpText } from "@/components/help/help-page";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Nosotros",
   description: "Objetos para la casa: cerámica, textiles, velas y cocina, elegidos para el uso de todos los días.",
-};
+  path: "/ayuda/nosotros",
+});
 
 // Borrador mínimo del agente (03-12-2026): sin historia ni datos que no haya dado el dueño. La frase
 // de la marca es la del footer (template Footer). El dueño reemplaza este texto por el suyo.

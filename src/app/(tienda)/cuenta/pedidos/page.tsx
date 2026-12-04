@@ -8,7 +8,11 @@ import { Icon } from "@/components/ui/icon";
 import { getSessionUser } from "@/lib/auth/session";
 import { getMyOrders } from "@/lib/orders/account";
 
-export const metadata: Metadata = { title: "Mis pedidos", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Mis pedidos",
+  description: "Tus pedidos y en qué estado va cada uno.",
+  robots: { index: false, follow: false },
+};
 
 // Template MisPedidos / MisPedidosMovil. Requiere una sesión no anónima: el invitado ve sus
 // pedidos en la Confirmación y en el correo (convertirlo en cuenta es la 7.2).

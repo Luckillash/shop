@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { HelpList, HelpPage, HelpSection, HelpText } from "@/components/help/help-page";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Política de privacidad",
   description: "Qué datos personales guardamos, para qué los usamos, con quién los compartimos y cómo ejercer tus derechos.",
-};
+  path: "/ayuda/privacidad",
+});
 
 // Borrador del agente (03-12-2026) que describe lo que hace la tienda hoy (cuentas e invitados en
 // Supabase, pagos en Webpay Plus y Flow, correos con Resend, sitio en Vercel, captcha de Cloudflare

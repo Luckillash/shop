@@ -8,7 +8,11 @@ import { Notice } from "@/components/ui/notice";
 import { getSessionUser } from "@/lib/auth/session";
 import { AUTH_MESSAGES } from "@/lib/auth/validation";
 
-export const metadata: Metadata = { title: "Contraseña nueva", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Contraseña nueva",
+  description: "Crea una contraseña nueva para tu cuenta.",
+  robots: { index: false, follow: false },
+};
 
 // Destino del enlace de recuperación (/auth/confirm crea la sesión antes de llegar aquí).
 // Sin sesión, o con una anónima, el enlace venció o se abrió en otro navegador.

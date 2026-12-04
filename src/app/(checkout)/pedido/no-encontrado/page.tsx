@@ -5,7 +5,11 @@ import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "No encontramos el pago", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "No encontramos el pago",
+  description: "No encontramos un pedido de Audazia asociado a ese pago.",
+  robots: { index: false, follow: false },
+};
 
 // Destino de los retornos de Webpay y Flow con un token o una orden que no son de la tienda (o si
 // falló la consulta). Estática: no lee la sesión ni el pedido.

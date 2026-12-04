@@ -147,9 +147,38 @@ a {
   text-decoration: none;
 }
 
+/* El anillo es un box-shadow, que el modo de alto contraste de Windows (forced-colors) borra.
+   El outline transparente no se ve en los temas normales, pero ahí toma el color del sistema. */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+/* *Ir al contenido*: primer elemento del Tab en la tienda y el checkout; aparece solo con foco */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--link);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Destino de *Ir al contenido*: recibe el foco (tabIndex -1) sin dibujar el anillo */
+.skip-target:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Texto solo para lectores de pantalla (equivale a .al-sr del design system) */

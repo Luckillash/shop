@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicSiteUrl } from "@/lib/site-url";
 import { findPaymentByToken, reconcileFlow } from "@/lib/payments/service";
 
 // urlReturn de Flow (navegador). Flow vuelve con el token por POST; se acepta también GET. No se
@@ -18,7 +19,7 @@ async function readToken(request: NextRequest): Promise<string | null> {
 }
 
 function to(request: NextRequest, path: string) {
-  return NextResponse.redirect(new URL(path, process.env.NEXT_PUBLIC_SITE_URL ?? request.url), 303);
+  return NextResponse.redirect(new URL(path, publicSiteUrl() ?? request.url), 303);
 }
 
 async function handle(request: NextRequest) {

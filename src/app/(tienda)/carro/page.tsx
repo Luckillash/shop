@@ -4,8 +4,13 @@ import catalog from "@/components/catalog/catalog.module.css";
 import { DeliveryInfo } from "@/components/catalog/delivery-info";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { getFeaturedProducts, getNewProducts } from "@/lib/catalog/queries";
+import { PRIVATE_ROBOTS } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = { title: "Tu carro", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Tu carro",
+  description: "Revisa los productos de tu carro, el despacho y el total antes de pagar.",
+  robots: PRIVATE_ROBOTS,
+};
 
 // Templates Carro y Carro vacío. El carro está en el cliente (Zustand + localStorage), así que la
 // página es estática: el servidor solo aporta los recomendados (cacheados) y el bloque de entrega.

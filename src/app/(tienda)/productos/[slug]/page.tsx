@@ -25,6 +25,7 @@ import {
 import { attributeGroups } from "@/lib/catalog/variants";
 import { formatLongDate } from "@/lib/format/dates";
 import { formatAverage, reviewCountLabel, reviewSignature } from "@/lib/reviews/review";
+import { ogImageUrl, productDescription, publicPage } from "@/lib/seo/metadata";
 
 // El catálogo es chico: se prerenderizan todas las fichas. Las nuevas usan el App Shell
 // y se completan después de la primera visita (ISR con Cache Components).
@@ -33,19 +34,25 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
+// Reutiliza getProductBySlug ('use cache', tags products y product:<slug>), la misma entrada que
+// ProductView: no hay una consulta extra. Sin stock (cambia demasiado para la metadata).
 export async function generateMetadata({ params }: PageProps<"/productos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
+  // Slug inexistente: la plantilla 404 ya agrega noindex (responde 200, trampa 48)
   if (!product) return { title: "Página no encontrada" };
-  const cover = product.images[0];
+  const prices = product.variants.map((v) => v.price);
   return {
-    title: product.name,
-    description: product.description ?? undefined,
-    openGraph: {
+    ...publicPage({
       title: product.name,
-      description: product.description ?? undefined,
-      images: cover ? [{ url: cover.url, alt: cover.alt }] : undefined,
-    },
+      description: productDescription({ ...product, prices }),
+      path: `/productos/${product.slug}`,
+      // Hasta 4 fotos, en el orden de la galería. Si no tiene, la imagen de la marca
+      images: product.images.slice(0, 4).map((image) => ({ url: ogImageUrl(image.url), alt: image.alt })),
+    }),
+    ...(prices.length > 0 && {
+      other: { "product:price:amount": String(Math.min(...prices)), "product:price:currency": "CLP" },
+    }),
   };
 }
 

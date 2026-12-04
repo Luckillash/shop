@@ -69,7 +69,7 @@ Impacto: 🔴 bloquea el flujo de compra · 🟠 se ve mal o los datos quedan in
 | B28 | ✅ 2026-10-24 · `CartItem` de Zustand sin imagen, variante, `compareAt` ni máximo | — | Cerrada: `CartItem` con `variantId`, `variantName`, `image`, `compareAt`, `maxQuantity`, `slug`; `setQuantity`; `persist` v1 con `migrate` ([carro.md](../06-implementacion/carro.md)) |
 | B29 | ✅ 2026-10-23 · El design system era de React 18 con un bundle global | — | Cerrada: portado a `src/components/ui/` (D-006) |
 | B30 | ✅ 2026-10-23 · No había componente `Select` | — | Cerrada: `src/components/ui/select.tsx` |
-| B31 | ✅ 2026-10-24 · No había listas de regiones, comunas ni feriados | — | Cerrada: `src/lib/chile/regions.ts` (16 regiones, 346 comunas; sin Isla de Pascua, Juan Fernández ni Antártica) y `business-days.ts` (feriados 2026–2027, verificados el 24-10-2026). Hay que agregar cada año |
+| B31 | ✅ 2026-10-24 · No había listas de regiones, comunas ni feriados | — | Cerrada: `src/lib/chile/regions.ts` (16 regiones, 346 comunas; sin Isla de Pascua, Juan Fernández ni Antártica) y `business-days.ts` (feriados 2026–2027, verificados el 24-10-2026; 2028 agregados el 04-12-2026, a revisar con el calendario oficial). Hay que agregar cada año |
 | B32 | ✅ 2026-10-23 · `.env.example` ignorado por `.gitignore` | — | Cerrada: `!.env.example` |
 
 ## Sin diseño ni datos

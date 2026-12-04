@@ -12,6 +12,17 @@ test("fin de semana y feriados no son hábiles", () => {
   expect(addBusinessDays("2027-09-16", 1)).toBe("2027-09-20");
 });
 
+test("feriados 2028 con traslados", () => {
+  expect(isBusinessDay("2028-06-20")).toBe(false); // Pueblos Indígenas (solsticio, martes)
+  expect(isBusinessDay("2028-06-29")).toBe(true); // San Pedro y San Pablo cae jueves…
+  expect(isBusinessDay("2028-06-26")).toBe(false); // …y pasa al lunes anterior
+  expect(isBusinessDay("2028-10-09")).toBe(false); // Encuentro de Dos Mundos (12, jueves → lunes)
+  expect(isBusinessDay("2028-10-31")).toBe(true); // Iglesias Evangélicas cae martes…
+  expect(isBusinessDay("2028-10-27")).toBe(false); // …y pasa al viernes anterior
+  expect(addBusinessDays("2028-04-13", 1)).toBe("2028-04-17"); // Viernes Santo
+  expect(addBusinessDays("2028-09-15", 1)).toBe("2028-09-20"); // Fiestas Patrias lunes y martes
+});
+
 test("addBusinessDays salta fines de semana y feriados", () => {
   expect(addBusinessDays("2026-10-23", 1)).toBe("2026-10-26");
   expect(addBusinessDays("2026-10-09", 1)).toBe("2026-10-13");

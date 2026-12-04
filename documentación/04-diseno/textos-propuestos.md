@@ -257,3 +257,45 @@ Lo que agregó o decidió el agente, para que el dueño lo confirme:
 - **Varios a la vez:** se pueden marcar varios tipos o colores, y muestra los productos con cualquiera de ellos. *Limpiar filtros* también los quita.
 - **Cuándo aparecen:** Tipo, solo en las categorías. Cada grupo muestra solo las opciones con productos en esa sección, y no aparece si no tiene ninguna (Cocina no tiene Color).
 - **Color:** un chip por color con su muestra redonda y el nombre exacto de la variante (*Arena*, *Verde pino*). Sin conteo de productos por opción.
+
+## Fase 8 · Metadata y accesibilidad
+
+**Estado:** T23 ⏳ (04-12-2026). Sin artboard: los propusieron los agentes (D-042). Quedan así si no dices nada. Los títulos llevan el sufijo *· Audazia* del template (en la administración, *· Administración · Audazia*).
+
+**Descripciones para buscadores y redes** (no se ven en la página):
+
+| Ruta | Título | Descripción |
+|---|---|---|
+| `/` | *Audazia · Objetos para la casa* | *Cerámica de Pomaire, mantas de Chiloé, velas de soya y utensilios de madera nativa, hechos por talleres de Chile. Despacho gratis sobre $39.990.* (la frase del hero) |
+| Por defecto (layout) | — | *Cerámica, textiles, velas y cocina hechos por talleres de Chile. Despacho gratis sobre $39.990 a todo Chile.* |
+| `/novedades` | *Novedades* | *Lo último que llegó a Audazia de nuestros talleres: cerámica, textiles, velas y cocina para la casa.* |
+| `/ofertas` | *Ofertas* | *Cerámica, textiles, velas y cocina con precio rebajado en Audazia, mientras haya stock.* |
+| `/categorias/[slug]` | {nombre} | {descripción de la categoría}. *Despacho gratis sobre $39.990 a todo Chile.* Sin descripción: *{Nombre} de talleres de Chile en Audazia.* |
+| `/productos/[slug]` | {nombre} | {descripción}. *{$X / Desde $X / Oferta $X, antes $Y}. Despacho gratis sobre $39.990.* |
+| `/buscar` | *Buscar* | *Busca cerámica, textiles, velas y cocina en Audazia.* |
+| `/ayuda/despacho` | *Despacho y plazos* | *Cuánto cuesta el despacho, cuándo llega tu pedido y cómo seguirlo. Gratis sobre $39.990 a todo Chile, o retíralo sin costo en Las Condes.* |
+| `/ayuda/cambios-y-devoluciones` | *Cambios y devoluciones* | *Tienes 30 días desde que recibes tu pedido para cambiar o devolver un producto. Te contamos cómo hacerlo.* |
+| `/ayuda/preguntas-frecuentes` | *Preguntas frecuentes* | *Respuestas sobre compras, pagos, despacho, cambios y tu cuenta en Audazia.* |
+| `/ayuda/terminos` | *Términos y condiciones* | *Las condiciones para comprar en Audazia: precios, pagos, despacho, cambios y tus derechos como consumidor.* |
+| `/carro` | *Tu carro* | *Revisa los productos de tu carro, el despacho y el total antes de pagar.* |
+| `/checkout` | *Checkout* | *Completa tus datos de contacto, el despacho y el pago de tu pedido.* |
+| `/pedido/[id]` | *Tu pedido* | *El estado de tu pedido y de tu pago.* |
+| `/pedido/[id]/pago-rechazado` | *Pago no completado* | *Tu pago no se completó. Elige otra forma de pagar tu pedido.* |
+| `/pedido/[id]/transferencia` | *Transferencia pendiente* | *Los datos para transferir y el plazo para pagar tu pedido.* |
+| `/pedido/no-encontrado` | *No encontramos el pago* | *No encontramos un pedido de Audazia asociado a ese pago.* |
+| `/cuenta/pedidos` | *Mis pedidos* | *Tus pedidos y en qué estado va cada uno.* |
+| `/cuenta/pedidos/[n]` | *Detalle del pedido* | *Productos, despacho, pago y estado de tu pedido.* |
+| `/cuenta/direcciones` | *Direcciones* | *Las direcciones de despacho guardadas en tu cuenta.* |
+| `/cuenta/favoritos` | *Favoritos* | *Los productos que guardaste para después.* |
+| `/cuenta/datos` | *Datos personales* | *Tus datos, tu contraseña y los correos que recibes de la tienda.* |
+| `/ingresar` | *Ingresar o crear cuenta* | *Ingresa a tu cuenta o crea una para comprar más rápido y seguir tus pedidos.* |
+| `/ingresar/recuperar` | *Recuperar contraseña* | *Te enviamos a tu correo un enlace para crear una contraseña nueva.* |
+| `/ingresar/nueva-contrasena` | *Contraseña nueva* | *Crea una contraseña nueva para tu cuenta.* |
+| `/admin/*` | {vista} · *Administración* | *Pedidos, pagos y alertas de la tienda.* |
+
+Privacidad, Contacto y Nosotros mantienen la descripción que ya tenían. **Imagen para redes** (`/opengraph-image`): el logotipo *audazia.*, *Objetos para la casa* y *Cerámica, textiles, velas y cocina de talleres de Chile*, con los colores de la marca. Ojo: *talleres de Chile*, *Pomaire* y *Chiloé* vienen del hero del diseño; si el catálogo real no es así, hay que cambiarlos en los dos lugares.
+
+**Accesibilidad** (textos que solo ven quienes navegan con teclado o lector de pantalla):
+
+- *Ir al contenido*: enlace que aparece al apretar Tab por primera vez, en la tienda, el checkout y el 404.
+- Nombres de zonas y botones: *Buscar en la tienda* (buscador del header), *Buscar productos* (buscador de Sin resultados y del 404), *Temas de ayuda* (menú lateral de Ayuda) y *Eliminar {producto}* (botón *Eliminar* del carro).

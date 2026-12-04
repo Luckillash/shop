@@ -7,7 +7,11 @@ import { Notice } from "@/components/ui/notice";
 import { safeNext } from "@/lib/auth/validation";
 import { isProductId } from "@/lib/wishlist/state";
 
-export const metadata: Metadata = { title: "Ingresar o crear cuenta", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Ingresar o crear cuenta",
+  description: "Ingresa a tu cuenta o crea una para comprar más rápido y seguir tus pedidos.",
+  robots: { index: false, follow: false },
+};
 
 type SearchParams = Promise<{ volver?: string; error?: string; favorito?: string }>;
 

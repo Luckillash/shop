@@ -14,7 +14,11 @@ import { addressLine, asAddress, getOrderView } from "@/lib/payments/order-view"
 import { latestAttempt, orderScreen, screenPath } from "@/lib/payments/screen";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Pago no completado", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Pago no completado",
+  description: "Tu pago no se completó. Elige otra forma de pagar tu pedido.",
+  robots: { index: false, follow: false },
+};
 
 // Templates PagoRechazado (Webpay) y PagoRechazadoFlow (caso="flow"). El pedido sigue pending y
 // con el stock reservado: *Elige cómo pagar* crea un intento nuevo sobre el mismo pedido.

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpList, HelpPage, HelpSection, HelpText } from "@/components/help/help-page";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Términos y condiciones",
-  description: "Las condiciones para comprar en la tienda: precios, pagos, despacho, cambios y tus derechos.",
-};
+  description: "Las condiciones para comprar en Audazia: precios, pagos, despacho, cambios y tus derechos como consumidor.",
+  path: "/ayuda/terminos",
+});
 
 // Borrador del agente (03-12-2026), escrito a partir de las reglas que implementa la tienda. NO es
 // asesoría legal: un abogado debe revisarlo antes de abrir (Ley 19.496 del Consumidor). Razón social,

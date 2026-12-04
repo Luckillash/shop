@@ -11,6 +11,7 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import { useCartStore } from "@/store/cart-store";
 import { useHydrated } from "@/components/cart/use-hydrated";
 import { useAuthAction } from "./use-auth-action";
+import { useFocusFirstError } from "./use-focus-first-error";
 import styles from "./auth.module.css";
 
 // Template Ingresar o crear cuenta: dos columnas. Al entrar, el carro se fusiona con el guardado
@@ -26,9 +27,10 @@ export function LoginForm({ next, favorite = null }: { next: string; favorite?: 
   const { state, submit, pending, captchaField } = useAuthAction(signIn);
   const errors = state.status === "error" ? state.errors : {};
   const [email, setEmail] = useState("");
+  const formRef = useFocusFirstError(state, pending);
 
   return (
-    <form className={styles.form} onSubmit={(e) => submit(formDataOf(e))} noValidate aria-busy={pending || undefined}>
+    <form ref={formRef} className={styles.form} onSubmit={(e) => submit(formDataOf(e))} noValidate aria-busy={pending || undefined}>
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
       <input type="hidden" name="next" value={next} />
       {favorite && <input type="hidden" name="favorite" value={favorite} />}
@@ -51,6 +53,7 @@ export function SignupForm({ next, favorite = null }: { next: string; favorite?:
   const { state, submit, pending, captchaField } = useAuthAction(signUp);
   const errors = state.status === "error" ? state.errors : {};
   const [values, setValues] = useState({ name: "", email: "" });
+  const formRef = useFocusFirstError(state, pending);
 
   if (state.status === "confirm-email") {
     return (
@@ -62,7 +65,7 @@ export function SignupForm({ next, favorite = null }: { next: string; favorite?:
   }
 
   return (
-    <form className={styles.form} onSubmit={(e) => submit(formDataOf(e))} noValidate aria-busy={pending || undefined}>
+    <form ref={formRef} className={styles.form} onSubmit={(e) => submit(formDataOf(e))} noValidate aria-busy={pending || undefined}>
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
       <input type="hidden" name="next" value={next} />
       {favorite && <input type="hidden" name="favorite" value={favorite} />}

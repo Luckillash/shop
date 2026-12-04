@@ -7,7 +7,11 @@ import { getMyWishlistIds } from "@/lib/account/queries";
 import { getSessionUser } from "@/lib/auth/session";
 import { getProductsByIds } from "@/lib/catalog/queries";
 
-export const metadata: Metadata = { title: "Favoritos", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Favoritos",
+  description: "Los productos que guardaste para después.",
+  robots: { index: false, follow: false },
+};
 
 // Template Favoritos / FavoritosMovil (7.5). Los ids salen de wishlist_items con la sesión; los
 // productos, del catálogo cacheado (tag products). Requiere una sesión no anónima (D-026, B23).

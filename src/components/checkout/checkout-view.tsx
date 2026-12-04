@@ -73,6 +73,15 @@ export function CheckoutView({ email: accountEmail, defaults }: CheckoutViewProp
     });
   }, [hydrated, refreshKey]);
 
+  // Al pasar de paso (Continuar o Editar), el botón que tenía el foco desaparece: el foco va al
+  // título del paso nuevo, que el lector de pantalla anuncia. Al entrar no se mueve.
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    document.getElementById(`paso-${step}`)?.focus();
+  }, [step]);
+
   if (!hydrated || items.length === 0) {
     return <div className={styles.skeleton} aria-busy="true" aria-label="Cargando el checkout" />;
   }

@@ -43,7 +43,7 @@ export function HelpPage({ href, title, lead, updatedAt, draft, hideContact, chi
       </details>
 
       <div className={styles.layout}>
-        <nav aria-label="Ayuda" className={styles.aside}>
+        <nav aria-label="Temas de ayuda" className={styles.aside}>
           <h2 className={styles.asideTitle}>Ayuda</h2>
           <HelpMenu current={href} />
         </nav>

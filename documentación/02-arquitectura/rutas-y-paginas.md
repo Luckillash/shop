@@ -84,3 +84,13 @@ Layout propio (`src/app/admin/layout.tsx`, `AdminHeader`), sin el header ni el f
 | `src/app/not-found.tsx` | Página no encontrada (404) |
 | `src/app/(tienda)/error.tsx`, `(checkout)/error.tsx`, `admin/error.tsx` | Sin template: `ErrorContent` (`Notice danger`, código del error, *Intentar de nuevo*), con el header del grupo (D-034) |
 | `src/app/global-error.tsx` | Error en el layout raíz: la misma pieza con su propio `<html>` |
+
+## Archivos de metadata (D-042)
+
+| Ruta | Archivo | Qué hace |
+|---|---|---|
+| `/robots.txt` | `src/app/robots.ts` | Permite todo menos las rutas privadas (`/carro`, `/checkout`, `/pedido/`, `/cuenta`, `/ingresar`, `/auth/`, `/admin`, `/api/`, `/diseno`) y enlaza el sitemap. En un preview (`VERCEL_ENV=preview`), `Disallow: /`. `/buscar` no va en la lista a propósito (lleva `noindex, follow`). Estático (○) |
+| `/sitemap.xml` | `src/app/sitemap.ts` | Inicio, Novedades, Ofertas, categorías, productos activos (con `lastmod`) y Ayuda. `'use cache'` con tags `products` y `categories`. Estático (○) |
+| `/opengraph-image` | `src/app/opengraph-image.tsx` | Imagen de 1200×630 de la marca para redes, la que usan las páginas sin foto propia. Estático (○) |
+
+Cada página define su `metadata` o `generateMetadata`: las públicas con `publicPage()` (canónica y Open Graph) y las privadas con `PRIVATE_ROBOTS` (`noindex, nofollow`), de `src/lib/seo/metadata.ts`.

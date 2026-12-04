@@ -353,6 +353,22 @@ export async function getProductSlugs(): Promise<string[]> {
   return data.map((p) => p.slug);
 }
 
+// Productos activos con su última edición, para sitemap.xml (mismo cliente anónimo y tag)
+export async function getSitemapProducts(): Promise<{ slug: string; updatedAt: string }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const { data, error } = await createSupabasePublic()
+    .from("products")
+    .select("slug, updated_at")
+    .eq("is_active", true)
+    .order("slug");
+
+  if (error) throw error;
+  return data.map((p) => ({ slug: p.slug, updatedAt: p.updated_at }));
+}
+
 // Stock por variante: es lo que más cambia, por eso tiene vida corta y va en su propio <Suspense>
 export async function getVariantStock(productId: string): Promise<Record<string, number>> {
   "use cache";

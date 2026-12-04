@@ -19,7 +19,11 @@ import { isPaymentProvider, PAYMENT_OPTIONS, paidWithLabel } from "@/lib/payment
 import { addressLine, asAddress } from "@/lib/payments/order-view";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Detalle del pedido", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Detalle del pedido",
+  description: "Productos, despacho, pago y estado de tu pedido.",
+  robots: { index: false, follow: false },
+};
 
 // Template DetallePedido / DetallePedidoMovil. El shell sale con 200 antes de leer el pedido: el
 // código HTTP real (redirect sin sesión, 404 con un pedido ajeno) lo da el proxy en la carga directa

@@ -107,7 +107,7 @@ Todo lo que falta para abrir la tienda, por bloque. Los pasos detallados están 
 
 **Orden mínimo:** páginas legales y de ayuda → datos reales → proveedores en producción → Supabase y servidor de producción → verificación con una compra real.
 
-**Estado del sitio (04-12-2026):** `audazia.dev` con el commit `aeb6e34` desplegado (Audazia, captcha, E2E, filtros Tipo y Color). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, rate limiting en la BD (M14, 03-12-2026), cron diario (Hobby). Datos de prueba al 04-12-2026: 72 usuarios (9 con correo y 63 anónimos), pedidos 1001–1085 (no hay 1005, 1006 ni 1037; el próximo es el 1086), 0 reseñas; detalle en el [avance](../08-estado/avance.md#datos-de-prueba-para-borrar-antes-de-producción). En la administración, *Necesitan una acción* muestra pedidos de prueba: los pagados en Flow sandbox y anulados piden *Devolver el pago* (1053, 1056, 1059, 1063, 1067, 1071, 1081 y 1085; trampa 84) y no son de clientes. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
+**Estado del sitio (04-12-2026):** `audazia.dev` con el commit `aeb6e34` desplegado (Audazia, captcha, E2E, filtros Tipo y Color). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, rate limiting en la BD (M14, 03-12-2026), cron diario (Hobby). Datos de prueba al 04-12-2026: 72 usuarios (9 con correo y 63 anónimos), pedidos 1001–1085 (no hay 1005, 1006 ni 1037; el próximo es el 1086), 0 reseñas; detalle en el [avance](../08-estado/avance.md#datos-de-prueba-para-borrar-antes-de-producción). En la administración, *Necesitan una acción* muestra pedidos de prueba: los pagados en Flow sandbox y anulados piden *Devolver el pago* (1053, 1056, 1059, 1063, 1067, 1071, 1081 y 1085; trampa 84) y no son de clientes. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock. Sin commit todavía (04-12-2026, tarde): metadata y Open Graph, `robots.txt` y `sitemap.xml`, los arreglos de accesibilidad, los feriados de 2028 y la URL pública de los previews.
 
 ### Tareas del dueño
 
@@ -127,6 +127,8 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | 7c | Suscripción del footer (B21): recomendación, dejarla deshabilitada hasta tener un proveedor de newsletter. No bloquea nada | 👤 | 🟢 | ⏳ |
 | T21 | ✅ **Nombre *Audazia* en Supabase** (04-12-2026, hecho por el dueño): *Sender name* `Audazia` en *SMTP Settings* y los seis cuerpos de `supabase/templates/` pegados de nuevo, con el asunto *Te invitamos a Audazia*. Desplegado en `713db45` | 👤 | 🔴 antes de producción | ✅ |
 | T22 | ✅ **Razón social, RUT y domicilio legal** (04-12-2026, datos del dueño): *Tecnologías Salazar SpA · 78.564.976-1*, domicilio en Tajamar 223, Departamento 302, Las Condes (el mismo del retiro). En `STORE` (`legalName`, `rut`, `legalAddress`): pie del sitio y de los correos, Términos, Privacidad y Contacto; y en las plantillas de Supabase Auth (van con T8) | 👤 | 🔴 antes de producción | ✅ |
+| T23 | **Revisar los textos de metadata y accesibilidad** (04-12-2026): títulos y descripciones para buscadores y redes, la imagen para redes y los textos que solo oyen los lectores de pantalla (*Ir al contenido*, *Buscar en la tienda*, *Eliminar {producto}*…), en [textos propuestos](../04-diseno/textos-propuestos.md#fase-8--metadata-y-accesibilidad). La descripción del Inicio repite la frase del hero (*Cerámica de Pomaire, mantas de Chiloé… talleres de Chile*): si el catálogo real no es así, 🤖 la cambia en el hero, en la metadata del Inicio y del layout y en la imagen OG | 👤 | — (quedan así si no dices nada) | ⏳ |
+| T24 | **Cargar `FLOW_API_KEY` de producción como *sensitive*** en Vercel. Hoy la de sandbox está como *encrypted* y se puede volver a leer (Vercel la marca `readable-secret`); con la de sandbox da igual. Al cargar las credenciales de producción de Flow: borrar la variable y crearla de nuevo como *sensitive*, igual que `FLOW_SECRET_KEY` ([variables](../07-referencia/variables-de-entorno.md)) | 👤 | 🔴 con las credenciales de producción | ⏳ |
 
 ### Desarrollo (🤖)
 
@@ -142,10 +144,11 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ Arreglo de la lista de `/admin` en móvil (`position: relative` en `.tableWrap`, trampa 112): verificado en local el 04-12-2026, en el commit `2915abd` y desplegado con `aeb6e34`. Sin revisar en producción, porque `/admin` pide la sesión del admin | 🟠 |
 | ✅ `npm audit` en 0 (04-12-2026, D-036): eran 9 (1 crítica de desarrollo y 7 avisos de Next 16.4.2); `npm audit fix` y Next 16.5.0, con el visto bueno del dueño | 🟠 |
 | Región de las funciones: **no coinciden** (04-12-2026). Vercel en `iad1` (Washington) y Supabase en `us-west-2` (Oregón): mover las funciones a `pdx1` (Portland) y medir la Ficha antes y después. El dueño lo dejó para más adelante | 🟠 (pendiente, decisión del dueño) |
-| `NEXT_PUBLIC_SITE_URL` de Preview apunta a producción ([variables](../07-referencia/variables-de-entorno.md)) | 🟢 |
+| ✅ `NEXT_PUBLIC_SITE_URL` solo en Production (04-12-2026, D-040): en Vercel se quitó de Preview y `publicSiteUrl()` (`src/lib/site-url.ts`) usa `https://${VERCEL_URL}` cuando falta, así los retornos de pago, los correos y las canónicas de un preview no van a `audazia.dev`. Los pagos en un preview siguen chocando con *Deployment Protection* (trampa 116) | 🟢 |
 | ✅ Filtros **Tipo** y **Color** del Listado (04-12-2026, M5, D-039): tablas `product_types` y `colors`, chips con muestra, `brand_slug` (B20) y muestras de la Ficha desde la BD (B33). Al cargar el catálogo real, cada producto necesita su tipo y cada color nuevo su fila en `colors` ([checklist](../07-referencia/checklist-produccion.md)). Desplegado el 04-12-2026 (`aeb6e34`) y comprobado en `audazia.dev`: Cerámica muestra 4 tipos y 3 colores, *Tazas + Platos* → 2, *Terracota* → 1, Cocina sin Color, Ofertas sin Tipo, y la Ficha con las muestras de la tabla `colors` | 🟢 |
-| Feriados de **2028** en `src/lib/chile/business-days.ts` antes de diciembre de 2027, y después cada año; si se quieren, los regionales (Arica 7 de junio, Chillán 20 de agosto) | 🟢 |
-| Revisión de accesibilidad (teclado, foco, contraste en claro y oscuro, lectores de pantalla) y metadata/Open Graph por página | 🟢 |
+| ✅ Feriados de **2028** en `src/lib/chile/business-days.ts` (04-12-2026): calculados con las reglas de traslado y contrastados con calendariochile.com, porque todavía no hay calendario oficial. **Revisarlos cuando se publique el oficial** (feriados nuevos por ley o por elecciones) y agregar 2029 antes de diciembre de 2028. Sin los regionales: el despacho sale de Santiago | 🟢 |
+| ✅ **Revisión de accesibilidad** (04-12-2026): axe-core sin fallas en 19 pantallas, en claro y oscuro, a 1280 y 390 px; no hubo que cambiar tokens. Arreglos: *Ir al contenido*, foco que ya no cae al `<body>` (eliminar o deshacer en el carro, el cupón, los pasos del checkout), foco en el primer campo con error, foco visible en alto contraste, nombres de landmarks y *Eliminar {producto}*. Reglas en [principios](../04-diseno/principios-voz-y-accesibilidad.md); lo que quedó, en *Mejoras para después* | 🟢 |
+| ✅ **Metadata y Open Graph por página** (04-12-2026, D-042): `metadataBase`, título y descripción por página, canónicas sin filtros, `noindex` en las privadas, `robots.txt`, `sitemap.xml` y una imagen OG de la marca. Textos en [textos propuestos](../04-diseno/textos-propuestos.md#fase-8--metadata-y-accesibilidad) | 🟢 |
 
 ### Datos del negocio (👤)
 
@@ -164,7 +167,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Qué | Prioridad |
 |---|---|
 | **Transbank:** contrato, código de comercio de producción, validación aprobada (piden evidencias de la integración: el agente las prepara), llave secreta y una compra real de prueba | 🔴 |
-| **Flow:** cuenta de producción, medios de pago, `apiKey` y `secretKey` | 🔴 |
+| **Flow:** cuenta de producción, medios de pago, `apiKey` y `secretKey` (en Vercel, las dos como *sensitive*, T24) | 🔴 |
 | **Boleta y factura electrónica:** proveedor autorizado por el SII (D-012). *Descargar boleta* sigue oculto | 🔴 |
 | Llave `almacen-produccion` de **Resend** en Vercel (hoy la local) y revisar si los correos caen en spam | 🔴 |
 | **Vercel Pro:** Hobby no admite uso comercial según los términos de Vercel, y con Pro el cron vuelve a cada 10 min (D-021) | 🔴 |
@@ -189,20 +192,20 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ La plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP): comprobado en producción el 04-12-2026 ([checklist](../07-referencia/checklist-produccion.md)) | 🔴 |
 | **Cron:** ✅ corre a diario con 200 (T11, 03-12-2026); con Pro, volver a cada 10 min. Mientras siga en Hobby, un pedido abandonado retiene stock hasta ~24 h | 🔴 |
 | **Pagos en sandbox sobre un sitio público:** no anunciar el sitio hasta tener las credenciales de producción | 🔴 |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay más de una instancia | 🟠 |
+| ✅ `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`: **no aplica en Vercel** (04-12-2026, D-041). Next la genera en el build y la deja en la salida, así que todas las instancias de un despliegue usan la misma. Solo haría falta si se sale de Vercel a varios servidores con builds distintos | — |
 | **Monitoreo:** revisar *Observability* de Vercel después de las primeras compras (y, si se quiere, un servicio de uptime sobre la página de inicio) | 🟠 |
-| `get_advisors` (seguridad y rendimiento) justo antes de publicar | 🟠 |
+| `get_advisors` (seguridad y rendimiento) justo antes de publicar. **Corrido el 04-12-2026: sin errores**, solo los avisos ya aceptados ([seguridad RLS](../03-base-de-datos/seguridad-rls.md)), *Leaked password protection* (👤, fila de Supabase), 7 índices sin uso (normal con poco tráfico) y *Auth DB connections* fijo en 10 (INFO: solo importa si se agranda la instancia). Repetirlo antes de abrir | 🟠 |
 
 ### Verificación final (antes de abrir)
 
 | Qué | Quién | Prioridad |
 |---|---|---|
-| `npm run build` (borrando `.next`), `npm run lint` y `npm run test:run` sin errores | 🤖 | 🔴 |
+| `npm run build` (borrando `.next`), `npm run lint` y `npm run test:run` sin errores. **OK el 04-12-2026** (358 tests; E2E de catálogo, carro y acceso: 23 pasan y 3 se omiten a propósito). Repetirlo con el último commit antes de abrir | 🤖 | 🔴 |
 | **Compra real con Webpay** (Transbank pide una de $50) y anularla o reembolsarla | 👥 | 🔴 |
 | **Compra real con Flow** (con la `urlConfirmation` de producción) y una **transferencia** confirmada desde la administración | 👥 | 🔴 |
 | Casos de pago en producción: aprobado, rechazado, abortado, timeout, recarga del retorno y pago tardío (✅ en integración/sandbox) | 🤖 | 🔴 |
 | Compra como invitado y con cuenta, en escritorio y en un celular real; un correo de transferencia llega con la llave de producción | 👥 | 🔴 |
-| Rate limiting en producción (M14): el cupón inexistente número 11 en 10 minutos queda bloqueado | 🤖 | 🔴 |
+| ✅ Rate limiting en producción (M14): el cupón inexistente número 11 en 10 minutos queda bloqueado. Repetido el 04-12-2026 en `audazia.dev` con Playwright: del 1 al 10, *no es válido*; el 11, *Hiciste muchos intentos*; `rate_limits` con una clave y 10 intentos | 🤖 | 🔴 |
 | Seed de prueba fuera de la base de producción y caché de Next invalidada después de cargar el catálogo real (trampa 47) | 🤖 | 🔴 |
 | Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
 | ✅ Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px (04-12-2026): 53 pantallas y estados × 4 variantes, con chequeos automáticos (sin desborde, sin texto bajo AA, sin errores de consola). Un arreglo: la lista de `/admin` ensanchaba la página en móvil (trampa 112). Detalle y mejoras menores en el [avance](../08-estado/avance.md) | 🤖 | 🟠 |
@@ -241,3 +244,8 @@ Se hacen cuando se cumple su condición o cuando el dueño las pida. Ninguna blo
 | Mis pedidos ordena solo por `placed_at`: con dos pedidos del mismo instante (solo en el seed) el orden cambia. Agregar `order_number` como desempate | — | Revisión visual |
 | *Sin resultados* usa comillas rectas en el título (*"xilofono"*) y curvas en el consejo (*“taza”*) | Si el dueño lo pide | Revisión visual |
 | Modal *Anular el pedido* en móvil: *Volver al pedido* y *Anular pedido* quedan en dos filas alineadas a la derecha, de distinto ancho; a todo el ancho se leerían mejor | Sin diseño móvil | Revisión visual |
+| *Ir al contenido* en `/admin` (el resto de la tienda ya lo tiene) | Probarlo con la sesión del admin | Accesibilidad (04-12-2026) |
+| Anunciar con `aria-live` la cantidad del `QuantityStepper` al usar + y −, y el precio o el stock al cambiar de variante en la Ficha | — | Accesibilidad |
+| En Ayuda, el `h2` *Ayuda* del menú lateral va antes del `h1` de la página | — | Accesibilidad |
+| El menú móvil (`<details>`) no se cierra con Esc | — | Accesibilidad |
+| Probar en el navegador el foco entre los pasos del checkout, en los formularios de Ingresar con errores y al aplicar un cupón (hoy lo cubren los tests unitarios) | Con una sesión de prueba | Accesibilidad |

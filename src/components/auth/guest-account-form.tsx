@@ -14,6 +14,7 @@ import {
 import { emailSentText, emailTakenText, GUEST_ACCOUNT_NEXT } from "@/lib/auth/guest-account";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import styles from "./auth.module.css";
+import { useFocusFirstError } from "./use-focus-first-error";
 
 // Template ConfirmacionCrearCuenta: el invitado guarda sus datos con una contraseña. El correo es
 // el del pedido y no se puede cambiar (la acción lo vuelve a leer del pedido). Con la
@@ -36,6 +37,7 @@ type Props = {
 export function GuestAccountForm({ orderId, orderNumber, email, pendingEmail, title, lead }: Props) {
   const [state, dispatch, pending] = useActionState(createGuestAccount, IDLE);
   const [newsletter, setNewsletter] = useState(false);
+  const formRef = useFocusFirstError(state, pending);
 
   if (pendingEmail || state.status === "sent") {
     return <EmailSent email={state.status === "sent" ? state.email : pendingEmail!} />;
@@ -64,6 +66,7 @@ export function GuestAccountForm({ orderId, orderNumber, email, pendingEmail, ti
 
   return (
     <form
+      ref={formRef}
       className={styles.guestAccount}
       aria-labelledby="crear-cuenta"
       onSubmit={onSubmit}

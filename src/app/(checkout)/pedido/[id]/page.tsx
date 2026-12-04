@@ -21,7 +21,11 @@ import { addressLine, asAddress, getOrderView, type OrderView } from "@/lib/paym
 import { latestAttempt, orderScreen, screenPath } from "@/lib/payments/screen";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Tu pedido",
+  description: "El estado de tu pedido y de tu pago.",
+  robots: { index: false, follow: false },
+};
 
 // Resultado del pago (04-diseno/estados-y-mensajes.md): Confirmación, *Estamos confirmando tu
 // pago*, pedido vencido y pago devuelto (B13). Pago rechazado y Transferencia pendiente tienen su

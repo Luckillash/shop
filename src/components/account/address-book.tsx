@@ -53,7 +53,9 @@ export function AddressBook({ addresses }: { addresses: AddressRow[] }) {
     setFeedback(null);
     // El formulario está debajo de la lista: se lleva a la vista y se enfoca su primer campo
     requestAnimationFrame(() => {
-      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // El scroll suave es movimiento: con prefers-reduced-motion salta directo
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      formRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       formRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
     });
   }

@@ -151,6 +151,12 @@
   font-weight: 600;
 }
 
+/* Recibe el foco al cambiar de paso (no es un control): sin anillo */
+.stepTitle:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .stepPending .stepTitle {
   color: var(--ink-muted);
 }
@@ -245,6 +251,8 @@
 }
 
 .option:has(input:focus-visible) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
 }
 

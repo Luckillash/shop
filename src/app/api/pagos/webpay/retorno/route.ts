@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicSiteUrl } from "@/lib/site-url";
 import { parseWebpayReturn } from "@/lib/payments/webpay-core";
 import {
   failWebpayAttempt,
@@ -25,7 +26,7 @@ async function readParams(request: NextRequest): Promise<URLSearchParams> {
 }
 
 function to(request: NextRequest, path: string) {
-  return NextResponse.redirect(new URL(path, process.env.NEXT_PUBLIC_SITE_URL ?? request.url), 303);
+  return NextResponse.redirect(new URL(path, publicSiteUrl() ?? request.url), 303);
 }
 
 async function handle(request: NextRequest) {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import catalog from "@/components/catalog/catalog.module.css";
 import { ProductGrid } from "@/components/catalog/product-grid";
@@ -14,6 +15,7 @@ import {
   listProducts,
 } from "@/lib/catalog/queries";
 import { formatCLP } from "@/lib/format/clp";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 import styles from "./page.module.css";
 
@@ -26,6 +28,12 @@ const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   { icon: "returns", title: "30 días para cambios", text: "Si no es lo que esperabas, lo cambias o lo devuelves." },
   { icon: "lock", title: "Pago seguro", text: "Tarjeta de crédito, débito o transferencia." },
 ];
+
+// Sin title: usa el default del layout raíz (Audazia · Objetos para la casa)
+export const metadata: Metadata = publicPage({
+  description: `Cerámica de Pomaire, mantas de Chiloé, velas de soya y utensilios de madera nativa, hechos por talleres de Chile. Despacho gratis sobre ${formatCLP(STORE.freeShippingThreshold)}.`,
+  path: "/",
+});
 
 // Template Inicio. Todo sale de consultas con 'use cache': la página entera es parte del static shell.
 // La última sección es Los más vendidos con 4 o más vendidos desde BEST_SELLERS_SINCE; si no, Destacados (D-032).

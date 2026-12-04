@@ -11,7 +11,13 @@ import { Icon } from "@/components/ui/icon";
 import { normalizeQuery, productCount } from "@/lib/catalog/listing";
 import { getFeaturedProducts, searchProducts } from "@/lib/catalog/queries";
 
-export const metadata: Metadata = { title: "Buscar" };
+// Resultados de búsqueda: noindex (contenido duplicado del catálogo, infinitas URL), pero follow
+// para que los buscadores lleguen a las fichas. Metadata estática: no lee searchParams.
+export const metadata: Metadata = {
+  title: "Buscar",
+  description: "Busca cerámica, textiles, velas y cocina en Audazia.",
+  robots: { index: false, follow: true },
+};
 
 // Lista fija por ahora
 const POPULAR_SEARCHES = ["Tazas", "Mantas", "Velas", "Tablas", "Cojines"];

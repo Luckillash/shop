@@ -7,7 +7,8 @@ import { getAlertCounts } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: { default: "Administración", template: "%s · Administración" },
+  title: { default: "Administración · Audazia", template: "%s · Administración · Audazia" },
+  description: "Pedidos, pagos y alertas de la tienda.",
   robots: { index: false, follow: false },
 };
 

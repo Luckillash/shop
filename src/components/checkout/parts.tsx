@@ -62,7 +62,8 @@ export function StepCard({ step, number, state, onEdit, editDisabled, children }
         <span className={cx(styles.dot, state === "done" && styles.dotDone)}>
           {state === "done" ? <Icon name="check" size={16} /> : number}
         </span>
-        <h2 id={titleId} className={styles.stepTitle}>
+        {/* tabIndex -1: CheckoutView le pasa el foco al cambiar de paso */}
+        <h2 id={titleId} className={styles.stepTitle} tabIndex={-1}>
           {STEP_LABELS[step]}
         </h2>
         {state === "done" && onEdit && (

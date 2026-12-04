@@ -37,7 +37,8 @@
 }
 
 .input:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-color: var(--brand);
   box-shadow: var(--focus-ring);
 }

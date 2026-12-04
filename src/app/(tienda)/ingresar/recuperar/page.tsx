@@ -7,7 +7,11 @@ import { ResetRequestForm } from "@/components/auth/password-forms";
 import { Notice } from "@/components/ui/notice";
 import { AUTH_MESSAGES } from "@/lib/auth/validation";
 
-export const metadata: Metadata = { title: "Recuperar contraseña", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Recuperar contraseña",
+  description: "Te enviamos a tu correo un enlace para crear una contraseña nueva.",
+  robots: { index: false, follow: false },
+};
 
 type SearchParams = Promise<{ error?: string }>;
 

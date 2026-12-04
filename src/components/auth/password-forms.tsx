@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import { useCaptcha } from "./captcha";
+import { useFocusFirstError } from "./use-focus-first-error";
 import styles from "./auth.module.css";
 
 // *¿Olvidaste tu contraseña?*: pedir el enlace (/ingresar/recuperar) y crear la contraseña nueva
@@ -35,6 +36,7 @@ export function ResetRequestForm() {
     return next;
   }, { status: "idle" } as ResetRequestState);
   const [email, setEmail] = useState("");
+  const formRef = useFocusFirstError(state, pending);
 
   if (state.status === "sent") {
     return (
@@ -47,7 +49,7 @@ export function ResetRequestForm() {
 
   const errors = state.status === "error" ? state.errors : {};
   return (
-    <form className={styles.form} onSubmit={submitWith(dispatch)} noValidate aria-busy={pending || undefined}>
+    <form ref={formRef} className={styles.form} onSubmit={submitWith(dispatch)} noValidate aria-busy={pending || undefined}>
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
       <TextField id="reset-email" name="email" label="Correo" type="email" autoComplete="email" inputMode="email"
         spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email}
@@ -62,6 +64,7 @@ export function ResetRequestForm() {
 
 export function NewPasswordForm() {
   const [state, dispatch, pending] = useActionState(updatePassword, { status: "idle" } as NewPasswordState);
+  const formRef = useFocusFirstError(state, pending);
 
   if (state.status === "updated") {
     return (
@@ -78,7 +81,7 @@ export function NewPasswordForm() {
 
   const errors = state.status === "error" ? state.errors : {};
   return (
-    <form className={styles.form} onSubmit={submitWith(dispatch)} noValidate aria-busy={pending || undefined}>
+    <form ref={formRef} className={styles.form} onSubmit={submitWith(dispatch)} noValidate aria-busy={pending || undefined}>
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
       <TextField id="new-password" name="password" label="Contraseña nueva" type="password" autoComplete="new-password"
         hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`} error={errors.password} disabled={pending} />

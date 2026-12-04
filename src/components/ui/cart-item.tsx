@@ -68,7 +68,8 @@ export function CartItem({
         {qty > 1 && <span className={styles.meta}>{formatCLP(price)} c/u</span>}
         <div className={styles.actions}>
           <QuantityStepper size="sm" value={qty} max={max} onChange={setQty} label={`Cantidad de ${title}`} />
-          <button type="button" className={styles.remove} onClick={onRemove}>
+          {/* El nombre accesible incluye el producto: en una lista, varios "Eliminar" no se distinguen */}
+          <button type="button" className={styles.remove} onClick={onRemove} aria-label={`Eliminar ${title}`}>
             <Icon name="trash" size={16} />
             Eliminar
           </button>

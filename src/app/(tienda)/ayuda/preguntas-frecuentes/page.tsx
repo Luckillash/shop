@@ -3,12 +3,14 @@ import Link from "next/link";
 import { FaqList, HelpList, HelpPage, HelpSection } from "@/components/help/help-page";
 import { formatCLP } from "@/lib/format/clp";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Preguntas frecuentes",
-  description: "Respuestas sobre compras, pagos, despacho, cambios y tu cuenta.",
-};
+  description: "Respuestas sobre compras, pagos, despacho, cambios y tu cuenta en Audazia.",
+  path: "/ayuda/preguntas-frecuentes",
+});
 
 // Borrador del agente (03-12-2026) con las reglas que ya implementa la tienda.
 export default function FaqHelpPage() {

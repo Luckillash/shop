@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { applyCoupon } from "@/lib/cart/actions";
@@ -23,12 +23,23 @@ export function CouponForm({ coupon, onApplied, onRemoved }: CouponFormProps) {
   const setCouponCode = useCartStore((s) => s.setCouponCode);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const appliedId = useId();
+  const rootRef = useRef<HTMLDivElement & HTMLFormElement>(null);
+  // Aplicar y Quitar reemplazan el formulario por el cupón aplicado (y al revés): el botón con el
+  // foco desaparece. Se enfoca *Quitar cupón* (que lee "Cupón X aplicado") o el campo del código.
+  const focusNext = useRef<"remove" | "input" | null>(null);
+
+  useEffect(() => {
+    const target = focusNext.current;
+    focusNext.current = null;
+    if (target) rootRef.current?.querySelector<HTMLElement>(target === "remove" ? "button" : "input")?.focus();
+  }, [couponCode, error]);
 
   if (couponCode) {
     return (
-      <div className={styles.coupon}>
+      <div className={styles.coupon} ref={rootRef}>
         <p className={styles.applied}>
-          <span>
+          <span id={appliedId}>
             Cupón <span className={styles.code}>{couponCode}</span>{" "}
             {coupon ? "aplicado" : <span className={styles.muted}>(revisando)</span>}
             {coupon?.description && <span className={styles.muted}> · {coupon.description}</span>}
@@ -36,7 +47,9 @@ export function CouponForm({ coupon, onApplied, onRemoved }: CouponFormProps) {
           <Button
             variant="ghost"
             size="sm"
+            aria-describedby={appliedId}
             onClick={() => {
+              focusNext.current = "input";
               setCouponCode(null);
               onRemoved();
             }}
@@ -52,6 +65,7 @@ export function CouponForm({ coupon, onApplied, onRemoved }: CouponFormProps) {
     event.preventDefault();
     const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
     if (!code) {
+      focusNext.current = "input";
       setError("Escribe el código de tu cupón.");
       return;
     }
@@ -59,20 +73,23 @@ export function CouponForm({ coupon, onApplied, onRemoved }: CouponFormProps) {
       try {
         const result = await applyCoupon(code, toCartLines(useCartStore.getState().items));
         if (result.ok) {
+          focusNext.current = "remove";
           setError(null);
           setCouponCode(result.coupon.code);
           onApplied(result.coupon);
         } else {
+          focusNext.current = "input";
           setError(result.message);
         }
       } catch {
+        focusNext.current = "input";
         setError("No pudimos revisar el cupón. Vuelve a intentarlo.");
       }
     });
   }
 
   return (
-    <form className={styles.coupon} onSubmit={submit} noValidate>
+    <form className={styles.coupon} onSubmit={submit} noValidate ref={rootRef}>
       <TextField
         label="Cupón de descuento"
         name="code"

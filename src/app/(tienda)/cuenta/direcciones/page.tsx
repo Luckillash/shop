@@ -6,7 +6,11 @@ import styles from "@/components/account/account.module.css";
 import { getMyAddresses } from "@/lib/account/queries";
 import { getSessionUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Direcciones", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Direcciones",
+  description: "Las direcciones de despacho guardadas en tu cuenta.",
+  robots: { index: false, follow: false },
+};
 
 // Template Direcciones / DireccionesMovil (7.5). Requiere una sesión no anónima (D-026).
 export default function AddressesPage() {

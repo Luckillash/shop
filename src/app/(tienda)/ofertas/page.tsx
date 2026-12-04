@@ -2,11 +2,14 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import catalog from "@/components/catalog/catalog.module.css";
 import { ListingBody, ListingHeader, ListingSkeleton } from "@/components/catalog/listing";
+import { publicPage } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+// Canónica sin ?orden, filtros ni ?pagina (todas las variantes apuntan al listado base)
+export const metadata: Metadata = publicPage({
   title: "Ofertas",
-  description: "Productos con precio rebajado en Audazia.",
-};
+  description: "Cerámica, textiles, velas y cocina con precio rebajado en Audazia, mientras haya stock.",
+  path: "/ofertas",
+});
 
 // Productos con compare_at_price (precio normal tachado)
 export default function SalePage({ searchParams }: PageProps<"/ofertas">) {

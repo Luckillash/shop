@@ -19,6 +19,8 @@
 
 /* El foco del enlace (que cubre la tarjeta) se dibuja en toda la tarjeta */
 .card:has(.title:focus-visible) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
 }
 
@@ -106,6 +108,7 @@
 }
 
 .title:focus-visible {
+  outline: none;
   box-shadow: none;
 }
 

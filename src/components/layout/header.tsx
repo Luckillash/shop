@@ -59,7 +59,7 @@ export async function Header() {
           </ul>
         </nav>
 
-        <Form action="/buscar" role="search" className={styles.search}>
+        <Form action="/buscar" role="search" aria-label="Buscar en la tienda" className={styles.search}>
           <label htmlFor="buscar" className="sr-only">
             Buscar productos
           </label>

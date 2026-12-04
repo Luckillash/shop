@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HelpList, HelpPage, HelpSection, HelpText } from "@/components/help/help-page";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Contacto",
   description: "Escríbenos y te respondemos en menos de un día hábil.",
-};
+  path: "/ayuda/contacto",
+});
 
 // Borrador del agente (03-12-2026). Solo datos que ya tiene la tienda: el correo (T8, buzón real con
 // NEXT_PUBLIC_CONTACT_EMAIL), el retiro en Local Tajamar, la razón social y el domicilio legal. Sin

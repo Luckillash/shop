@@ -20,7 +20,11 @@ import { addressLine, asAddress, getOrderView } from "@/lib/payments/order-view"
 import { orderScreen, screenPath } from "@/lib/payments/screen";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Transferencia pendiente", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Transferencia pendiente",
+  description: "Los datos para transferir y el plazo para pagar tu pedido.",
+  robots: { index: false, follow: false },
+};
 
 // Template TransferenciaPendiente. Reserva de 48 h (expires_at, D-010) en hora de Chile. Los datos
 // bancarios salen de las variables BANK_* (los reales del dueño). Un admin confirma la

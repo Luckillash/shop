@@ -8,7 +8,7 @@ import styles from "./search-form.module.css";
 // Buscador grande de Sin resultados, búsqueda vacía y 404. Navega a /buscar?q= sin JS.
 export function SearchForm({ defaultValue, id = "buscar-pagina" }: { defaultValue?: string; id?: string }) {
   return (
-    <Form action="/buscar" role="search" className={styles.form}>
+    <Form action="/buscar" role="search" aria-label="Buscar productos" className={styles.form}>
       <label htmlFor={id} className="sr-only">
         Buscar productos
       </label>

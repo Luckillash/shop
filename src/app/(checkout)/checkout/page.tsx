@@ -7,7 +7,11 @@ import { getSessionUser } from "@/lib/auth/session";
 import { shippingDefaultsFrom, type ShippingDefaults } from "@/lib/checkout/defaults";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Checkout",
+  description: "Completa tus datos de contacto, el despacho y el pago de tu pedido.",
+  robots: { index: false, follow: false },
+};
 
 // Template Checkout. La sesión (normal o anónima) se lee dentro de <Suspense> (Cache Components):
 // el título queda en el shell estático y el resto llega con la petición.

@@ -5,11 +5,14 @@ import { BUSINESS_TIME_ZONE } from "@/lib/format/dates";
 // horario de abril y septiembre no corre las fechas (trampa 37).
 
 /**
- * Feriados nacionales 2026 y 2027 (Ley 2.977 y modificaciones), con los traslados ya aplicados:
+ * Feriados nacionales 2026 a 2028 (Ley 2.977 y modificaciones), con los traslados ya aplicados:
  * San Pedro y San Pablo y Encuentro de Dos Mundos al lunes más cercano (Ley 19.668), Pueblos
  * Indígenas el día del solsticio (Ley 21.357), viernes 17 de septiembre cuando el 18 y el 19 caen
- * sábado y domingo (Ley 20.983). Verificados el 2026-10-24 contra la prensa y Buk; sin feriados
- * regionales (7 de junio en Arica, 20 de agosto en Chillán). Agregar cada año (B31).
+ * sábado y domingo (Ley 20.983), Iglesias Evangélicas al viernes anterior si el 31 de octubre cae
+ * martes y al siguiente si cae miércoles (Ley 20.299). 2026–2027 verificados el 2026-10-24 contra
+ * la prensa y Buk; 2028 calculado con esas reglas el 2026-12-04 y contrastado con
+ * calendariochile.com (todavía no hay calendario oficial). Sin feriados regionales (7 de junio en
+ * Arica, 20 de agosto en Chillán): el despacho sale de Santiago. Agregar cada año (B31).
  */
 export const HOLIDAYS: readonly string[] = [
   // 2026
@@ -20,6 +23,10 @@ export const HOLIDAYS: readonly string[] = [
   "2027-01-01", "2027-03-26", "2027-03-27", "2027-05-01", "2027-05-21", "2027-06-21",
   "2027-06-28", "2027-07-16", "2027-08-15", "2027-09-17", "2027-09-18", "2027-09-19", "2027-10-11",
   "2027-10-31", "2027-11-01", "2027-12-08", "2027-12-25",
+  // 2028
+  "2028-01-01", "2028-04-14", "2028-04-15", "2028-05-01", "2028-05-21", "2028-06-20",
+  "2028-06-26", "2028-07-16", "2028-08-15", "2028-09-18", "2028-09-19", "2028-10-09",
+  "2028-10-27", "2028-11-01", "2028-12-08", "2028-12-25",
 ];
 
 /** "2026-10-24" */

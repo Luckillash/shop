@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useCartStore, type CartItem } from "@/store/cart-store";
 import { useCartUi } from "@/store/cart-ui-store";
 import { CartLines } from "./cart-lines";
@@ -40,4 +40,15 @@ test("el stepper no pasa del stock y Eliminar ofrece Deshacer", () => {
   fireEvent.click(screen.getByRole("button", { name: "Deshacer" }));
   expect(useCartStore.getState().items).toHaveLength(1);
   expect(screen.queryByRole("button", { name: "Deshacer" })).toBeNull();
+});
+
+test("el foco pasa a Deshacer al eliminar y vuelve al producto al deshacer", async () => {
+  render(<Lines />);
+  const remove = screen.getByRole("button", { name: "Eliminar Vela de soya en frasco" });
+  remove.focus();
+  fireEvent.click(remove);
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Deshacer" })));
+
+  fireEvent.click(screen.getByRole("button", { name: "Deshacer" }));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("link", { name: "Vela de soya en frasco" })));
 });

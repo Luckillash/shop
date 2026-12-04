@@ -60,6 +60,15 @@ Para leerlos, usa la herramienta Artifact (`action: "read"`). No uses WebFetch.
 - `role="alert"`: el rechazo de un pago y `Notice danger`. `role="status"`: la espera, *Copiado* y los demás `Notice`.
 - Checkout: el paso actual lleva `aria-current="step"`. Mientras se procesa el pago, `aria-busy` y los fieldsets deshabilitados.
 - Los estados (`success`, `warning`, `danger`) siempre van con un ícono o una palabra, nunca solo con color.
-- Se respeta `prefers-reduced-motion`.
+- Se respeta `prefers-reduced-motion`, también en JavaScript: `scrollIntoView({ behavior: "smooth" })` solo si la persona no pidió menos movimiento (`matchMedia`).
 - Área táctil mínima de 44px en móvil (`touch-target`).
 - `<html lang="es-CL">` (ya aplicado en `layout.tsx`).
+
+### Reglas agregadas en la revisión de accesibilidad (04-12-2026)
+
+- **Ir al contenido:** el primer Tab de la tienda, el checkout y el 404 muestra *Ir al contenido*, que salta el header. Va con `SkipLink` antes del header y `SkipTarget` justo antes de `{children}` (`src/components/layout/skip-link.tsx`, clases `.skip-link` y `.skip-target` de `globals.css`). Un layout nuevo con header debe llevar los dos.
+- **Foco visible en alto contraste:** el anillo es un `box-shadow`, que el modo de alto contraste de Windows (`forced-colors`) borra. Cada regla de foco lleva además `outline: 2px solid transparent` (con `outline-offset: 2px`), que en ese modo toma el color del sistema. No escribas `outline: none` en un `:focus-visible`; solo en elementos que reciben el foco por código y no son controles (destino de *Ir al contenido*, título del paso del checkout).
+- **El foco nunca cae al `<body>`:** si una acción hace desaparecer el control que tenía el foco, el foco pasa al siguiente lugar lógico. *Eliminar* → *Deshacer* → el producto recuperado (carro y drawer); *Aplicar cupón* → *Quitar cupón* (que lee *Cupón X aplicado* con `aria-describedby`) y al revés al campo del código; *Continuar* o *Editar* en el checkout → el título del paso nuevo (`h2` con `tabIndex={-1}`).
+- **Envío con errores:** después de enviar, el foco va al primer campo con `aria-invalid` (`useFocusFirstError` en `src/components/auth/use-focus-first-error.ts`; las páginas de la cuenta lo hacen con su `focusField`). Los errores que aparecen al salir de un campo no mueven el foco. Los `Notice danger` se anuncian solos (`role="alert"`).
+- **Landmarks con nombre único:** si una página tiene dos del mismo tipo, cada uno lleva su `aria-label`: el buscador del header es *Buscar en la tienda* y el de Sin resultados y 404, *Buscar productos*; el menú lateral de Ayuda es *Temas de ayuda* (el footer ya tiene una navegación *Ayuda*).
+- **Botones repetidos en una lista** llevan el objeto en el nombre accesible, empezando por el texto visible: *Eliminar Taza de gres esmaltado*, *Editar despacho*.

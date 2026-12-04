@@ -9,7 +9,11 @@ import { getMyProfile } from "@/lib/account/queries";
 import { getSessionUser } from "@/lib/auth/session";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Datos personales", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Datos personales",
+  description: "Tus datos, tu contraseña y los correos que recibes de la tienda.",
+  robots: { index: false, follow: false },
+};
 
 // Template DatosPersonales / DatosPersonalesMovil (7.5, D-030). Requiere una sesión no anónima (D-026).
 export default function PersonalDataPage() {

@@ -4,12 +4,14 @@ import { FaqList, HelpNote, HelpPage, HelpSection, HelpText, RatesTable } from "
 import { EXPRESS_CUTOFF_HOUR, SHIPPING_RATES } from "@/lib/checkout/shipping";
 import { formatCLP } from "@/lib/format/clp";
 import { DRAFT_UPDATED_AT } from "@/lib/help/pages";
+import { publicPage } from "@/lib/seo/metadata";
 import { STORE } from "@/lib/store";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPage({
   title: "Despacho y plazos",
-  description: "Cómo y cuándo llega tu pedido, cuánto cuesta y cómo seguirlo.",
-};
+  description: `Cuánto cuesta el despacho, cuándo llega tu pedido y cómo seguirlo. Gratis sobre ${formatCLP(STORE.freeShippingThreshold)} a todo Chile, o retíralo sin costo en Las Condes.`,
+  path: "/ayuda/despacho",
+});
 
 // Texto del template Contenido (Despacho y plazos) más el express y el retiro, que el dueño agregó
 // después del diseño (reglas de negocio, Despacho). Los montos salen de las mismas constantes que el checkout.
