@@ -116,7 +116,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | # | Qué | Quién | Prioridad | Estado |
 |---|---|---|---|---|
 | T11 | ✅ **El cron diario corre con 200** (verificado el 03-12-2026 con el MCP de Vercel). Las ejecuciones del 02-12 y del 03-12 (09:00:48 UTC, producción, `iad1`) escribieron los dos logs sin error: `[cron] expirar-pedidos { checked: 0, … }` y `[cron] limpiar-anonimos { checked: 35, deleted: 0, dryRun: true }`. La ruta solo escribe esos logs después de validar el secreto, y sin errores responde 200. Los logs de Vercel no guardan el código HTTP, y el MCP no llega más atrás de unos 2 días, así que no se revisaron los días entre el 29-10 y el 01-12 | 👥 | 🔴 | ✅ |
-| T8 | **Buzón real:** `tecnologiaslusar@outlook.com` (04-12-2026, ya recibe correo). Hecho por 🤖: `NEXT_PUBLIC_CONTACT_EMAIL` en `.env.local` y el correo en las 6 plantillas de `supabase/templates/`. **Falta:** definir la variable en Vercel (Production y Preview) y redesplegar, y que el dueño vuelva a pegar las 6 plantillas en el panel de Supabase | 👥 | 🔴 | ⏳ |
+| T8 | ✅ **Buzón real:** `tecnologiaslusar@outlook.com` (04-12-2026). `NEXT_PUBLIC_CONTACT_EMAIL` en `.env.local` y en Vercel, desplegado con `5154773` y comprobado en `audazia.dev`: el pie, Contacto y Términos muestran el correo nuevo y ya no aparece `hola@almacen.cl`. Las 6 plantillas de Supabase Auth, pegadas de nuevo en el panel por el dueño | 👥 | 🔴 | ✅ |
 | T9 | ✅ Rol `admin` quitado a `prueba.fase5@almacen.cl` (03-12-2026, con el visto bueno del dueño). Queda un solo admin: `lucassalazarc@outlook.com` | 🤖 | 🔴 antes de producción | ✅ |
 | T10 | Revisar los [textos propuestos de la 7.4](../04-diseno/textos-propuestos.md#74--administración) (administración: motivos de anulación para el cliente, *Esperando el pago*, *Devuelve el pago*, correo de una transferencia anulada que pide los datos bancarios, avisos *Listo: …*) | 👤 | — (quedan así si no dices nada) | ⏳ |
 | T12 | Revisar los [textos y propuestas de la 7.5](../04-diseno/textos-propuestos.md#75--direcciones-favoritos-y-datos-personales) (estado vacío y avisos de Direcciones, tope de 10, confirmar al eliminar, favorito pendiente que se guarda al ingresar, *Deshacer*, sin *Te avisamos si baja de precio*, precarga del nombre y el teléfono en el checkout) | 👤 | — | ⏳ |
@@ -151,7 +151,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 
 | Qué | Prioridad |
 |---|---|
-| ✅ **Razón social, RUT, domicilio y correo de contacto reales** (04-12-2026, T22 y T8): *Tecnologías Salazar SpA · 78.564.976-1 · tecnologiaslusar@outlook.com*. Falta activar el correo en Vercel (T8) | 🔴 |
+| ✅ **Razón social, RUT, domicilio y correo de contacto reales** (04-12-2026, T22 y T8): *Tecnologías Salazar SpA · 78.564.976-1 · tecnologiaslusar@outlook.com* | 🔴 |
 | **Términos y condiciones** y **política de privacidad**: hay borradores del agente en `/ayuda/terminos` y `/ayuda/privacidad` (T20); falta tu revisión, idealmente con un abogado (Ley 19.496 del Consumidor; Ley 19.628 y su reforma, la Ley 21.719). El domicilio legal ya está (04-12-2026) | 🔴 |
 | **Catálogo real:** productos, precios, stock y fotos 4:5 | 🔴 |
 | **Cupones reales** (desactivar o borrar BIENVENIDA10 y DESCUENTO5000) | 🔴 |
