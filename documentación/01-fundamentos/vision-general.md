@@ -63,7 +63,7 @@ Leyenda: ✅ implementado · ⏳ pendiente.
 | Servicio | Para qué | Cómo lo usa un agente |
 |---|---|---|
 | **Supabase** (PostgreSQL, Auth, Storage) | Base de datos, usuarios, imágenes y rate limiting (tabla `rate_limits`) | MCP `supabase` (proyecto `nswchmyzgcutyehhuche`, ver `.mcp.json`) |
-| **Vercel** | Hosting, Vercel Cron (`vercel.json`), DNS de `audazia.dev` | MCP `vercel` (plan Hobby, con cron diario; el dueño planea pasar a Pro). Proyecto `shop`, publicado en `audazia.dev` desde el 25-10-2026 |
+| **Vercel** | Hosting, Vercel Cron (`vercel.json`), DNS de `audazia.dev` | MCP `vercel` (plan Pro desde el 04-12-2026, con cron cada 10 min). Proyecto `shop`, publicado en `audazia.dev` desde el 25-10-2026 |
 | **GitHub** | Repositorio `Luckillash/shop` (público, rama `main`) | MCP `github` (issues, PRs, ramas, commits) |
 | **Resend** | Correos de pedidos (`pedidos@mail.audazia.dev`) y SMTP de Supabase Auth | `RESEND_API_KEY` |
 | **Transbank Webpay Plus** | Pago con tarjeta | MCP `transbank` (ambiente de integración) + documentación en `../transbank-mcp/documentación/` (relativa a `shop/`) |

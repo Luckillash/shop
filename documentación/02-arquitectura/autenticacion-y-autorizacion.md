@@ -120,7 +120,7 @@ Requisitos:
 
 - Activar *Anonymous sign-ins* en Supabase Auth.
 - Rate limiting de la creación de sesiones anónimas: ✅ `GUEST_RATE_LIMIT` por IP en PostgreSQL (`rate_limits`, fail-open, D-005). Captcha: pendiente, y antes de activarlo la app tiene que enviar `captchaToken` (ver [Configuración de Supabase Auth](#configuración-de-supabase-auth)).
-- ✅ Limpieza de anónimos (7.8, D-033, M13): el cron diario borra los invitados sin pedidos (ni registros históricos), sin correo y con **30 días sin actividad** (creación, último ingreso o último refresco de sesión), hasta 500 por ejecución, con `delete_stale_anonymous_users` (solo `service_role`). **Solo borra con `ANON_CLEANUP_ENABLED=true`**; sin la variable, solo cuenta.
+- ✅ Limpieza de anónimos (7.8, D-033, M13): el cron borra los invitados sin pedidos (ni registros históricos), sin correo y con **30 días sin actividad** (creación, último ingreso o último refresco de sesión), hasta 500 por ejecución, con `delete_stale_anonymous_users` (solo `service_role`). **Solo borra con `ANON_CLEANUP_ENABLED=true`**; sin la variable, solo cuenta.
 - En las políticas, `auth.jwt() ->> 'is_anonymous'` permite diferenciarlos si hace falta (por ejemplo, que un anónimo no pueda escribir reseñas).
 
 Alternativa descartada por ahora: crear el pedido con el cliente admin desde el servidor. Obligaría a reescribir `place_order`, que depende de `auth.uid()`.

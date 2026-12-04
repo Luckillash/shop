@@ -102,7 +102,7 @@ Botón: *Aplicar cupón* → *Aplicando* (`Button loading`). Con un cupón aplic
 
 ### Rate limiting si la BD no responde
 
-Los contadores están en la tabla `rate_limits` de PostgreSQL (M14, ventana fija; ver [modelo de datos](../03-base-de-datos/modelo-de-datos.md#tabla-rate_limits-m14)). `rateLimiter` (`src/lib/rate-limit-server.ts`) llama a `rate_limit_count` para saber si ya se alcanzó el límite y a `rate_limit_hit` para contar un intento, con el cliente de `service_role`. Es **fail-open**: si la RPC falla o no responde en 1500 ms, deja pasar y registra `[rate-limit] no disponible, se deja pasar`. Se eligió así porque lo crítico (cupón, stock, total) lo vuelve a validar PostgreSQL de todos modos. El cron diario borra los contadores vencidos (`purge_rate_limits`).
+Los contadores están en la tabla `rate_limits` de PostgreSQL (M14, ventana fija; ver [modelo de datos](../03-base-de-datos/modelo-de-datos.md#tabla-rate_limits-m14)). `rateLimiter` (`src/lib/rate-limit-server.ts`) llama a `rate_limit_count` para saber si ya se alcanzó el límite y a `rate_limit_hit` para contar un intento, con el cliente de `service_role`. Es **fail-open**: si la RPC falla o no responde en 1500 ms, deja pasar y registra `[rate-limit] no disponible, se deja pasar`. Se eligió así porque lo crítico (cupón, stock, total) lo vuelve a validar PostgreSQL de todos modos. El cron borra los contadores vencidos (`purge_rate_limits`).
 
 ## Sincronización
 

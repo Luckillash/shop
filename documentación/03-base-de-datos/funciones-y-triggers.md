@@ -111,7 +111,7 @@ La app la llama desde `getBestSellers(since, 4)` en `src/lib/catalog/queries.ts`
 
 ## `delete_stale_anonymous_users(p_inactive_days int = 30, p_limit int = 500, p_dry_run bool = false) → jsonb` (M13, fase 7.8, D-033)
 
-`security definer` (borra de `auth.users`), `volatile`, `search_path = ''`. **`EXECUTE` solo para `service_role`** (revocado a `public`, `anon` y `authenticated`). La llama el cron diario (`cleanupAnonymousUsers`, `src/lib/auth/anon-cleanup.ts`). Devuelve `{ checked, deleted }`.
+`security definer` (borra de `auth.users`), `volatile`, `search_path = ''`. **`EXECUTE` solo para `service_role`** (revocado a `public`, `anon` y `authenticated`). La llama el cron (`cleanupAnonymousUsers`, `src/lib/auth/anon-cleanup.ts`). Devuelve `{ checked, deleted }`.
 
 - **Candidatos:** `is_anonymous`, sin `email`, `phone` ni `email_change` pendiente; perfil `customer`; sin filas en `orders` (cualquier estado), `coupon_redemptions`, `order_events` (actor) ni `inventory_movements`; y la actividad más reciente (`created_at`, `last_sign_in_at` o el último refresco de una sesión en `auth.sessions`) anterior a `now() - p_inactive_days`. Los más antiguos primero, hasta `p_limit` (1 a 1000), con `FOR UPDATE SKIP LOCKED`.
 - **Borrado:** bloquea sus `profiles` (`FOR UPDATE`, espera a un `place_order` en curso) y borra de `auth.users` volviendo a comprobar `orders` y `coupon_redemptions`. Cascada: `identities`, `sessions`, `profiles` → `addresses`, `carts` (`cart_items`), `wishlist_items`, `reviews`. Todo en una transacción: si falla, no se borra ninguno.
@@ -131,7 +131,7 @@ Las tres son `security definer`, `search_path = ''` y **solo `service_role`** (r
 - Valida `p_key` (no vacía, máx. 200 caracteres) y `p_window_seconds` entre 1 y 86400 (si no, `raise exception`).
 
 ### `purge_rate_limits() → int`
-- `volatile`. Borra las filas con `expires_at <= now()` y devuelve cuántas. La llama el cron diario (`purgeRateLimits()`, trabajo `limpiar-rate-limits` de `/api/cron/expirar-pedidos`).
+- `volatile`. Borra las filas con `expires_at <= now()` y devuelve cuántas. La llama el cron (`purgeRateLimits()`, trabajo `limpiar-rate-limits` de `/api/cron/expirar-pedidos`).
 
 ## `validate_coupon(p_code text, p_subtotal numeric, p_user_id uuid = null) → table (code, discount, description)`
 

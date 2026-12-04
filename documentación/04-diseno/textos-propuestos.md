@@ -27,7 +27,7 @@ Mis pedidos y Detalle de pedido quedaron listos el 25-10-2026 (D-026). Estos tex
 | Dónde | Caso | Texto propuesto |
 |---|---|---|
 | Línea del pedido (B24) | Pago pendiente con tarjeta o Flow | *Paga $21.970 hasta el lunes 26 de octubre a las 09:30* |
-| Línea del pedido | Pendiente que ya venció, antes de que el cron lo anule (puede durar hasta un día con el cron diario) | *Venció el plazo para pagar. No hicimos ningún cargo* |
+| Línea del pedido | Pendiente que ya venció, antes de que el cron lo anule (hasta 10 min con el cron del plan Pro; hasta un día cuando era diario) | *Venció el plazo para pagar. No hicimos ningún cargo* |
 | Línea del pedido | Anulado porque venció, con tarjeta o Flow (con transferencia se usa el del diseño: *La transferencia no llegó a tiempo. No hicimos ningún cargo*) | *Venció el plazo para pagar. No hicimos ningún cargo* |
 | Línea del pedido | Anulado por el cliente (`cliente`) | *Anulaste el pedido. No hicimos ningún cargo* |
 | Línea del pedido | Anulado por la tienda (`tienda`) sin cobro / con cobro y el reembolso todavía pendiente. Si la tienda escribe una nota (`cancel_note`), se muestra la nota | *Anulamos el pedido. No hicimos ningún cargo* / *Anulamos el pedido. Te vamos a devolver $X* |
@@ -108,7 +108,7 @@ La administración sigue los artboards `AdminHeader`, `AdminPedidos`, `AdminPedi
 | Anular pedido | Opciones del motivo (lo que lee el cliente) | *No hay stock de un producto* → «Nos quedamos sin stock de un producto del pedido.» · *No se puede despachar a esa dirección* → «No podemos despachar a la dirección del pedido.» · *Lo pidió el cliente* → «Anulamos el pedido como nos pediste.» · *Otro motivo* (lo escribe el admin, de tú, hasta 200 caracteres) · *Sin motivo* → el cliente lee «Tuvimos que anular tu pedido. Lo sentimos.» |
 | Anular pedido | Ayuda bajo el motivo | *Lo verá el cliente en el correo de anulación y en Mis pedidos.* · con *Sin motivo*: *El cliente leerá «Tuvimos que anular tu pedido. Lo sentimos.»* · con *Otro motivo*: *Escríbelo para el cliente, de tú.* |
 | Anular pedido | Aviso *Esto no se puede deshacer* según el dinero | Pasarela: *Devolveremos $X en Webpay Plus y los productos volverán al stock. El reembolso puede tardar unos días hábiles en verse en la tarjeta.* (artboard; con Flow, *en la cuenta*) · Transferencia: *Devuélvele $X por transferencia. Los productos volverán al stock. Cuando hagas la transferencia, marca Ya devolví el dinero en el pedido.* · Sin pago: *Los productos volverán al stock. No hay nada que devolver: el pedido no está pagado.* Botón: *Anular y reembolsar* solo con pasarela; si no, *Anular pedido* |
-| Pedido | Transferencia con la reserva vencida (el cron es diario) | *La reserva venció el …: si la transferencia llegó antes, puedes confirmarla igual.* |
+| Pedido | Transferencia con la reserva vencida (el cron la anula en los 10 min siguientes) | *La reserva venció el …: si la transferencia llegó antes, puedes confirmarla igual.* |
 | Pedido | Tarjeta o Flow pendiente | **Esperando el pago** · *El cliente está pagando con Flow. Si no paga antes del …, el pedido se anula solo y los productos vuelven al stock.* (sin acción) |
 | Pedido | Anulado con el pago sin devolver (1042, reembolso fallido) | **Devuelve el pago** · *El pedido está anulado, pero el pago de $16.480 en Flow no se devolvió.* · botón *Reembolsar $16.480 en Flow* |
 | Pedido | Transferencia anulada sin devolver | **Devuélvele $13.980 por transferencia** · *Pídele al cliente su banco, el tipo de cuenta, el número de cuenta y su RUT: si le avisaste por correo, te los envía a hola@almacen.cl. Cuando hagas la transferencia, márcalo aquí.* · botón *Ya devolví el dinero* |
@@ -220,7 +220,7 @@ La 7.8 no agrega textos a la interfaz. Lo que decidió el agente (D-033) y el du
 - **El invitado va a Ingresar**, igual que sin sesión (como en el Detalle). Ingresar no le muestra un aviso especial; si el dueño quiere uno (por ejemplo *Para ver tu cuenta, ingresa o crea una*), sería un texto nuevo.
 - **30 días sin actividad, no desde que se creó:** un invitado que vuelve con su carro abierto renueva la sesión y no se borra. Se cuenta la creación, el último ingreso o el último refresco de su sesión.
 - **Qué nunca se borra:** cuentas con correo (también el invitado que pidió crear su cuenta y no confirmó), admins y cualquiera con pedidos, cupones usados o registros en el historial.
-- **Mismo cron:** vencer pedidos y limpiar invitados corren por separado en la misma ejecución diaria; si uno falla, el otro sigue, y la respuesta es 500 para que se note en Vercel.
+- **Mismo cron:** vencer pedidos y limpiar invitados corren por separado en la misma ejecución; si uno falla, el otro sigue, y la respuesta es 500 para que se note en Vercel.
 
 ## Fase 8 · Páginas de Ayuda
 

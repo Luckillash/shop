@@ -96,7 +96,7 @@ Contadores del rate limiting de la app (D-005), con **ventana fija**. No se rela
 | `expires_at` | Cuándo vence la ventana. Índice `rate_limits_expires_at_idx` (lo usa la limpieza) |
 
 - **Solo la usa el backend** con `service_role` (`src/lib/rate-limit-server.ts`), a través de las funciones `rate_limit_count`, `rate_limit_hit` y `purge_rate_limits` ([funciones](funciones-y-triggers.md#rate-limiting-m14-d-005)). RLS activado y **sin políticas**; `anon` y `authenticated` no tienen permisos sobre la tabla ([seguridad](seguridad-rls.md)).
-- La primera vez que se usa una clave, la ventana empieza a correr; cada intento suma 1, y cuando vence, el siguiente intento abre una ventana nueva desde 1. Las filas vencidas se ignoran y las borra el cron diario (`/api/cron/expirar-pedidos`, trabajo `limpiar-rate-limits`).
+- La primera vez que se usa una clave, la ventana empieza a correr; cada intento suma 1, y cuando vence, el siguiente intento abre una ventana nueva desde 1. Las filas vencidas se ignoran y las borra el cron (`/api/cron/expirar-pedidos`, trabajo `limpiar-rate-limits`).
 - Las reglas (acciones, límites y ventanas) están en `src/lib/rate-limit.ts`. Es **fail-open**: si PostgreSQL no responde en 1500 ms, la acción sigue; lo crítico (cupón, stock, totales) lo vuelve a validar la BD.
 
 ## Lo que el esquema **no** tiene todavía

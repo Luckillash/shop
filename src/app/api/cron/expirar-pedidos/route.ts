@@ -4,7 +4,7 @@ import { cleanupAnonymousUsers } from "@/lib/auth/anon-cleanup";
 import { expireOrders } from "@/lib/payments/expire";
 import { purgeRateLimits } from "@/lib/rate-limit-server";
 
-// Cron diario (Vercel Cron, vercel.json: diario en Hobby; cada 10 min con Pro). Vercel envía
+// Cron cada 10 min (Vercel Cron en el plan Pro, vercel.json, D-021). Vercel envía
 // Authorization: Bearer ${CRON_SECRET}. En local: curl -H "Authorization: Bearer …".
 // Trabajos independientes: vencer pedidos, desde la 7.8 (D-033) limpiar invitados sin pedidos y,
 // desde M14, borrar los contadores vencidos del rate limiting. Si uno falla, los demás corren

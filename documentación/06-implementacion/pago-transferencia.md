@@ -66,7 +66,7 @@ Se aplica a **todos los medios**, no solo a la transferencia: un pedido de Webpa
 
 ## El cron hoy: dos trabajos (7.8, D-033) ✅
 
-- **Frecuencia real:** `vercel.json` tiene `0 9 * * *` (diario, Hobby; Vercel puede correrlo entre las 09:00 y las 09:59 UTC). Lo de *cada 10 min* de arriba es para el plan Pro. Hobby permite hasta 100 cron por proyecto, cada uno una vez al día.
+- **Frecuencia real:** `vercel.json` tiene `*/10 * * * *` (cada 10 min) desde el 04-12-2026, con el plan Pro. Antes, en Hobby, era diario (`0 9 * * *`) y un pedido abandonado podía retener stock hasta ~24 h.
 - **Respuesta:** `{ expire: { checked, cancelled, recovered, skipped }, anonymous: { checked, deleted, dryRun } }`. 401 sin `Authorization: Bearer ${CRON_SECRET}` (comparado con `timingSafeEqual`).
 - **Trabajos independientes:** cada uno con su `try` (`runJob` en `route.ts`). Si la limpieza falla, los pedidos vencen igual, y al revés; la respuesta es 500 si alguno falló, con `{ error }` en ese trabajo. Logs: `[cron] expirar-pedidos {…}` y `[cron] limpiar-anonimos {…}` (o `console.error` con el error).
 - **Limpieza de invitados:** `cleanupAnonymousUsers()` (`src/lib/auth/anon-cleanup.ts`) llama `rpc('delete_stale_anonymous_users', { p_inactive_days: 30, p_limit: 500, p_dry_run })` con `service_role` (M13). Borra los anónimos sin correo, sin pedidos ni registros históricos y con 30 días sin actividad, en una sola transacción. **Solo borra con `ANON_CLEANUP_ENABLED=true`**; sin la variable responde `dryRun: true` con cuántos borraría.
