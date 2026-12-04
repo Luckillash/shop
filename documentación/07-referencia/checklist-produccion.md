@@ -3,7 +3,7 @@ title: "Checklist para pasar a producción"
 description: "Lista de verificación antes de publicar la tienda, con los pasos de cada tarea: seguridad, Supabase (ajustes, base compartida, borrar datos de prueba), pagos (validación de Transbank, credenciales de Flow, Vercel Pro y cron), correos, datos legales, calidad y verificación final."
 keywords: ["producción", "checklist", "deploy", "lanzamiento", "seguridad", "validación transbank", "credenciales", "HTTPS", "advisors", "npm audit", "legal", "datos de prueba", "borrar pedidos", "rate limiting", "vercel pro", "resend"]
 related: ["06-implementacion/hoja-de-ruta.md", "07-referencia/variables-de-entorno.md", "06-implementacion/pagos-webpay-plus.md", "06-implementacion/pagos-flow.md", "08-estado/avance.md"]
-source: ["../transbank/documentación/07-referencia/checklist-produccion.md", "../flow/documentación/07-referencia/checklist-produccion.md", "node_modules/next/dist/docs/01-app/02-guides/production-checklist.md", "pendientes de producción y del despliegue (consolidados el 2026-12-03)"]
+source: ["../transbank/documentación/07-referencia/checklist-produccion.md", "../flow/documentación/07-referencia/checklist-produccion.md", "node_modules/next/dist/docs/app/guides/production-checklist.md", "pendientes de producción y del despliegue (consolidados el 2026-12-03)"]
 estado: "vigente"
 ---
 
@@ -18,13 +18,13 @@ estado: "vigente"
 - [ ] `get_advisors` (security y performance) de Supabase sin errores, justo antes de publicar.
 - [ ] *Leaked password protection* activada en Supabase: *Authentication → Sign In / Providers → Email* (o *Password security*). Es el aviso `auth_leaked_password_protection` de los advisors.
 - [ ] *Secure password change* activada: *Authentication → Providers → Email*. Hoy Datos personales cambia la contraseña sin pedir la actual (así es el artboard, D-030). Con la opción activa, una sesión antigua debe volver a ingresar y la app ya muestra *Por seguridad, vuelve a ingresar con tu contraseña actual y cámbiala de nuevo.*
-- [ ] Captcha (Cloudflare Turnstile o hCaptcha) para crear cuentas y sesiones anónimas, en *Authentication → Sign In / Providers*. **Primero** el agente agrega `captchaToken` en `signInAnonymously` y `signUp`; si se activa antes, fallan. Protege también si el rate limiting no responde (es fail-open).
+- [ ] Captcha con **Cloudflare Turnstile** (D-035). ✅ El código ya envía `captchaToken` en Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?* y el invitado (04-12-2026), apagado sin `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Pasos, **en este orden** (trampa 102): (1) ✅ 04-12-2026: widget *Almacén*, site key `0x4AAAAAAGf5jvWpNQAxnPIH`, probada en local. 👤 Cloudflare → *Turnstile* → *Add widget*, dominio `audazia.dev` (y `localhost` si se quiere probar en local), modo *Managed*; copiar la *Site key* y la *Secret key*. (2) 👤 `NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site key>` en Vercel (Production y Preview) y redesplegar; 🤖 comprueba que el widget se monta. (3) 👤 Supabase → *Authentication → Bot and Abuse Protection → Enable CAPTCHA protection*, proveedor Turnstile, pegar la *Secret key*. (4) 🤖 prueba Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?* y una compra como invitado en `audazia.dev`. (5) 🤖 agregar Cloudflare a la política de privacidad (T20). Protege también si el rate limiting no responde (es fail-open).
 - [ ] Todas las tablas nuevas tienen RLS y políticas.
 - [x] Rate limiting en login, sesión anónima, cupón, pedidos, reintentos de pago y opiniones, en PostgreSQL (✅ en el código; migración M14 `rate_limits_m14` aplicada el 03-12-2026; usa `SUPABASE_SECRET_KEY`). Probado en `audazia.dev` el 04-12-2026: 10 cupones inexistentes → «no es válido», el 11.º → «Hiciste muchos intentos»; `rate_limits` quedó en 10. Para repetirla: 11 cupones inexistentes seguidos en menos de 10 minutos. Si no bloquea, buscar `[rate-limit]` en los logs (fail-open, D-005).
 - [x] La plataforma sobrescribe `x-forwarded-for` (el rate limiting usa esa IP, `clientIp` toma la primera). Probado el 04-12-2026: con la IP real bloqueada, tres peticiones a la acción del cupón con `x-forwarded-for` y `x-real-ip` inventados (203.0.113.x; dos desde el navegador y una con `curl`) recibieron `rate_limited`, y `rate_limits` no creó claves con esas IP. Para repetirla: bloquear la IP con 10 cupones inexistentes y reenviar la acción con otra cabecera; debe seguir bloqueada.
 - [x] Confirmación de correo probada con un correo real (enlace → `/auth/confirm` → sesión iniciada). *Site URL* y *Redirect URLs* de Supabase con el dominio real ([autenticación](../02-arquitectura/autenticacion-y-autorizacion.md)). ✅ 25-10-2026 en `audazia.dev`, junto con *¿Olvidaste tu contraseña?*.
 - [x] `/api/cron/*` protegido con un secreto (`Authorization: Bearer CRON_SECRET`, 401 sin él). `CRON_SECRET` de producción cargado en Vercel (25-10-2026), distinto del local.
-- [ ] `npm audit` revisado: hay 5 vulnerabilidades *high* en las dependencias de la plantilla; no se aplicó `--force`.
+- [x] `npm audit` en 0 (04-12-2026, D-036): `npm audit fix` (sin `--force`) y Next/`eslint-config-next` 16.5.0. Repetirlo justo antes de publicar.
 - [x] HTTPS en todo el sitio (Transbank lo exige). ✅ Certificado de Vercel en `audazia.dev` (25-10-2026).
 - [x] Hosting: Vercel, proyecto `shop`, dominio `audazia.dev` (25-10-2026; datos en [variables de entorno](variables-de-entorno.md)).
 - [ ] Variables de producción completas (ver *Infraestructura*) y `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay varias instancias.
@@ -77,17 +77,17 @@ estado: "vigente"
 
 ## Infraestructura y monitoreo
 - [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18).
-- [ ] Región de las funciones: mirar la región del proyecto de Supabase y, si no coincide con `iad1`, cambiar *Settings → Functions → Function Region* (por ejemplo `gru1`, São Paulo) y volver a desplegar. Comparar el tiempo de respuesta de la Ficha antes y después.
+- [ ] Región de las funciones: **no coincide** (04-12-2026): las funciones están en `iad1` (Washington) y Supabase en `us-west-2` (Oregón). La que coincide es `pdx1` (Portland): `"regions": ["pdx1"]` en `vercel.json` o *Settings → Functions → Function Region*, y volver a desplegar. Medir antes y después el tiempo de la Ficha (`curl -w "%{time_starttransfer}"` varias veces, sin caché) y de una acción con consultas (el carro con sesión). El dueño lo dejó para más adelante.
 - [ ] `NEXT_PUBLIC_SITE_URL` en Preview: decidir si se prueban pagos en previews ([variables de entorno](variables-de-entorno.md)).
 - [ ] Monitoreo: la portada `https://audazia.dev` en un servicio de uptime; revisar *Observability* de Vercel (errores de las funciones) después de las primeras compras.
 
 ## Calidad
 - [ ] `npm run build` (borrando `.next`), `npm run lint` y `npm run test:run` sin errores.
-- [ ] Tests E2E (Playwright) del flujo de compra y de los pagos (trampa 63: una pestaña por vista).
+- [x] Tests E2E con Playwright (04-12-2026): `npm run build` y `npm run test:e2e`. Correrlos otra vez antes de abrir (crean y anulan 8 pedidos; si producción tiene su propia base, apuntarlos a la de pruebas).
 - [ ] Accesibilidad: teclado, foco, contraste en claro y oscuro, lectores de pantalla en el precio, el pago rechazado y los errores.
 - [ ] `lang="es-CL"`, metadata y Open Graph por página.
 - [ ] Imágenes 4:5 optimizadas con `next/image` (`remotePatterns` hacia Storage). Hoy el catálogo usa `<img>` porque los placeholders son SVG (D-015); se cambia cuando estén las fotos reales.
-- [ ] Página 404 y `error.tsx` con el diseño (hoy sale la página de error por defecto de Next).
+- [x] Página 404 (fase 3) y `error.tsx` por grupo de rutas más `global-error.tsx` (04-12-2026, D-034). Los textos son propuestas del agente.
 - [ ] Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px, y de los correos que recibe el cliente (en maildrop.cc, trampa 80).
 
 ## Verificación final

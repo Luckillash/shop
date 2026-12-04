@@ -135,12 +135,12 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ **Páginas de ayuda y legales** (03-12-2026): las 7 que enlaza el footer (`despacho`, `cambios-y-devoluciones`, `preguntas-frecuentes`, `terminos`, `privacidad`, `contacto`, `nosotros`) con el template Contenido; `/ayuda` lleva a Preguntas frecuentes. Textos en borrador hasta T20. *Necesito ayuda con este pedido* sigue con el `mailto:` (lleva el número de pedido en el asunto) | 🔴 |
 | ✅ `reply_to` y textos *respóndenos* en los correos (03-12-2026): se activan solos con `NEXT_PUBLIC_CONTACT_EMAIL` (T8) | 🔴 |
 | Si se cierra el sitio mientras tanto: página "próximamente" (o el dueño activa *Deployment Protection* también en producción). El dueño decidió dejarlo abierto (03-12-2026) | — (descartado por ahora) |
-| Captcha: enviar `captchaToken` en `signInAnonymously` y `signUp` **antes** de que el dueño active el captcha en Supabase (si no, fallan) | 🟠 (con el captcha) |
-| `error.tsx` por grupo de rutas, con un `Notice` útil (hoy sale la página de error por defecto de Next) | 🟠 |
-| **Tests E2E** (Playwright) del flujo de compra y de los pagos (hoy 318 tests unitarios y pruebas con scripts de CDP; ojo con la trampa 63, una pestaña por vista) | 🟠 |
-| `next/image` con las fotos reales (`remotePatterns` hacia Storage, D-015) cuando el dueño suba las fotos | 🟠 |
-| `npm audit`: 5 vulnerabilidades *high* heredadas de la plantilla (sin `--force`) | 🟠 |
-| Región de las funciones (`iad1`) frente a la de Supabase; comparar el tiempo de la Ficha antes y después | 🟠 |
+| ✅ Captcha (04-12-2026, D-035): Turnstile en Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?* y el invitado (Supabase también exige el token al ingresar y al recuperar la contraseña, trampa 102). Apagado hasta que el dueño defina `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; pasos en el [checklist](../07-referencia/checklist-produccion.md) | 🟠 |
+| ✅ `error.tsx` por grupo de rutas (tienda, checkout, administración) y `global-error.tsx`, con `Notice danger`, el código del error e *Intentar de nuevo* (04-12-2026, D-034). Textos propuestos | 🟠 |
+| ✅ **Tests E2E** con Playwright (04-12-2026): `e2e/`, `npm run test:e2e`; catálogo, carro, acceso y checkout de invitado con transferencia, Flow sandbox y Webpay anulado, a 1280 y 390 px. 31 pasan y 1 se omite a propósito. Crean y anulan pedidos en la BD compartida ([entorno local](../01-fundamentos/entorno-local.md#tests-e2e-playwright)). Además, 329 tests unitarios | 🟠 |
+| `next/image` con las fotos reales (`remotePatterns` hacia Storage, D-015) cuando el dueño suba las fotos. Revisado el 04-12-2026: el bucket está vacío y las 12 imágenes del catálogo siguen siendo de `placehold.co` | 🟠 (espera las fotos) |
+| ✅ `npm audit` en 0 (04-12-2026, D-036): eran 9 (1 crítica de desarrollo y 7 avisos de Next 16.4.2); `npm audit fix` y Next 16.5.0, con el visto bueno del dueño | 🟠 |
+| Región de las funciones: **no coinciden** (04-12-2026). Vercel en `iad1` (Washington) y Supabase en `us-west-2` (Oregón): mover las funciones a `pdx1` (Portland) y medir la Ficha antes y después. El dueño lo dejó para más adelante | 🟠 (pendiente, decisión del dueño) |
 | `NEXT_PUBLIC_SITE_URL` de Preview apunta a producción ([variables](../07-referencia/variables-de-entorno.md)) | 🟢 |
 | Filtros **Tipo** y **Color** del Listado (M5, B17, B20, B33): esperan que el dueño defina los tipos de producto | 🟢 |
 | Feriados de **2028** en `src/lib/chile/business-days.ts` antes de diciembre de 2027, y después cada año; si se quieren, los regionales (Arica 7 de junio, Chillán 20 de agosto) | 🟢 |
@@ -178,7 +178,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Activar **Leaked password protection** | 👤 | 🔴 |
 | **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |
 | Activar **Secure password change** (hoy Datos personales cambia la contraseña sin pedir la actual; la app ya tiene el aviso) | 👤 | 🟠 |
-| **Captcha** (Turnstile o hCaptcha) para crear cuentas y sesiones anónimas, después del cambio del agente | 👥 | 🟠 |
+| **Captcha** con Turnstile (elegido el 04-12-2026): el código ya está (D-035). Falta crear el widget en Cloudflare, definir `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en Vercel y redesplegar, y **después** activarlo en Supabase con la *Secret key* (en ese orden, trampa 102) | 👥 | 🟠 |
 
 ### Infraestructura (👥)
 

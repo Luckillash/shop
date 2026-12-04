@@ -3,7 +3,7 @@ title: "Guía: integrar Supabase en Next.js 16"
 description: "Cómo está integrado Supabase: paquetes, variables (publishable y secret key), los clientes público, de usuario y admin, el refresco de la sesión en proxy.ts con getClaims, la aplicación del esquema y la generación de tipos."
 keywords: ["supabase", "@supabase/ssr", "@supabase/supabase-js", "createServerClient", "createClient", "proxy.ts", "updateSession", "getClaims", "cookies", "publishable key", "secret key", "service_role", "tipos"]
 related: ["02-arquitectura/autenticacion-y-autorizacion.md", "03-base-de-datos/migraciones-y-seed.md", "07-referencia/variables-de-entorno.md"]
-source: ["src/lib/supabase/", "src/proxy.ts", "documentación de Supabase (Next.js server-side auth, consultada con el MCP el 2026-10-23)", "node_modules/next/dist/docs/01-app/01-getting-started/16-proxy.md"]
+source: ["src/lib/supabase/", "src/proxy.ts", "documentación de Supabase (Next.js server-side auth, consultada con el MCP el 2026-10-23)", "node_modules/next/dist/docs/app/getting-started/proxy.md"]
 estado: "vigente"
 ---
 

@@ -82,4 +82,5 @@ Layout propio (`src/app/admin/layout.tsx`, `AdminHeader`), sin el header ni el f
 | Archivo | Template |
 |---|---|
 | `src/app/not-found.tsx` | Página no encontrada (404) |
-| `error.tsx` por grupo | Sin template. Usa `Notice danger` con un texto que ayude a resolver |
+| `src/app/(tienda)/error.tsx`, `(checkout)/error.tsx`, `admin/error.tsx` | Sin template: `ErrorContent` (`Notice danger`, código del error, *Intentar de nuevo*), con el header del grupo (D-034) |
+| `src/app/global-error.tsx` | Error en el layout raíz: la misma pieza con su propio `<html>` |

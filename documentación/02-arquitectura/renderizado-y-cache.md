@@ -3,7 +3,7 @@ title: "Renderizado y caché (Cache Components), rate limiting y lock de pago"
 description: "Qué se cachea con 'use cache', qué perfil cacheLife usar, la convención de tags, quién invalida cada tag, cómo tratar los datos por usuario y dónde viven el rate limiting y el lock de pago."
 keywords: ["cache", "use cache", "use cache: private", "cacheLife", "cacheTag", "revalidateTag", "updateTag", "suspense", "static shell", "rate limit", "rate_limits", "idempotencia", "lock"]
 related: ["01-fundamentos/stack-y-versiones.md", "02-arquitectura/rutas-y-paginas.md", "02-arquitectura/decisiones.md"]
-source: ["next.config.ts", "node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md", "node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md", "node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md", "src/lib/rate-limit.ts", "src/lib/rate-limit-server.ts", "03-base-de-datos/sql/2026-12-03_rate_limits_m14.sql"]
+source: ["next.config.ts", "node_modules/next/dist/docs/app/getting-started/caching.md", "node_modules/next/dist/docs/app/getting-started/revalidating.md", "node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md", "src/lib/rate-limit.ts", "src/lib/rate-limit-server.ts", "03-base-de-datos/sql/2026-12-03_rate_limits_m14.sql"]
 estado: "propuesta"
 ---
 

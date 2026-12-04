@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Reportes de Playwright y worktrees de Claude Code (copias del proyecto con su .next)
+    "test-results/**",
+    "playwright-report/**",
+    ".claude/**",
   ]),
 ]);
 

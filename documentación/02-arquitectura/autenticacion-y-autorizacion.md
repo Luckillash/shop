@@ -3,7 +3,7 @@ title: "Autenticación y autorización (Supabase Auth + RLS)"
 description: "Los tres clientes de Supabase (anónimo, usuario, admin), cómo se maneja la sesión con cookies y proxy.ts, roles customer/admin, cómo resolver la compra como invitado, dónde se verifica el permiso y la configuración de Supabase Auth en el panel (Site URL, Redirect URLs, SMTP, prueba con un correo real, quitar el rol admin, captcha)."
 keywords: ["auth", "autenticación", "autorización", "supabase", "@supabase/ssr", "cookies", "proxy", "service_role", "anon key", "RLS", "admin", "invitado", "anonymous sign-in", "is_admin", "site url", "redirect urls", "captcha", "captchaToken"]
 related: ["03-base-de-datos/seguridad-rls.md", "06-implementacion/integrar-supabase.md", "02-arquitectura/decisiones.md"]
-source: ["03-base-de-datos/sql/ecommerce_schema.sql §3, §9, §10, §11, §13", "diseno-almacen.md (original, en git) §4.2, §5.3", "node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md"]
+source: ["03-base-de-datos/sql/ecommerce_schema.sql §3, §9, §10, §11, §13", "diseno-almacen.md (original, en git) §4.2, §5.3", "node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md"]
 estado: "vigente (fase 5)"
 ---
 

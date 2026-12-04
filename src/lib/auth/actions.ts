@@ -5,6 +5,7 @@ import { syncUserCart } from "@/lib/cart/server";
 import { sanitizeLines } from "@/lib/cart/snapshot";
 import { normalizeEmail, type FieldErrors } from "@/lib/checkout/validation";
 import { asAddress, isOrderId } from "@/lib/payments/order-view";
+import { captchaTokenFrom, isCaptchaError } from "./captcha";
 import {
   clientIp,
   GUEST_RATE_LIMIT,
@@ -109,8 +110,13 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   const supabase = await createSupabaseServer();
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    options: { captchaToken: captchaTokenFrom(formData) },
+  });
   if (error || !data.user) {
+    // Sin token válido no se cuenta como intento fallido: no es una contraseña equivocada
+    if (isCaptchaError(error)) return { status: "error", message: AUTH_MESSAGES.captchaFailed, errors: {}, email };
     if (error?.code === "email_not_confirmed") {
       return { status: "error", message: AUTH_MESSAGES.emailNotConfirmed, errors: {}, email };
     }
@@ -156,10 +162,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       // handle_new_user lo copia a profiles.newsletter_opt_in_at (decisión 7b, M10)
       data: { full_name: parsed.data.name, newsletter: parsed.data.newsletter },
       emailRedirectTo: await confirmUrl(next),
+      captchaToken: captchaTokenFrom(formData),
     },
   });
 
   if (error) {
+    if (isCaptchaError(error)) return { status: "error", message: AUTH_MESSAGES.captchaFailed, errors: {}, email, name };
     if (error.code === "weak_password") {
       return { status: "error", errors: { password: AUTH_MESSAGES.newPassword }, email, name };
     }
@@ -189,7 +197,10 @@ export async function startGuestCheckout(_prev: AuthState, formData: FormData): 
   }
   await rateLimiter.hit(GUEST_RATE_LIMIT, ip);
 
-  const { data, error } = await supabase.auth.signInAnonymously();
+  const { data, error } = await supabase.auth.signInAnonymously({
+    options: { captchaToken: captchaTokenFrom(formData) },
+  });
+  if (isCaptchaError(error)) return { status: "error", message: AUTH_MESSAGES.captchaFailed, errors: {} };
   if (error || !data.user) {
     console.error("[auth] signInAnonymously", error);
     const disabled = error?.code === "anonymous_provider_disabled";
@@ -233,9 +244,12 @@ export async function requestPasswordReset(_prev: ResetRequestState, formData: F
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: await confirmUrl(NEW_PASSWORD_PATH),
+    captchaToken: captchaTokenFrom(formData),
   });
 
   if (error) {
+    // El captcha sí se informa: no revela si la cuenta existe y el cliente puede reintentar
+    if (isCaptchaError(error)) return { status: "error", message: AUTH_MESSAGES.captchaFailed, errors: {}, email };
     if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
       return { status: "error", message: AUTH_MESSAGES.rateLimited, errors: {}, email };
     }

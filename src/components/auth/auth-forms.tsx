@@ -23,7 +23,7 @@ function formDataOf(event: FormEvent<HTMLFormElement>): FormData {
 
 /** `favorite`: producto que se quiso guardar sin cuenta; la acción lo guarda al ingresar (7.5) */
 export function LoginForm({ next, favorite = null }: { next: string; favorite?: string | null }) {
-  const { state, submit, pending } = useAuthAction(signIn);
+  const { state, submit, pending, captchaField } = useAuthAction(signIn);
   const errors = state.status === "error" ? state.errors : {};
   const [email, setEmail] = useState("");
 
@@ -39,6 +39,7 @@ export function LoginForm({ next, favorite = null }: { next: string; favorite?: 
       <Link href="/ingresar/recuperar" className={styles.forgot}>
         ¿Olvidaste tu contraseña?
       </Link>
+      {captchaField}
       <Button type="submit" size="lg" block loading={pending}>
         {pending ? "Ingresando" : "Ingresar"}
       </Button>
@@ -47,7 +48,7 @@ export function LoginForm({ next, favorite = null }: { next: string; favorite?: 
 }
 
 export function SignupForm({ next, favorite = null }: { next: string; favorite?: string | null }) {
-  const { state, submit, pending } = useAuthAction(signUp);
+  const { state, submit, pending, captchaField } = useAuthAction(signUp);
   const errors = state.status === "error" ? state.errors : {};
   const [values, setValues] = useState({ name: "", email: "" });
 
@@ -76,6 +77,7 @@ export function SignupForm({ next, favorite = null }: { next: string; favorite?:
         <input type="checkbox" name="newsletter" disabled={pending} />
         <span>Quiero recibir novedades y ofertas por correo.</span>
       </label>
+      {captchaField}
       <Button type="submit" variant="secondary" size="lg" block loading={pending}>
         {pending ? "Creando tu cuenta" : "Crear cuenta"}
       </Button>
@@ -91,12 +93,13 @@ export function SignupForm({ next, favorite = null }: { next: string; favorite?:
 export function GuestCheckoutButton() {
   const hydrated = useHydrated();
   const hasItems = useCartStore((s) => s.items.length > 0);
-  const { state, submit, pending } = useAuthAction(startGuestCheckout);
+  const { state, submit, pending, captchaField } = useAuthAction(startGuestCheckout);
   if (!hydrated || !hasItems) return null;
 
   return (
     <form className={styles.guest} onSubmit={(e) => submit(formDataOf(e))}>
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
+      {captchaField}
       <Button type="submit" variant="ghost" loading={pending} iconEnd="chevronRight">
         {pending ? "Preparando tu compra" : "Comprar como invitado"}
       </Button>

@@ -18,6 +18,8 @@ export const AUTH_MESSAGES = {
   samePassword: "Usa una contraseña distinta a la anterior.",
   resetSent: "Si hay una cuenta con ese correo, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.",
   resetExpired: "El enlace para cambiar tu contraseña no es válido o ya venció. Pide uno nuevo.",
+  /** Supabase rechazó el captcha (Turnstile): falta, venció o no cargó */
+  captchaFailed: "No pudimos comprobar que no eres un robot. Espera unos segundos y vuelve a intentarlo.",
 } as const;
 
 export type LoginField = "email" | "password";

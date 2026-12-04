@@ -223,3 +223,14 @@
   color: var(--link);
   font-weight: 600;
 }
+
+/* Turnstile (interaction-only): mientras es invisible queda fuera del flujo, para no sumar un gap
+   vacío; captcha.tsx pone data-visible cuando Cloudflare pide un clic */
+.captcha:not([data-visible]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

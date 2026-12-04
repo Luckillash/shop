@@ -239,3 +239,12 @@ Lo que agregó o decidió el agente, para que el dueño lo confirme:
 - **Política de privacidad:** responsable, datos que se guardan (pedido, cuenta, pago sin datos de tarjeta, IP para limitar intentos), para qué, con quién (Transbank, Flow, el transportista, Supabase, Vercel, Resend; algunos fuera de Chile), cookies (solo sesión, carro en el navegador y comuna; sin publicidad ni seguimiento), plazos (pedidos según la ley tributaria; invitados sin pedidos se borran a los 30 días sin actividad, **que solo es cierto con T18 activado**), derechos (acceso, corrección, eliminación, oposición) por correo. Si se agrega analítica, newsletter u otro servicio que reciba datos, actualizarla. Un abogado debe revisarla con la Ley 21.719, que reforma la 19.628.
 - **Aviso *Texto en revisión*** (`Notice warning`): *Este texto es provisional y puede cambiar antes de que abramos la tienda.*
 - **Menú de Ayuda:** el del template más *Política de privacidad* y *Nosotros*, que enlaza el footer. *Ayuda* en las migas lleva a Preguntas frecuentes (no hay página índice).
+
+## Fase 8 · Pantallas de error y captcha
+
+**Estado:** ⏳ (04-12-2026). Sin artboard: los propuso el agente (D-034, D-035). Quedan así si no dices nada.
+
+- **Pantalla de error (tienda y cuenta):** título *No pudimos cargar esta página*; aviso *Fue un problema nuestro, no de tu conexión. Intenta de nuevo en unos segundos.* y *Si sigue pasando, escríbenos a {correo} con el código de abajo.*; *Código {digest}*; botones *Intentar de nuevo* (en espera, *Intentando*) y *Volver al inicio*.
+- **Pantalla de error (checkout y resultado del pago):** igual, con *Fue un problema nuestro. Si ya pagaste, no vuelvas a pagar: revisa el correo de confirmación o escríbenos.* y *Volver al carro*.
+- **Pantalla de error (administración):** *No pudimos cargar esta vista*, *Intenta de nuevo. Si se repite, revisa los logs de Vercel con el código del error.* y *Volver a pedidos*.
+- **Captcha rechazado** (Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?*, invitado): *No pudimos comprobar que no eres un robot. Espera unos segundos y vuelve a intentarlo.* Casi nadie verá el captcha: Turnstile solo muestra una casilla si Cloudflare duda.

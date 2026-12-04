@@ -45,9 +45,26 @@ npm run dev          # http://localhost:3000
 - Los tests van **junto al archivo que prueban**: `src/lib/format/rut.ts` → `rut.test.ts`.
 - Importa las funciones de forma explícita (`import { describe, expect, test } from "vitest"`). No hay globals.
 - Componentes: `@testing-library/react` (`render`, `screen`). Ejemplo: `src/app/page.test.tsx`.
-- **Vitest no soporta Server Components `async`.** Pruébalos con tests E2E (Playwright; hay una guía en `node_modules/next/dist/docs/01-app/02-guides/testing/`) o prueba por separado la lógica que usan.
+- **Vitest no soporta Server Components `async`.** Pruébalos con tests E2E (Playwright; hay una guía en `node_modules/next/dist/docs/app/guides/testing/`) o prueba por separado la lógica que usan.
 - Fechas: fija el instante en UTC (`new Date("2026-10-25T01:00:00Z")`) y verifica la salida en `America/Santiago`. No dependas de la zona horaria de la máquina.
 - Si Vitest no resuelve los paquetes, revisa la trampa 90.
+
+## Tests E2E (Playwright)
+
+Desde el 04-12-2026, en `e2e/` (detalle en `e2e/README.md`). Corren contra el build de producción en el puerto 3310, en dos proyectos: `escritorio` (1280×800) y `movil` (390×844, táctil).
+
+```bash
+npx playwright install chromium   # la primera vez
+npm run build                     # con NEXT_PUBLIC_SITE_URL=http://localhost:3310 (trampa 73)
+npm run test:e2e                  # o un spec: npx playwright test carro --project=movil
+```
+
+- **Crean pedidos en la base compartida con producción**: 8 por corrida completa (transferencia, Flow pagar y rechazar, y Webpay anulado, en los dos proyectos), con correos `prueba-e2e-…`. Los anulan al terminar cada test, pase o falle, con `cancel_order` y la llave secreta, y solo tocan pedidos con ese prefijo. También crean 2 usuarios anónimos. Anota en el [avance](../08-estado/avance.md) los pedidos de cada corrida.
+- Gastan rate limiting por IP y por usuario: **no corras la suite completa más de 4 veces en una hora** (trampa 106).
+- Sin `SUPABASE_SECRET_KEY` o las llaves de Flow en `.env.local`, los specs de checkout se omiten solos.
+- Webpay solo se prueba hasta *Anular compra y volver*: las tarjetas de prueba las escribe el dueño.
+- Las trazas y capturas de los tests que fallan (`test-results/`, `playwright-report/`, ignorados por git) pueden mostrar los datos bancarios y los del comercio en Flow: no las compartas (trampa 105).
+- Las pruebas manuales por CDP de abajo siguen sirviendo para revisar una pantalla nueva antes de escribir su test.
 
 ## Pruebas de punta a punta
 

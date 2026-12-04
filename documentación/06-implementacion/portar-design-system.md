@@ -3,7 +3,7 @@ title: "Guía: portar el design system Almacén a React 19 + CSS Modules"
 description: "Cómo leer el artifact del design system, llevar los tokens a globals.css, cargar las fuentes con next/font, y reescribir los componentes en src/components/ui/ respetando sus props, con la lista de verificación por componente."
 keywords: ["portar", "design system", "componentes", "css modules", "next/font", "Bricolage Grotesque", "Instrument Sans", "globals.css", "React 19", "bundle.js", "window.Almacen", "Select"]
 related: ["04-diseno/componentes.md", "04-diseno/tokens.md", "02-arquitectura/decisiones.md"]
-source: ["diseno-almacen.md (original, en git) §2.10, §6", "src/app/layout.tsx", "node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md"]
+source: ["diseno-almacen.md (original, en git) §2.10, §6", "src/app/layout.tsx", "node_modules/next/dist/docs/app/getting-started/fonts.md"]
 estado: "vigente (fases 0 y 2 terminadas)"
 ---
 
@@ -64,7 +64,7 @@ const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
 // <html lang="es-CL" className={`${display.variable} ${sans.variable}`}>
 ```
 
-Lee `node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md` para confirmar la API. Reemplaza Geist y `font-family: Arial` en `globals.css` por `var(--font-sans)`.
+Lee `node_modules/next/dist/docs/app/getting-started/fonts.md` para confirmar la API. Reemplaza Geist y `font-family: Arial` en `globals.css` por `var(--font-sans)`.
 
 ## 3. Tokens
 

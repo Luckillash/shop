@@ -11,6 +11,7 @@ import {
   type ResetRequestState,
 } from "@/lib/auth/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
+import { useCaptcha } from "./captcha";
 import styles from "./auth.module.css";
 
 // *¿Olvidaste tu contraseña?*: pedir el enlace (/ingresar/recuperar) y crear la contraseña nueva
@@ -26,7 +27,13 @@ function submitWith(dispatch: (formData: FormData) => void) {
 }
 
 export function ResetRequestForm() {
-  const [state, dispatch, pending] = useActionState(requestPasswordReset, { status: "idle" } as ResetRequestState);
+  const captcha = useCaptcha();
+  const [state, dispatch, pending] = useActionState(async (prev: ResetRequestState, formData: FormData) => {
+    await captcha.attach(formData);
+    const next = await requestPasswordReset(prev, formData);
+    captcha.reset(); // el token es de un solo uso
+    return next;
+  }, { status: "idle" } as ResetRequestState);
   const [email, setEmail] = useState("");
 
   if (state.status === "sent") {
@@ -45,6 +52,7 @@ export function ResetRequestForm() {
       <TextField id="reset-email" name="email" label="Correo" type="email" autoComplete="email" inputMode="email"
         spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email}
         disabled={pending} />
+      {captcha.field}
       <Button type="submit" size="lg" block loading={pending}>
         {pending ? "Enviando" : "Enviar enlace"}
       </Button>

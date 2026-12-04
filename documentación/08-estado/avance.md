@@ -11,7 +11,7 @@ estado: "vigente"
 
 > **Úsalo cuando:** necesitas saber en qué punto está el proyecto, o terminaste una tarea (actualiza este archivo y el [registro de cambios](registro-de-cambios.md)).
 
-_Última actualización: 3 de diciembre de 2026 (rate limiting movido a PostgreSQL con la M14 y lock de pago solo en la BD; pendientes de `_archivo/` centralizados en la [hoja de ruta](../06-implementacion/hoja-de-ruta.md) y el [checklist](../07-referencia/checklist-produccion.md); datos de prueba verificados con SQL: sin cambios desde el 28-10-2026)._
+_Última actualización: 4 de diciembre de 2026 (pantallas de error, captcha con Turnstile apagado hasta tener la llave, `npm audit` en 0 con Next 16.5.0, región de Supabase identificada; antes, 3 de diciembre: rate limiting movido a PostgreSQL con la M14 y lock de pago solo en la BD; pendientes de `_archivo/` centralizados en la [hoja de ruta](../06-implementacion/hoja-de-ruta.md) y el [checklist](../07-referencia/checklist-produccion.md); datos de prueba verificados con SQL: sin cambios desde el 28-10-2026)._
 
 ## Resumen
 
@@ -119,23 +119,27 @@ Antes de la fase 5: Supabase tiene el esquema, el seed de Almacén y las funcion
 - [x] Reemplazar la página de inicio de la plantilla (template Inicio implementado el 24-10-2026).
 - [x] Confirmado por el dueño (24-10-2026): umbral de stock bajo ≤ 3 (B19), textos del hero del Inicio y *Destacados* mientras no haya ventas (B34).
 - [x] *Los más vendidos* en el Inicio cuando haya ventas (B34): ✅ 7.7 (28-10-2026, D-032). Cambia solo con 4 o más vendidos desde `BEST_SELLERS_SINCE`; sin la variable, *Destacados*.
-- [x] Vitest configurado (23-10-2026): 17 tests en `src/lib/format/` y `src/app/page.test.tsx`. Falta definir los tests E2E (Playwright) para los Server Components `async` y el flujo de pago.
-- [ ] `npm audit`: 5 vulnerabilidades "high" en las dependencias de la plantilla. No se aplicó `--force`. En la fase 8 de la [hoja de ruta](../06-implementacion/hoja-de-ruta.md).
+- [x] Vitest configurado (23-10-2026): 17 tests en `src/lib/format/` y `src/app/page.test.tsx`.
+- [x] Tests E2E con Playwright (04-12-2026): `e2e/`, `npm run test:e2e`. 16 tests por proyecto (escritorio 1280 px y móvil 390 px): catálogo, carro, acceso, y checkout de invitado con transferencia, Flow sandbox (pagar y rechazar) y Webpay (anular, sin escribir tarjetas). Primera corrida: 31 pasan y 1 se omite a propósito (el cupón inexistente, solo en escritorio), en 1 min 49 s. Crean pedidos en la BD compartida y los anulan al terminar ([entorno local](../01-fundamentos/entorno-local.md#tests-e2e-playwright)).
+- [x] `npm audit` en 0 (04-12-2026, D-036): `npm audit fix` y Next 16.5.0, sin `--force`.
+- [x] Pantallas de error por grupo de rutas y `global-error.tsx` (04-12-2026, D-034): probadas a 1280 y 390 px con rutas temporales que lanzaban un error (borradas).
+- [x] Captcha con Turnstile en el código (04-12-2026, D-035): apagado hasta que el dueño defina `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; probado con la site key de prueba de Cloudflare (el token llega a la acción de Ingresar).
+- [ ] Región: Supabase en `us-west-2` y funciones en `iad1`; mover a `pdx1` queda para más adelante (dueño, 04-12-2026).
 
 ## Datos de prueba (para borrar antes de producción)
 
 Decisión del dueño (25-10-2026): los datos de prueba **se dejan** hasta producción y entonces **se borran**, con los pasos del [checklist](../07-referencia/checklist-produccion.md) (*Supabase y base de datos*). Cada prueba nueva que cree pedidos, cuentas o anónimos se anota aquí.
 
-**Estado al 03-12-2026** (verificado con SQL; igual que al 28-10-2026):
+**Estado al 04-12-2026** (verificado con SQL, después de la suite E2E):
 
 | Qué | Detalle |
 |---|---|
-| Pedidos | 45, entre el 1001 y el 1048 (no existen 1005, 1006 ni 1037; el próximo es el **1049**) |
+| Pedidos | 63, entre el 1001 y el 1066 (no existen 1005, 1006 ni 1037; el próximo es el **1067**). Del 1049 al 1066, los de la suite E2E, todos anulados |
 | Pagados (`cancel_order` antes de borrar, para devolver el stock) | 1020, 1021, 1022, 1027, 1028, 1036, 1038 |
 | Enviado / entregados (`cancel_order` no los acepta: stock a mano o con el catálogo real) | 1040 / 1043, 1044, 1047 |
 | Reembolsados | 1029, 1045 |
 | Anulados | el resto (1001–1004, 1007–1019, 1023–1026, 1030–1035, 1039, 1041, 1042, 1046, 1048). El 1042 tiene el pago de Flow sandbox sin reembolsar y la alerta `refund_failed` abierta |
-| Usuarios | 51: 8 con correo (`lucassalazarc@outlook.com`, que se queda, `prueba.fase5@almacen.cl` y 6 de mailinator) y 43 anónimos (el más antiguo, del 25-10-2026) |
+| Usuarios | 59: 8 con correo (`lucassalazarc@outlook.com`, que se queda, `prueba.fase5@almacen.cl` y 6 de mailinator) y 51 anónimos (el más antiguo, del 25-10-2026; 8 son de la suite E2E y tienen pedidos, así que la limpieza de invitados no los borra) |
 | Reseñas | 0 |
 
 **Registro por prueba** (qué se creó y cómo quedó):
@@ -147,6 +151,7 @@ Decisión del dueño (25-10-2026): los datos de prueba **se dejan** hasta produc
 - Datos de prueba de la 7.4 (27-10-2026): pedidos **1044–1047** de la cuenta `almacen.registro72@mailinator.com` (creados con `place_order` en su sesión simulada por SQL, transferencia; se le agregó una dirección en Providencia), con `contact_email` `almacen.admin74a@` a `almacen.admin74d@maildrop.cc`: **1044** confirmado (N.º de operación 000123456789) → preparado → Starken `9845 1230 7716` → entregado; **1045** confirmado y anulado por la tienda con aviso → *Ya devolví el dinero* → reembolsado; **1046** retiro, anulado sin pago (*No llegó*) con motivo propio; **1047** retiro confirmado → listo para retirar → retirado. Además: **1029** anulado y reembolsado en Webpay integración (su `contact_email` se cambió unos minutos a `almacen.admin74e@maildrop.cc` y se restauró), **1043** entregado, **1042** con un reembolso de Flow rechazado por el sandbox (sin fondos: sigue anulado sin reembolsar, alerta `refund_failed` abierta) y las alertas del 1030 y del 1029 resueltas. Ninguno quedó `pending`. El próximo pedido es el **1048**. Contraseñas de `prueba.fase5@almacen.cl` y `almacen.registro72@mailinator.com` cambiadas con la API de administración (no se anotan).
 - Datos de prueba de la 7.5 (27-10-2026): pedido **1048** de `almacen.registro72@mailinator.com` (transferencia a la dirección *Oficina* con RUT 12.345.678-5, para comprobar que el checkout no escribe el perfil; anulado con `cancel_order(…, 'cliente')`, stock devuelto). El próximo pedido es el **1049**. La cuenta `almacen.registro72` quedó con *María José Registro Prueba*, teléfono +56 9 5555 1234, RUT 11.111.111-1, novedades desactivadas, la taza de gres en favoritos y solo la dirección de Providencia (principal; *Oficina* se creó y se eliminó). Usuarios nuevos: `almacen.registro75@mailinator.com` (Crear cuenta con *Recibir novedades*, sin confirmar) y un anónimo (prueba del corazón como invitado). Contraseñas de `almacen.registro72` e `almacen.invitado72` cambiadas (no se anotan aquí).
 - Datos de prueba de la 7.6 (28-10-2026): **2 reseñas** creadas en la prueba de punta a punta (Frasco por `almacen.registro72`, *María*, sin comuna; taza por `almacen.invitado72`, *Rocío · Providencia*) y **borradas al terminar** (decisión del dueño); verificado con SQL: `reviews` = 0 filas y ningún producto con opiniones. Tags `reviews:<frasco>`, `reviews:<taza>` y `products` invalidados en producción con `invalidate_by_tags` (el sitio ya respondía 402 `DEPLOYMENT_DISABLED`, así que no llegaron a verse). Las pruebas por SQL se hicieron en transacciones revertidas. `almacen.invitado72` quedó con el nombre vacío durante la prueba y se restauró (`full_name` = *Rocío Invitada Prueba*, `first_name` null; cambia su `updated_at`). Las contraseñas de las dos cuentas se cambiaron con la API (T16). Se creó **1 usuario anónimo** nuevo (la prueba del invitado, con la taza en su carro) para borrar con los demás antes de producción. Ningún pedido nuevo: el próximo sigue siendo el **1049**.
+- Datos de prueba de la suite E2E (04-12-2026, primera corrida y depuración): pedidos **1049–1066** (18) de invitados con correos `prueba-e2e-…@maildrop.cc` o `@mailinator.com`, todos **anulados** por la limpieza de la suite (`cancel_order(…, 'tienda', 'Pedido de prueba E2E')`); stock devuelto (verificado: 0 pedidos `pending`, `set-de-panos-de-cocina` en 22 como al empezar). **1053, 1056, 1059 y 1063** quedaron anulados con un intento de Flow sandbox `paid` (dinero de prueba, sin reembolso; trampa 84). Sin `payment_alerts` nuevas. **8 usuarios anónimos** nuevos, con pedidos. No salió ningún correo (`RESEND_API_KEY` vacía). Cada corrida completa nueva crea 8 pedidos y 2 anónimos más: anótalos aquí.
 
 ## Tareas del dueño ya cerradas (fases 5 a 7)
 

@@ -13,7 +13,7 @@ import styles from "./checkout.module.css";
 // Sin sesión: *Ingresar* o *Comprar como invitado* (sesión anónima, D-008). place_order necesita
 // auth.uid(), así que el checkout siempre corre con una sesión.
 export function CheckoutGate() {
-  const { state, submit, pending } = useAuthAction(startGuestCheckout);
+  const { state, submit, pending, captchaField } = useAuthAction(startGuestCheckout);
   const router = useRouter();
   const hydrated = useHydrated();
   const empty = useCartStore((s) => s.items.length === 0);
@@ -49,6 +49,7 @@ export function CheckoutGate() {
             submit(new FormData());
           }}
         >
+          {captchaField}
           <Button type="submit" variant="secondary" size="lg" block loading={pending}>
             {pending ? "Preparando tu compra" : "Continuar como invitado"}
           </Button>

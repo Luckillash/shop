@@ -27,10 +27,12 @@ shop/
     │   ├── layout.tsx            ← <html lang="es-CL">, metadata, fuentes
     │   ├── globals.css           ← tokens del design system (claro y oscuro) + estilos base + .sr-only
     │   ├── not-found.tsx         ← 404 de URL sin ruta (con header y footer)
+    │   ├── global-error.tsx      ← error en el layout raíz (su propio <html>, D-034)
     │   ├── (tienda)/             ← header y footer completos
     │   │   ├── layout.tsx
     │   │   ├── page.tsx          ← Inicio
     │   │   ├── not-found.tsx     ← 404 de notFound() dentro de la tienda
+    │   │   ├── error.tsx         ← error de render en la tienda y la cuenta (también hay uno en (checkout) y en admin; D-034)
     │   │   ├── categorias/[slug]/page.tsx · novedades/page.tsx · ofertas/page.tsx  ← Listado
     │   │   ├── productos/[slug]/page.tsx   ← Ficha
     │   │   ├── buscar/page.tsx   ← Búsqueda y Sin resultados
