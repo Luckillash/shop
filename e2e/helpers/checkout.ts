@@ -2,12 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { test as base, expect, type Page } from "@playwright/test";
 import { addToCartFromProduct, TEST_PRODUCT } from "./app";
+import { createGuestStorageState } from "./guest-session";
 import { cancelOrdersByEmail } from "./orders";
 
-// Checkout como invitado. La sesión anónima se crea una vez por proyecto y por corrida (la pantalla
-// *Continuar como invitado*, en un fixture de worker) y se reutiliza en los specs que crean pedidos:
-// así cada corrida crea 2 usuarios anónimos (escritorio y móvil) y no gasta el límite de sesiones de
-// invitado (GUEST_RATE_LIMIT: 10 por hora y por IP). global-setup.ts borra los archivos al empezar.
+// Checkout como invitado. La sesión anónima se crea una vez por proyecto y por corrida (fixture de
+// worker) y se reutiliza en los specs que crean pedidos: cada corrida crea 2 usuarios anónimos
+// (escritorio y móvil). Se crea con la llave secreta y no con la pantalla *Continuar como invitado*,
+// porque con el captcha activo Turnstile no le da token a Playwright (helpers/guest-session.ts,
+// trampa 109). La pantalla se prueba aparte en acceso.spec.ts. global-setup.ts borra los archivos.
 
 export const AUTH_DIR = path.join(__dirname, "..", ".auth");
 
@@ -45,18 +47,15 @@ export const test = base.extend<GuestFixtures, GuestWorkerFixtures>({
       const file = path.join(AUTH_DIR, `invitado-${workerInfo.project.name}.json`);
       if (!fs.existsSync(file)) {
         fs.mkdirSync(AUTH_DIR, { recursive: true });
-        const context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL });
+        // Solo las cookies de la sesión: el carro (localStorage) lo arma cada test
+        const state = await createGuestStorageState(workerInfo.project.use.baseURL!);
+        fs.writeFileSync(file, JSON.stringify(state, null, 2));
+        // La app reconoce la sesión: el checkout abre directo en Contacto, sin Ingresar / invitado
+        const context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL, storageState: file });
         const page = await context.newPage();
-        // Sin sesión y con algo en el carro, el checkout muestra Ingresar / Continuar como invitado
         await addToCartFromProduct(page);
         await page.goto("/checkout");
-        await expect(page.getByRole("heading", { name: "Comprar como invitado" })).toBeVisible();
-        await page.getByRole("button", { name: "Continuar como invitado" }).click();
         await expect(page.getByRole("heading", { name: "Contacto", level: 2 })).toBeVisible({ timeout: 30_000 });
-        await expect(page.getByRole("textbox", { name: "Correo" })).toBeVisible();
-        // Solo las cookies de la sesión: el carro (localStorage) lo arma cada test
-        const state = await context.storageState();
-        fs.writeFileSync(file, JSON.stringify({ cookies: state.cookies, origins: [] }, null, 2));
         await context.close();
       }
       await provide(file);

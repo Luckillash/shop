@@ -59,9 +59,10 @@ npm run build                     # con NEXT_PUBLIC_SITE_URL=http://localhost:33
 npm run test:e2e                  # o un spec: npx playwright test carro --project=movil
 ```
 
-- **Crean pedidos en la base compartida con producción**: 8 por corrida completa (transferencia, Flow pagar y rechazar, y Webpay anulado, en los dos proyectos), con correos `prueba-e2e-…`. Los anulan al terminar cada test, pase o falle, con `cancel_order` y la llave secreta, y solo tocan pedidos con ese prefijo. También crean 2 usuarios anónimos. Anota en el [avance](../08-estado/avance.md) los pedidos de cada corrida.
+- **Crean pedidos en la base compartida con producción**: 8 por corrida completa (transferencia, Flow pagar y rechazar, y Webpay anulado, en los dos proyectos), con correos `prueba-e2e-…`. Los anulan al terminar cada test, pase o falle, con `cancel_order` y la llave secreta, y solo tocan pedidos con ese prefijo. También crean 3 usuarios anónimos. Anota en el [avance](../08-estado/avance.md) los pedidos de cada corrida.
 - Gastan rate limiting por IP y por usuario: **no corras la suite completa más de 4 veces en una hora** (trampa 106).
 - Sin `SUPABASE_SECRET_KEY` o las llaves de Flow en `.env.local`, los specs de checkout se omiten solos.
+- Con el captcha activo, la sesión de invitado de los specs de checkout se crea con la llave secreta (Turnstile no le da token a Playwright, trampa 109) y el test de la pantalla de invitado se omite.
 - Webpay solo se prueba hasta *Anular compra y volver*: las tarjetas de prueba las escribe el dueño.
 - Las trazas y capturas de los tests que fallan (`test-results/`, `playwright-report/`, ignorados por git) pueden mostrar los datos bancarios y los del comercio en Flow: no las compartas (trampa 105).
 - Las pruebas manuales por CDP de abajo siguen sirviendo para revisar una pantalla nueva antes de escribir su test.

@@ -135,7 +135,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ **Páginas de ayuda y legales** (03-12-2026): las 7 que enlaza el footer (`despacho`, `cambios-y-devoluciones`, `preguntas-frecuentes`, `terminos`, `privacidad`, `contacto`, `nosotros`) con el template Contenido; `/ayuda` lleva a Preguntas frecuentes. Textos en borrador hasta T20. *Necesito ayuda con este pedido* sigue con el `mailto:` (lleva el número de pedido en el asunto) | 🔴 |
 | ✅ `reply_to` y textos *respóndenos* en los correos (03-12-2026): se activan solos con `NEXT_PUBLIC_CONTACT_EMAIL` (T8) | 🔴 |
 | Si se cierra el sitio mientras tanto: página "próximamente" (o el dueño activa *Deployment Protection* también en producción). El dueño decidió dejarlo abierto (03-12-2026) | — (descartado por ahora) |
-| ✅ Captcha (04-12-2026, D-035): Turnstile en Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?* y el invitado (Supabase también exige el token al ingresar y al recuperar la contraseña, trampa 102). Apagado hasta que el dueño defina `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; pasos en el [checklist](../07-referencia/checklist-produccion.md) | 🟠 |
+| ✅ Captcha (04-12-2026, D-035): Turnstile en Ingresar, Crear cuenta, *¿Olvidaste tu contraseña?* y el invitado (Supabase también exige el token al ingresar y al recuperar la contraseña, trampa 102). Widget *Almacén* creado y desplegado en `audazia.dev` (04-12-2026); tests E2E adaptados (trampa 109). Falta activarlo en Supabase; pasos en el [checklist](../07-referencia/checklist-produccion.md) | 🟠 |
 | ✅ `error.tsx` por grupo de rutas (tienda, checkout, administración) y `global-error.tsx`, con `Notice danger`, el código del error e *Intentar de nuevo* (04-12-2026, D-034). Textos propuestos | 🟠 |
 | ✅ **Tests E2E** con Playwright (04-12-2026): `e2e/`, `npm run test:e2e`; catálogo, carro, acceso y checkout de invitado con transferencia, Flow sandbox y Webpay anulado, a 1280 y 390 px. 31 pasan y 1 se omite a propósito. Crean y anulan pedidos en la BD compartida ([entorno local](../01-fundamentos/entorno-local.md#tests-e2e-playwright)). Además, 329 tests unitarios | 🟠 |
 | `next/image` con las fotos reales (`remotePatterns` hacia Storage, D-015) cuando el dueño suba las fotos. Revisado el 04-12-2026: el bucket está vacío y las 12 imágenes del catálogo siguen siendo de `placehold.co` | 🟠 (espera las fotos) |
@@ -178,7 +178,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Activar **Leaked password protection** | 👤 | 🔴 |
 | **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |
 | Activar **Secure password change** (hoy Datos personales cambia la contraseña sin pedir la actual; la app ya tiene el aviso) | 👤 | 🟠 |
-| **Captcha** con Turnstile (elegido el 04-12-2026): el código ya está (D-035). Falta crear el widget en Cloudflare, definir `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en Vercel y redesplegar, y **después** activarlo en Supabase con la *Secret key* (en ese orden, trampa 102) | 👥 | 🟠 |
+| **Captcha** con Turnstile (elegido el 04-12-2026): el código, el widget y la variable en Vercel ya están, desplegados el 04-12-2026 (D-035). Falta activarlo en Supabase con la *Secret key* (trampa 102), y después probarlo en `audazia.dev` y agregar Cloudflare a la política de privacidad | 👥 | 🟠 |
 
 ### Infraestructura (👥)
 
