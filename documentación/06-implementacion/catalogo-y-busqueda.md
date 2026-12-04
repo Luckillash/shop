@@ -3,7 +3,7 @@ title: "Guía: catálogo, listado, ficha y búsqueda"
 description: "Cómo implementar Inicio, Listado (filtros, orden y paginación en la URL), Ficha de producto (variantes, stock, galería) y Búsqueda (full-text en español + trigramas), con las consultas, la caché y los casos vacíos."
 keywords: ["catálogo", "listado", "ficha", "producto", "búsqueda", "filtros", "orden", "paginación", "cargar más", "searchParams", "product_catalog", "search_vector", "pg_trgm", "websearch_to_tsquery", "generateStaticParams"]
 related: ["03-base-de-datos/tablas-catalogo.md", "02-arquitectura/renderizado-y-cache.md", "04-diseno/templates.md"]
-source: ["03-base-de-datos/sql/ecommerce_schema.sql §4, §12", "_archivo/diseno-almacen.md §4.1, §4.3"]
+source: ["03-base-de-datos/sql/ecommerce_schema.sql §4, §12", "diseno-almacen.md (original, en git) §4.1, §4.3"]
 estado: "vigente"
 ---
 

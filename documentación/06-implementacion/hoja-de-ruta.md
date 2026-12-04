@@ -1,10 +1,10 @@
 ---
 title: "Hoja de ruta de implementación"
-description: "Orden recomendado para construir la tienda (fases 0 a 7), con las dependencias entre tareas, la guía de cada una y su criterio de terminado."
-keywords: ["hoja de ruta", "roadmap", "plan", "fases", "orden", "tareas", "dependencias", "próximos pasos", "backlog"]
-related: ["08-estado/avance.md", "02-arquitectura/decisiones.md", "07-referencia/brechas-diseno-vs-datos.md"]
-source: ["_archivo/avance-del-proyecto.md §6", "_archivo/diseno-almacen.md §6", "análisis de la documentación (2026-10-23)"]
-estado: "propuesta"
+description: "Orden recomendado para construir la tienda (fases 0 a 8), con las dependencias entre tareas, la guía de cada una y su criterio de terminado; las tareas del dueño, lo que falta para pasar a producción y las mejoras para después."
+keywords: ["hoja de ruta", "roadmap", "plan", "fases", "orden", "tareas", "dependencias", "próximos pasos", "backlog", "producción", "tareas del dueño", "pendientes", "mejoras"]
+related: ["08-estado/avance.md", "02-arquitectura/decisiones.md", "07-referencia/brechas-diseno-vs-datos.md", "07-referencia/checklist-produccion.md", "04-diseno/textos-propuestos.md"]
+source: ["avance-del-proyecto.md (original, en git) §6", "diseno-almacen.md (original, en git) §6", "análisis de la documentación (2026-10-23)"]
+estado: "vigente"
 ---
 
 # Hoja de ruta
@@ -46,7 +46,7 @@ Se puede hacer **en paralelo** con la fase 1.
 | Caché con tags | [02-arquitectura/renderizado-y-cache.md](../02-arquitectura/renderizado-y-cache.md) |
 
 ### Pendientes del catálogo sin fase fija
-Se hacen cuando se cumple su condición. Ninguno bloquea la compra.
+Se hacen cuando se cumple su condición. Ninguno bloquea la compra. También están en la [fase 8](#fase-8--pasar-a-producción-), con el resto de lo que falta para publicar.
 
 | Tarea | Se hace cuando… | Referencia |
 |---|---|---|
@@ -80,21 +80,157 @@ Se hacen cuando se cumple su condición. Ninguno bloquea la compra.
 | ✅ Confirmación, Pago rechazado, Flow no completado, Transferencia pendiente (+ confirmando, vencido, reembolsado) | [04-diseno/estados-y-mensajes.md](../04-diseno/estados-y-mensajes.md) |
 | ✅ Locks en Redis para el commit (D-005), fail-open con respaldo en la BD | [02-arquitectura/renderizado-y-cache.md](../02-arquitectura/renderizado-y-cache.md#rol-de-redis) |
 | ✅ Reintentar / cambiar de medio sobre el mismo pedido; B13 con reembolso + alerta (D-020) | [checkout-y-pedidos.md](checkout-y-pedidos.md) |
-| ⏳ Fuera de la fase: ~~túnel o despliegue para `urlConfirmation`~~ (✅ probada en `audazia.dev`, 25-10-2026), confirmación manual de transferencias (administración, fase 7) | — |
+| ✅ Fuera de la fase: túnel o despliegue para `urlConfirmation` (probada en `audazia.dev`, 25-10-2026) y confirmación manual de transferencias (administración, 7.4) | — |
 
 ## Fase 7 · Postcompra y operación ✅ (terminada el 28-10-2026)
 
-Subetapas 7.0 a 7.8 en el [plan](../_archivo/plan-fase-7.md). Lo que queda para producción (tareas del dueño T8 a T17) está en el plan, en *Cierre de la fase 7*, y en los [pendientes antes de producción](../_archivo/pendientes-antes-de-produccion.md).
+Subetapas 7.0 a 7.8, cada una con su decisión (D-025 a D-033) en [decisiones](../02-arquitectura/decisiones.md) y su verificación en el [avance](../08-estado/avance.md). Los textos sin diseño que propuso el agente están en [textos propuestos](../04-diseno/textos-propuestos.md).
 
 | Tarea | Notas |
 |---|---|
+| ✅ Base: historial del pedido (`order_events`), motivo de anulación, estados y acceso de administración | 7.0 (D-025, M8) |
 | ✅ Mis pedidos, Detalle de pedido | 7.1 (D-026) |
-| ✅ Direcciones, Favoritos, Datos personales | 7.5 (D-030, M10): artboards de Cuenta; `profiles.rut` y `newsletter_opt_in_at`. Falta: textos propuestos (T12). Código HTTP real de `/cuenta/*` en el proxy ✅ (7.8, D-033) |
-| ✅ Reseñas | 7.6 (D-031, M11, B36): *Escribe tu opinión* con pedido entregado y sin invitados, firma *Nombre · Comuna* puesta por la BD, la propia se edita. Falta: textos propuestos (T14) |
-| ✅ *Los más vendidos* en el Inicio | 7.7 (D-032, M12, B34). Se activa con `BEST_SELLERS_SINCE` al lanzar (T17); sin ella, *Destacados* |
-| ✅ Redirección optimista de `/cuenta/*` y limpieza de invitados | 7.8 (D-033, M13). La limpieza solo borra con `ANON_CLEANUP_ENABLED=true` |
-| ✅ Correos transaccionales: despacho y anulación (7.3, D-028) | Resend (D-022). Los de confirmación, transferencia y pago devuelto ya existen (fase 6) y se envían desde `mail.audazia.dev` |
-| Boleta/factura electrónica | **Sin proveedor definido** (D-012) |
-| Administración: ✅ pedidos, confirmar transferencias y alertas de pago (7.4, D-029); catálogo pendiente | El catálogo no tiene diseño. Confirmar una transferencia = `settle_payment(…, 'paid', …)`; las alertas están en `payment_alerts` |
 | ✅ Convertir al invitado en cuenta desde la Confirmación; *Ver estado del pedido* | 7.2 (D-027, B38) |
-| Pasar a producción | [07-referencia/checklist-produccion.md](../07-referencia/checklist-produccion.md) |
+| ✅ Correos transaccionales: confirmación, despacho y anulación | 7.3 (D-028). Resend (D-022) desde `mail.audazia.dev` |
+| ✅ Administración: pedidos, confirmar transferencias y alertas de pago | 7.4 (D-029, M9). Falta la administración del catálogo, que no tiene diseño (ver *Mejoras para después*) |
+| ✅ Direcciones, Favoritos, Datos personales | 7.5 (D-030, M10): `profiles.rut` y `newsletter_opt_in_at` |
+| ✅ Reseñas | 7.6 (D-031, M11, B36): solo con el pedido entregado y sin invitados; firma *Nombre · Comuna* |
+| ✅ *Los más vendidos* en el Inicio | 7.7 (D-032, M12, B34). Se activa con `BEST_SELLERS_SINCE` al lanzar (T17) |
+| ✅ Redirección optimista de `/cuenta/*` y limpieza de invitados | 7.8 (D-033, M13). Solo borra con `ANON_CLEANUP_ENABLED=true` (T18) |
+| ⏳ Boleta/factura electrónica | **Sin proveedor** (D-012). Pasa a la fase 8 |
+
+## Fase 8 · Pasar a producción ⏳
+
+Todo lo que falta para abrir la tienda, por bloque. Los pasos detallados están en el [checklist de producción](../07-referencia/checklist-produccion.md); cuando cierres algo, márcalo aquí y allá, y anótalo en el [avance](../08-estado/avance.md).
+
+**Quién:** 👤 el dueño · 🤖 el agente · 👥 los dos. **Prioridad:** 🔴 sin esto no se puede publicar · 🟠 importante · 🟢 mejora, puede ir después.
+
+**Orden mínimo:** páginas legales y de ayuda → datos reales → proveedores en producción → Supabase y servidor de producción → verificación con una compra real.
+
+**Estado del sitio (03-12-2026):** `audazia.dev` con la 7.8 desplegada (commit `b24396d`). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, sin Redis, cron diario (Hobby). Datos de prueba sin cambios desde el 28-10-2026: 51 usuarios (8 con correo y 43 anónimos), pedidos 1001–1048 (no hay 1037; el próximo es el 1049), 0 reseñas. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
+
+### Tareas del dueño
+
+Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo avisos de contraseñas cambiadas, que no se anotan).
+
+| # | Qué | Quién | Prioridad | Estado |
+|---|---|---|---|---|
+| T11 | **Confirmar que el cron diario corre con 200.** El del 27-10 nunca apareció en los logs (el sitio estuvo deshabilitado hasta el 28-10, T15). La ruta solo escribe `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` después de validar el secreto: sin log no se sabe si respondió 401, si no corrió o si se perdió el log. El último evento del sistema en la BD es del 27-10-2026 (03-12-2026), pero sin pedidos vencidos el cron no deja eventos. El agente lo revisa con el MCP de Vercel; tú puedes mirarlo en *Settings → Cron Jobs* | 👥 | 🔴 | ⏳ |
+| T8 | **Buzón real** para las respuestas de los correos (por ejemplo `hola@` en tu dominio). El cliente con una transferencia anulada manda ahí sus datos bancarios (decisión 5). Hoy `hola@almacen.cl` es de ejemplo y los correos no tienen `reply_to`. Después, 🤖: cambiar `STORE.contactEmail` (`src/lib/store.ts`), agregar `reply_to` en `src/lib/email/send.ts` y volver a los textos del diseño (*respóndenos con el comprobante*, *responde este correo*) en vez de *escríbenos a …* (correos de anulación y de transferencia vencida, aviso de la administración, Datos personales, *No encontramos ese pago*, Pago rechazado) | 👤 → 🤖 | 🔴 (junto con el contacto real del bloque *Datos del negocio*) | ⏳ |
+| T9 | Quitarle el rol `admin` a `prueba.fase5@almacen.cl` (dijiste *todavía no*, 28-10-2026). Se va igual al borrar los usuarios de prueba. SQL en [autenticación](../02-arquitectura/autenticacion-y-autorizacion.md) | 🤖 con tu aviso | 🔴 antes de producción | ⏳ |
+| T10 | Revisar los [textos propuestos de la 7.4](../04-diseno/textos-propuestos.md#74--administración) (administración: motivos de anulación para el cliente, *Esperando el pago*, *Devuelve el pago*, correo de una transferencia anulada que pide los datos bancarios, avisos *Listo: …*) | 👤 | — (quedan así si no dices nada) | ⏳ |
+| T12 | Revisar los [textos y propuestas de la 7.5](../04-diseno/textos-propuestos.md#75--direcciones-favoritos-y-datos-personales) (estado vacío y avisos de Direcciones, tope de 10, confirmar al eliminar, favorito pendiente que se guarda al ingresar, *Deshacer*, sin *Te avisamos si baja de precio*, precarga del nombre y el teléfono en el checkout) | 👤 | — | ⏳ |
+| T14 | Revisar los [textos y propuestas de la 7.6](../04-diseno/textos-propuestos.md#76--reseñas) (invitado, sin pedido entregado, editar la propia, *Tu nombre*, firma fija, sin opiniones, sin *Ver las N opiniones*) | 👤 | — | ⏳ |
+| T17 | Al lanzar: `BEST_SELLERS_SINCE` con la fecha de lanzamiento (por ejemplo `2026-11-15T00:00:00-03:00`) en Vercel → *Settings → Environment Variables* → Production, y redesplegar (sin ella, *Destacados*). Revisar las [propuestas de la 7.7](../04-diseno/textos-propuestos.md#77--los-más-vendidos) (ventana de 90 días, solo con stock, *Destacados* entero con 0 a 3 vendidos, empate por la venta más reciente) | 👤 | 🟢 | ⏳ |
+| T18 | **Activar la limpieza de invitados.** Hoy no borra nada (sin `ANON_CLEANUP_ENABLED` solo cuenta). Después de ver un par de logs `[cron] limpiar-anonimos { checked, deleted: 0, dryRun: true }`, define `ANON_CLEANUP_ENABLED=true` en Vercel → Production y redespliega. Desde ahí borra cada día hasta 500 invitados sin pedidos con 30 días sin actividad (el más antiguo es del 25-10-2026: ya hay candidatos). Revisar las [propuestas de la 7.8](../04-diseno/textos-propuestos.md#78--proxy-de-cuenta-y-limpieza-de-invitados) | 👤 | 🟢 | ⏳ |
+| 7c | Suscripción del footer (B21): recomendación, dejarla deshabilitada hasta tener un proveedor de newsletter. No bloquea nada | 👤 | 🟢 | ⏳ |
+| — | Remitente de los correos: por ahora *Almacén* (decisión del 26-10-2026). Si cambia: `EMAIL_FROM` en `.env.local` y en Vercel, y el nombre en Supabase *Authentication → SMTP Settings* (D-022) | 👤 | 🟢 | Cuando quieras |
+| — | Logo de la marca: el diseño no tiene ([tokens](../04-diseno/tokens.md)); los correos usan *Almacén* en Georgia | 👤 | 🟢 | Si quieres uno |
+
+### Desarrollo (🤖)
+
+| Qué | Prioridad |
+|---|---|
+| **Páginas de ayuda y legales** (`/ayuda/terminos`, `/ayuda/privacidad`, `/ayuda/despacho`, `/ayuda/contacto`): el header, el footer y el checkout ya enlazan a ellas y dan 404. El texto lo pone el dueño. Con `/ayuda/contacto`, *Necesito ayuda con este pedido* puede enlazar ahí | 🔴 |
+| `reply_to` y textos *respóndenos* en los correos (después de T8) | 🔴 |
+| Si se cierra el sitio mientras tanto: página "próximamente" (o el dueño activa *Deployment Protection* también en producción) | 🔴 si se decide |
+| Captcha: enviar `captchaToken` en `signInAnonymously` y `signUp` **antes** de que el dueño active el captcha en Supabase (si no, fallan) | 🟠 (con el captcha) |
+| `error.tsx` por grupo de rutas, con un `Notice` útil (hoy sale la página de error por defecto de Next) | 🟠 |
+| **Tests E2E** (Playwright) del flujo de compra y de los pagos (hoy 318 tests unitarios y pruebas con scripts de CDP; ojo con la trampa 63, una pestaña por vista) | 🟠 |
+| `next/image` con las fotos reales (`remotePatterns` hacia Storage, D-015) cuando el dueño suba las fotos | 🟠 |
+| `npm audit`: 5 vulnerabilidades *high* heredadas de la plantilla (sin `--force`) | 🟠 |
+| Región de las funciones (`iad1`) frente a la de Supabase; comparar el tiempo de la Ficha antes y después | 🟠 |
+| `NEXT_PUBLIC_SITE_URL` de Preview apunta a producción ([variables](../07-referencia/variables-de-entorno.md)) | 🟢 |
+| Filtros **Tipo** y **Color** del Listado (M5, B17, B20, B33): esperan que el dueño defina los tipos de producto | 🟢 |
+| Feriados de **2028** en `src/lib/chile/business-days.ts` antes de diciembre de 2027, y después cada año; si se quieren, los regionales (Arica 7 de junio, Chillán 20 de agosto) | 🟢 |
+| Revisión de accesibilidad (teclado, foco, contraste en claro y oscuro, lectores de pantalla) y metadata/Open Graph por página | 🟢 |
+
+### Datos del negocio (👤)
+
+| Qué | Prioridad |
+|---|---|
+| **Razón social, RUT y correo de contacto reales** (hoy *Almacén SpA · 76.543.210-3 · hola@almacen.cl*, de ejemplo, en `src/lib/store.ts`) | 🔴 |
+| **Términos y condiciones** y **política de privacidad**, idealmente revisados por un abogado (Ley del Consumidor, protección de datos) | 🔴 |
+| **Catálogo real:** productos, precios, stock y fotos 4:5 | 🔴 |
+| **Cupones reales** (desactivar o borrar BIENVENIDA10 y DESCUENTO5000) | 🔴 |
+| Textos de *Despacho y plazos* y del contacto | 🟠 |
+| Tipos de producto para los filtros del Listado | 🟠 |
+| Confirmar las reglas propuestas: express en todas las comunas de la RM (también las rurales), retiro desde el día hábil siguiente | 🟢 |
+
+### Proveedores y cuentas (👤)
+
+| Qué | Prioridad |
+|---|---|
+| **Transbank:** contrato, código de comercio de producción, validación aprobada (piden evidencias de la integración: el agente las prepara), llave secreta y una compra real de prueba | 🔴 |
+| **Flow:** cuenta de producción, medios de pago, `apiKey` y `secretKey` | 🔴 |
+| **Boleta y factura electrónica:** proveedor autorizado por el SII (D-012). *Descargar boleta* sigue oculto | 🔴 |
+| Llave `almacen-produccion` de **Resend** en Vercel (hoy la local) y revisar si los correos caen en spam | 🔴 |
+| **Vercel Pro:** Hobby no admite uso comercial según los términos de Vercel, y con Pro el cron vuelve a cada 10 min (D-021) | 🔴 |
+| Integración con Starken para el seguimiento (hoy el código se escribe a mano) | 🟢 |
+
+### Supabase
+
+| Qué | Quién | Prioridad |
+|---|---|---|
+| **Base de datos compartida:** decidir si producción tiene un proyecto propio (opción a: proyecto nuevo con las migraciones y el catálogo real; opción b: seguir con uno solo, limpiarlo y dejar de probar contra él o usar ramas) | 👥 | 🔴 |
+| **Borrar los usuarios y pedidos de prueba** (pasos en el checklist, *Base de datos*) | 👥 | 🔴 |
+| Activar **Leaked password protection** | 👤 | 🔴 |
+| **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |
+| Activar **Secure password change** (hoy Datos personales cambia la contraseña sin pedir la actual; la app ya tiene el aviso) | 👤 | 🟠 |
+| **Captcha** (Turnstile o hCaptcha) para crear cuentas y sesiones anónimas, después del cambio del agente | 👥 | 🟠 |
+
+### Infraestructura (👥)
+
+| Qué | Prioridad |
+|---|---|
+| **Variables de producción que faltan:** `REDIS_URL`, credenciales de producción de Webpay y Flow, llave de Resend de producción; cuando las apruebes, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18) | 🔴 |
+| **Redis en producción** (Upstash desde el Marketplace de Vercel, o Redis Cloud): sin él, el rate limiting del login, el cupón, los invitados, los pedidos, los reintentos y las opiniones deja pasar todo (fail-open, D-005) | 🔴 |
+| Comprobar que la plataforma **sobrescribe `x-forwarded-for`** (el rate limiting usa esa IP) cuando haya Redis | 🔴 |
+| **Cron:** confirmar que corre a diario (T11); con Pro, volver a cada 10 min. Mientras siga en Hobby, un pedido abandonado retiene stock hasta ~24 h | 🔴 |
+| **Pagos en sandbox sobre un sitio público:** no anunciar el sitio hasta tener las credenciales de producción | 🔴 |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` fija si hay más de una instancia | 🟠 |
+| **Monitoreo:** `/api/health` en un servicio de uptime (cuando haya Redis; hoy responde 503) y revisar *Observability* de Vercel después de las primeras compras | 🟠 |
+| `get_advisors` (seguridad y rendimiento) justo antes de publicar | 🟠 |
+
+### Verificación final (antes de abrir)
+
+| Qué | Quién | Prioridad |
+|---|---|---|
+| `npm run build` (borrando `.next`), `npm run lint` y `npm run test:run` sin errores | 🤖 | 🔴 |
+| **Compra real con Webpay** (Transbank pide una de $50) y anularla o reembolsarla | 👥 | 🔴 |
+| **Compra real con Flow** (con la `urlConfirmation` de producción) y una **transferencia** confirmada desde la administración | 👥 | 🔴 |
+| Casos de pago en producción: aprobado, rechazado, abortado, timeout, recarga del retorno y pago tardío (✅ en integración/sandbox) | 🤖 | 🔴 |
+| Compra como invitado y con cuenta, en escritorio y en un celular real; un correo de transferencia llega con la llave de producción | 👥 | 🔴 |
+| Rate limiting con Redis: el cupón inexistente número 11 en 10 minutos queda bloqueado | 🤖 | 🔴 |
+| Seed de prueba fuera de la base de producción y caché de Next invalidada después de cargar el catálogo real (trampa 47) | 🤖 | 🔴 |
+| Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
+| Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px | 👥 | 🟠 |
+| Revisar los correos que recibe el cliente (confirmación, transferencia, despacho, anulación, confirmación de cuenta; sin buzón propio, en maildrop.cc, trampa 80) | 👤 | 🟠 |
+| Opinar como invitado **con** un pedido pagado (crear la cuenta desde el modal): no se probó de punta a punta en la 7.6 | 🤖 | 🟢 |
+
+## Mejoras para después (sin fase)
+
+Se hacen cuando se cumple su condición o cuando el dueño las pida. Ninguna bloquea la publicación.
+
+| Qué | Condición o notas | De dónde |
+|---|---|---|
+| Administración del catálogo (productos, stock, cupones) y lista de pedidos en móvil | Sin diseño | 7.4, D-029 |
+| Una alerta `refund_failed` no se cierra sola cuando el reintento sale bien (la cierra el admin) | — | 7.4, D-029 |
+| La lista de pedidos de la administración trae todos y cuenta en la app | Con miles de pedidos, contar en la BD | 7.4, D-029 |
+| Reintentar el reembolso del 1042 si Flow sandbox repone fondos (trampa 84) | Solo datos de prueba | 7.4 |
+| Correo al marcar *Ya devolví el dinero* (sería el de anulación con *Te lo devolvimos por transferencia bancaria.*) | Si el dueño lo pide | 7.4, D-029 |
+| Frase *Si no vas a estar…* del correo de despacho, por transportista | Si el dueño da el texto | 7.3, D-028 |
+| Fecha en el paso *Preparado* del seguimiento (exponer al cliente la fecha del evento `processing`) | — | 7.1 |
+| El checkout precarga una sola dirección; elegir entre varias | Sin diseño | 7.5, D-030 |
+| Cerrar las otras sesiones al instante al cambiar la contraseña (hoy caen al renovar el token, ≤ 1 h, trampa 86): verificar con `getUser()` en las rutas sensibles | — | 7.5 |
+| Favorito pendiente al crear una cuenta nueva (con la confirmación de correo se pierde; se podría llevar en el enlace) | — | 7.5, D-030 |
+| Aviso *Te avisamos si baja de precio o se agota* en Favoritos | Necesita proveedor de correo (como 7c) | 7.5 |
+| Newsletter: leer `profiles.newsletter_opt_in_at` y poner el enlace para darse de baja en cada envío | Cuando haya proveedor (7c) | 7.5, B21 |
+| Moderar opiniones sin entrar a Supabase (hoy `is_published = false` a mano e invalidar `reviews:<productId>` y `products`, por ejemplo con `invalidate_by_tags`). Con Redis, el límite de 10 opiniones por hora empieza a valer | — | 7.6, D-031 |
+| *Ver todas las opiniones* (paginación) con más de 10 por producto; responder una opinión | Sin diseño | 7.6, D-031 |
+| Orden *Más vendidos* en el Listado (necesita una vista o función con las unidades por producto) | Cuando haya ventas reales | 7.7, D-032 |
+| Ranking al instante después de un pago: invalidar un tag propio (`best-sellers`), no `products` | — | 7.7, D-032 |
+| El Detalle de pedido y `/admin/*` consultan la BD también en cada prefetch (el proxy no ve la cabecera `rsc`, trampa 95): bajar el `prefetch` de las tarjetas de Mis pedidos, o aceptar el 200 en las navegaciones | Con mucho tráfico | 7.8, D-033 |
+| Más de 500 invitados por día para borrar: subir el tope (la función acepta hasta 1000) o pasar a Pro y correr el cron más seguido | Si pasa | 7.8, D-033 |
+| Aviso para el invitado en Ingresar (*Para ver tu cuenta, ingresa o crea una*) | Si el dueño lo pide | 7.8 |
+| *Pago no completado en Flow*, versión móvil | Sin diseño ([templates](../04-diseno/templates.md)) | Diseño |

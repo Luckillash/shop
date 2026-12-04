@@ -2,8 +2,8 @@
 title: "Templates: las 57 pantallas y las piezas globales"
 description: "Estructura de cada template del canvas Almacén · Templates (compra, cuenta, contenido, estados del pago, administración y correos), en escritorio y móvil, más el header, el footer, el layout reducido del checkout y el mapa de estados después de pagar."
 keywords: ["templates", "pantallas", "inicio", "listado", "ficha", "carro", "drawer", "checkout", "confirmación", "ingresar", "mis pedidos", "detalle de pedido", "direcciones", "favoritos", "datos personales", "opinión", "reseña", "invitado", "administración", "admin", "alertas de pago", "anular", "correos", "404", "sin resultados", "carro vacío", "header", "footer", "pago rechazado", "transferencia pendiente"]
-related: ["04-diseno/flujo-de-compra.md", "04-diseno/estados-y-mensajes.md", "02-arquitectura/rutas-y-paginas.md"]
-source: ["_archivo/diseno-almacen.md §3, §4"]
+related: ["04-diseno/flujo-de-compra.md", "04-diseno/estados-y-mensajes.md", "04-diseno/textos-propuestos.md", "02-arquitectura/rutas-y-paginas.md"]
+source: ["diseno-almacen.md (original, en git) §3, §4"]
 estado: "definido"
 ---
 
@@ -60,7 +60,7 @@ Los enlaces apuntan a las rutas de [02-arquitectura/rutas-y-paginas.md](../02-ar
 | **Escribe tu opinión** | `EscribirResena` | Modal sobre la Ficha: producto comprado y fecha · 5 estrellas de 44px con la calificación en palabras (*4 de 5 · Muy buena*) · título opcional · texto (mínimo 20 caracteres) · *Se publica con tu nombre y comuna* · *Publicar opinión* → `Notice success` *Gracias, publicamos tu opinión* (B36). ✅ Implementado en la 7.6 (D-031): `src/components/catalog/review-dialog.tsx`. Diferencias: la elegibilidad se pregunta al abrirlo (sin sesión → Ingresar; invitado → *Para opinar, crea tu cuenta*; sin pedido entregado → *Puedes opinar cuando recibas este producto*); si ya opinó, el mismo modal es *Edita tu opinión* con *Guardar cambios*; si la cuenta no tiene nombre, pide *Tu nombre*; la pista dice la firma real (*Se publica con tu nombre: María.* en el retiro). Ninguna estrella viene marcada (el artboard muestra 4 como ejemplo) |
 | **Confirmación · invitado crea su cuenta** | `ConfirmacionCrearCuenta` | La Confirmación con el aviso en fondo `promo`: correo fijo, contraseña, novedades, *Crear cuenta* (secondary) → `Notice success` *Listo, creamos tu cuenta* (D-008, D-024, B38) |
 
-✅ Direcciones, Favoritos y Datos personales implementados en la 7.5 (`src/app/(tienda)/cuenta/`, `src/components/account/`, D-030). Diferencias con los artboards (las de texto son propuestas, T12 de los pendientes del dueño):
+✅ Direcciones, Favoritos y Datos personales implementados en la 7.5 (`src/app/(tienda)/cuenta/`, `src/components/account/`, D-030). Diferencias con los artboards (las de texto son propuestas, T12: ver [textos propuestos](textos-propuestos.md#75--direcciones-favoritos-y-datos-personales)):
 
 - **Menú:** las cuatro secciones; en móvil el chip de la sección actual se desplaza a la vista.
 - **Direcciones:** *Usar como principal* (el artboard; la documentación decía *predeterminada*). *Agregar dirección* no se muestra sin direcciones ni con 10 guardadas (tope propuesto); el formulario siempre está debajo. *Editar* llena el formulario y cambia el título a *Editar <nombre>*. *Eliminar* pide confirmar en la tarjeta. Sin nombre de la dirección (las del checkout), la tarjeta se titula con la comuna. La casilla *Usar como dirección principal* queda marcada y fija en la primera dirección y en la principal, con una nota. Estado vacío sin diseño: una línea de texto y el formulario.
@@ -104,7 +104,7 @@ Sin el header ni el footer de la tienda: usa `AdminHeader` (*Almacén* + `Badge`
 
 Etiquetas de estado para la administración: `pending` *Transferencia por confirmar* (o *Pago pendiente*), `paid` *Por preparar*, `processing` *En preparación*; el resto igual que en Mis pedidos.
 
-✅ Implementados en la 7.4 (`src/app/admin/`, `src/components/admin/`, D-029). Diferencias con los artboards (las de texto son propuestas, T10 de los pendientes del dueño):
+✅ Implementados en la 7.4 (`src/app/admin/`, `src/components/admin/`, D-029). Diferencias con los artboards (las de texto son propuestas, T10: ver [textos propuestos](textos-propuestos.md#74--administración)):
 
 - **AdminPedidos:** *Necesitan una acción* incluye los pedidos anulados con un pago sin devolver (botón *Devolver el pago*). La lista va del más antiguo al más nuevo en ese filtro y del más nuevo al más antiguo en los demás; 20 por página. La fecha de cada fila es concreta (*Dom 25 oct · 10:12*), sin *Hoy* ni *Ayer*. Con una búsqueda se buscan todos los estados. El `Notice` de alertas resume por tipo (*1 reembolso fallido y 2 pagos después de anular.*). Estado vacío: *No hay pedidos en este filtro.*
 - **AdminPedido:** además de los 5 estados del tweak: *Esperando el pago* (tarjeta o Flow pendientes, sin acción), *Devuelve el pago* (anulado con el pago sin devolver: *Reembolsar $X en Flow*), *Devuélvele $X por transferencia* con *Ya devolví el dinero* (decisión 5), *Nada pendiente* con el `Notice success` del entregado, y el retiro en tienda (*Avisa que está listo para retirar*, *Confirma el retiro*). El cliente dice *Con cuenta* / *Compró como invitado* y *Primer pedido* / *N pedidos anteriores*. Los intentos llevan su referencia; un pago por devolver dice *Por devolver*. *Siguiente paso* muestra el resultado de la acción (*Listo: …*) arriba de la tarjeta.
@@ -127,7 +127,7 @@ Etiquetas de estado para la administración: `pending` *Transferencia por confir
 - Los bloques se separan con margen (no flex) y en pantallas angostas los márgenes bajan a 12 px (página) y 20 px (tarjeta). Los títulos no cortan *N.º 1041*.
 - *Ver el pedido* va a Mis pedidos con cuenta y a la Confirmación como invitado; en el despacho, el invitado lee *Puedes ver el detalle en la página del pedido* en vez de *Mis pedidos* (propuesta).
 - Confirmación: *con tarjeta de débito vía Webpay Plus* (el mismo texto del medio de pago de la app; el artboard dice *en Webpay Plus*); fila *Descuento* si hubo cupón; con retiro en tienda, el bloque `promo` lleva el horario y la dirección del local y la fila dice *Retiro* (propuestas).
-- Despacho: sin *Si no vas a estar, Starken deja un aviso…* (depende de cada transportista); despacho propio y retiro en tienda con su propio texto (propuestas, en pendientes del dueño).
+- Despacho: sin *Si no vas a estar, Starken deja un aviso…* (depende de cada transportista); despacho propio y retiro en tienda con su propio texto (propuestas, en [textos propuestos](textos-propuestos.md#73--correos-de-los-pedidos)).
 - Anulación: *escríbenos a hola@almacen.cl* en lugar de *respóndenos* / *responde este correo* (el remitente no recibe respuestas). Textos para tienda sin nota, reembolso pendiente y sin cobro sin transferencia. Todas las propuestas de esta lista fueron aprobados sin cambios por el dueño el 26-10-2026 (T6).
 
 ## Mapa de estados

@@ -2,14 +2,16 @@
 title: "Estados de espera, error y pago, y mensajes definidos"
 description: "Patrones de espera (loading, role=status), errores de formulario, pago rechazado, Flow no completado y transferencia pendiente, con todos los textos exactos definidos por el diseño."
 keywords: ["estados", "loading", "gerundio", "errores de formulario", "mensajes de error", "pago rechazado", "pago no completado", "transferencia pendiente", "notice", "role alert", "role status", "copiar", "microcopy"]
-related: ["04-diseno/principios-voz-y-accesibilidad.md", "04-diseno/componentes.md", "05-dominio/ciclo-de-vida-del-pedido.md", "05-dominio/formatos-chile.md"]
-source: ["_archivo/diseno-almacen.md §2.3, §4.4, §5.4"]
+related: ["04-diseno/principios-voz-y-accesibilidad.md", "04-diseno/componentes.md", "04-diseno/textos-propuestos.md", "05-dominio/ciclo-de-vida-del-pedido.md", "05-dominio/formatos-chile.md"]
+source: ["diseno-almacen.md (original, en git) §2.3, §4.4, §5.4"]
 estado: "definido"
 ---
 
 # Estados y mensajes
 
 > **Úsalo cuando:** implementas un estado de espera, una validación o una pantalla de resultado del pago. **Copia los textos tal cual.**
+
+Aquí están los textos del diseño (y los de los pagos sin diseño de la fase 6, ya aprobados). Los textos sin diseño que propuso el agente en la fase 7 (Mis pedidos, invitado → cuenta, correos, administración, cuenta, reseñas), con su estado de aprobación, están en [textos-propuestos.md](textos-propuestos.md).
 
 ## Espera
 
@@ -84,7 +86,7 @@ Template `TransferenciaPendiente`.
 - *Pagar con tarjeta en su lugar* (secondary) + *Ver estado del pedido* (ghost)
 - Resumen con *Total a transferir*
 
-Datos bancarios del diseño (**hay que confirmarlos antes de producción**): Banco de Chile · Cuenta corriente 00-123-45678-09 · Almacén SpA · RUT 76.543.210-3 · pagos@almacen.cl.
+Datos bancarios del diseño (de ejemplo): Banco de Chile · Cuenta corriente 00-123-45678-09 · Almacén SpA · RUT 76.543.210-3 · pagos@almacen.cl. Siguen en `.env.example`, pero la tienda ya usa los **reales** desde el 25-10-2026 (variables `BANK_*`, en `.env.local` y en Vercel; D-024). Los valores están en [variables-de-entorno.md](../07-referencia/variables-de-entorno.md).
 
 ## Mapeo resultado → pantalla
 

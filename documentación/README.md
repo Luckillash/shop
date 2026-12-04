@@ -3,7 +3,7 @@ title: "Shop (tienda Almacén): índice de documentación para agentes"
 description: "Punto de entrada. Resume las invariantes del proyecto y enruta cada tarea al archivo que hay que leer: fundamentos, arquitectura, base de datos, diseño, dominio, implementación, referencia y estado."
 generated: "2026-10-23"
 stack: "Next.js 16.4.2 · React 19.3 · TypeScript · Zustand 5 · Redis 6 · Supabase (PostgreSQL 15+)"
-sources: ["_archivo/avance-del-proyecto.md", "_archivo/diseno-almacen.md", "03-base-de-datos/sql/", "src/", "../flow/documentación/", "../transbank/documentación/"]
+sources: ["avance-del-proyecto.md (original, en git)", "diseno-almacen.md (original, en git)", "03-base-de-datos/sql/", "src/", "../flow/documentación/", "../transbank/documentación/"]
 ---
 
 # Shop: índice de documentación (orientado a agentes)
@@ -18,12 +18,13 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
    - `title`, `description`: de qué trata.
    - `keywords`: términos para buscar con grep.
    - `related`: siguientes lecturas. Las rutas internas son **relativas a esta carpeta** (`documentación/`).
-   - `source`: de dónde sale la información (código, SQL, diseño, otra documentación).
+   - `source`: de dónde sale la información (código, SQL, diseño, otra documentación). `diseno-almacen.md` y `avance-del-proyecto.md` son los documentos originales del proyecto; se retiraron el 2026-12-03 y siguen en el historial de git (`git show 2dd38cc:"documentación/_archivo/diseno-almacen.md"`).
    - `estado`: `vigente` (describe lo que existe) · `definido` (está en el diseño o en el SQL, pero no en el código) · `propuesta` (recomendación todavía no implementada).
 4. Bajo el título, la línea **"Úsalo cuando:"** dice si el archivo te sirve.
 5. **Antes de escribir código**, revisa [07-referencia/trampas-conocidas.md](07-referencia/trampas-conocidas.md) y lee la guía de Next.js en `node_modules/next/dist/docs/` (lo exige `AGENTS.md`).
-6. **Al terminar una tarea**, actualiza [08-estado/avance.md](08-estado/avance.md) y [08-estado/registro-de-cambios.md](08-estado/registro-de-cambios.md). Si cerraste una brecha o tomaste una decisión, actualiza también [brechas](07-referencia/brechas-diseno-vs-datos.md) y [decisiones](02-arquitectura/decisiones.md).
-7. Búsqueda rápida: `grep -ril "<término>" .` (los nombres de tablas y campos están en inglés; los de la UI, en español).
+6. **Al terminar una tarea**, actualiza [08-estado/avance.md](08-estado/avance.md), [08-estado/registro-de-cambios.md](08-estado/registro-de-cambios.md) y, si cerraste un pendiente, la [hoja de ruta](06-implementacion/hoja-de-ruta.md) y el [checklist de producción](07-referencia/checklist-produccion.md). Si cerraste una brecha o tomaste una decisión, actualiza también [brechas](07-referencia/brechas-diseno-vs-datos.md) y [decisiones](02-arquitectura/decisiones.md). La lista completa y la forma de trabajar con el dueño están en [forma de trabajo](01-fundamentos/forma-de-trabajo.md).
+7. **Los pendientes viven en un solo lugar:** la [hoja de ruta](06-implementacion/hoja-de-ruta.md) (qué falta, quién y con qué prioridad, incluidas las tareas del dueño T-n) y el [checklist de producción](07-referencia/checklist-produccion.md) (los pasos). No crees archivos de pendientes aparte.
+8. Búsqueda rápida: `grep -ril "<término>" .` (los nombres de tablas y campos están en inglés; los de la UI, en español).
 
 ### Convenciones
 
@@ -34,6 +35,9 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | 💡 | Propuesta recomendada, falta confirmarla |
 | ❓ | Decisión pendiente: pregúntale al dueño del proyecto |
 | ⏳ | Pendiente |
+| 👤 · 🤖 · 👥 | Quién lo hace: el dueño · el agente · los dos |
+| 🔴 · 🟠 · 🟢 | Prioridad: sin esto no se puede publicar · importante · mejora |
+| T-n | Tarea del dueño de la [hoja de ruta](06-implementacion/hoja-de-ruta.md#tareas-del-dueño) |
 | ⚠️ | Trampa o problema conocido |
 | D-0xx | Decisión de [02-arquitectura/decisiones.md](02-arquitectura/decisiones.md) |
 | M0x | Migración pendiente de [03-base-de-datos/migraciones-y-seed.md](03-base-de-datos/migraciones-y-seed.md) |
@@ -60,6 +64,8 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Pedido | `pending` → `paid` (trigger al registrar un pago `paid`) → `processing` → `shipped` → `delivered`. `cancel_order` devuelve el stock pero no reembolsa |
 | Carro | Zustand + `localStorage` (`persist` v1), por `variantId`. Con sesión se sincroniza con `cart_items` (`syncUserCart`; fusión al ingresar, D-018). Precios y stock se validan con `refreshCart`; el cupón con `validate_coupon` (solo `service_role`) + rate limiting en Redis |
 | Despacho | Lo calcula `place_order` (D-011): gratis desde $39.990 **después del cupón** · RM $3.990 · Regiones $6.990 · Express $4.990 · Retiro gratis |
+| Supabase compartido | Un solo proyecto (`nswchmyzgcutyehhuche`) para desarrollo y `audazia.dev`: toda migración o dato de prueba se ve en el sitio público. No borres ni cambies datos sin permiso → [forma de trabajo](01-fundamentos/forma-de-trabajo.md) |
+| Git y despliegue | Cada push a `main` despliega en producción (Vercel). Commit o push solo si el dueño lo pide |
 | Sesión | Invitados con sesión anónima (D-008, activada en Supabase). `createSupabaseServer()` hace `await connection()` (trampa 58) |
 | Terminado | `npm run build` + `npm run lint` + `npm run test:run` sin errores, y la documentación actualizada. Tests con Vitest junto al archivo (`*.test.ts`) |
 
@@ -72,6 +78,7 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Entender qué es el proyecto y qué existe hoy | [01-fundamentos/vision-general.md](01-fundamentos/vision-general.md) → [08-estado/avance.md](08-estado/avance.md) |
 | Escribir código de Next.js (qué cambió en la v16) | [01-fundamentos/stack-y-versiones.md](01-fundamentos/stack-y-versiones.md) |
 | Levantar el proyecto, scripts, MCP disponibles | [01-fundamentos/entorno-local.md](01-fundamentos/entorno-local.md) |
+| Cómo trabajar con el dueño: subetapas, qué preguntar, datos de prueba, git | [01-fundamentos/forma-de-trabajo.md](01-fundamentos/forma-de-trabajo.md) |
 | Nombres, idioma, estilos, dinero, cuándo está terminado | [01-fundamentos/convenciones-de-codigo.md](01-fundamentos/convenciones-de-codigo.md) |
 | Dónde va una pieza de lógica / diagrama general | [02-arquitectura/vision-de-arquitectura.md](02-arquitectura/vision-de-arquitectura.md) |
 | Dónde crear un archivo | [02-arquitectura/estructura-de-carpetas.md](02-arquitectura/estructura-de-carpetas.md) |
@@ -93,6 +100,7 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Qué bloques lleva una pantalla | [04-diseno/templates.md](04-diseno/templates.md) |
 | Navegación entre pantallas y pasos del checkout | [04-diseno/flujo-de-compra.md](04-diseno/flujo-de-compra.md) |
 | Estados de espera, error y resultado del pago (textos exactos) | [04-diseno/estados-y-mensajes.md](04-diseno/estados-y-mensajes.md) |
+| Textos sin diseño propuestos por el agente (fase 7) y su aprobación | [04-diseno/textos-propuestos.md](04-diseno/textos-propuestos.md) |
 | Precio, despacho, stock, cupones, plazos | [05-dominio/reglas-de-negocio.md](05-dominio/reglas-de-negocio.md) |
 | Estados del pedido y del pago, vencimientos, carreras | [05-dominio/ciclo-de-vida-del-pedido.md](05-dominio/ciclo-de-vida-del-pedido.md) |
 | Formatear CLP o fechas; validar RUT, teléfono o dirección | [05-dominio/formatos-chile.md](05-dominio/formatos-chile.md) |
@@ -111,7 +119,8 @@ Base de conocimiento del proyecto **Shop**, una tienda en línea chilena con el 
 | Publicar en producción | [07-referencia/checklist-produccion.md](07-referencia/checklist-produccion.md) |
 | Qué significa un término (carro, comuna, `token_ws`…) | [07-referencia/glosario.md](07-referencia/glosario.md) |
 | Artifacts de diseño, documentación de Flow y Transbank, MCP, documentación de Next | [07-referencia/recursos-externos.md](07-referencia/recursos-externos.md) |
-| Estado actual / qué falta | [08-estado/avance.md](08-estado/avance.md) → [_archivo/pendientes-al-cierre-de-la-fase-7.md](_archivo/pendientes-al-cierre-de-la-fase-7.md) |
+| Estado actual | [08-estado/avance.md](08-estado/avance.md) |
+| Qué falta, tareas del dueño, pasar a producción | [06-implementacion/hoja-de-ruta.md](06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-) → pasos en [07-referencia/checklist-produccion.md](07-referencia/checklist-produccion.md) |
 | Cuándo cambió algo | [08-estado/registro-de-cambios.md](08-estado/registro-de-cambios.md) |
 
 ### Tabla de la BD → archivo
@@ -146,7 +155,8 @@ documentación/
 ├── 01-fundamentos/                    ← qué es, con qué se construye y cómo se trabaja
 │   ├── vision-general.md              alcance, módulos, estado por capa, servicios externos
 │   ├── stack-y-versiones.md           versiones y diferencias de Next.js 16
-│   ├── entorno-local.md               ejecutar, scripts, MCP, datos de prueba de pagos
+│   ├── entorno-local.md               ejecutar, scripts, MCP, pruebas de punta a punta, cuentas de prueba
+│   ├── forma-de-trabajo.md            subetapas, qué preguntar al dueño, datos de prueba, git
 │   └── convenciones-de-codigo.md      idioma, nombres, server/client, dinero, fechas, terminado
 ├── 02-arquitectura/                   ← cómo encajan las piezas
 │   ├── vision-de-arquitectura.md      diagrama, responsabilidades, dónde vive cada regla
@@ -173,13 +183,14 @@ documentación/
 │   ├── componentes.md                 15 componentes + formatCLP
 │   ├── templates.md                   57 pantallas, piezas globales y correos
 │   ├── flujo-de-compra.md             recorrido y checkout en detalle
-│   └── estados-y-mensajes.md          espera, errores, resultado del pago (textos exactos)
+│   ├── estados-y-mensajes.md          espera, errores, resultado del pago (textos exactos)
+│   └── textos-propuestos.md           textos sin diseño de la fase 7 y su aprobación
 ├── 05-dominio/                        ← reglas del negocio
 │   ├── reglas-de-negocio.md           precios, despacho, stock, cupones, pagos
 │   ├── ciclo-de-vida-del-pedido.md    estados, transiciones, vencimientos, carreras
 │   └── formatos-chile.md              CLP, RUT, teléfono, dirección, fechas
 ├── 06-implementacion/                 ← guías paso a paso (el "cómo")
-│   ├── hoja-de-ruta.md                fases 0–7 y dependencias
+│   ├── hoja-de-ruta.md                fases 0–8, tareas del dueño, pendientes y mejoras
 │   ├── integrar-supabase.md
 │   ├── portar-design-system.md
 │   ├── catalogo-y-busqueda.md
@@ -192,18 +203,10 @@ documentación/
 │   ├── variables-de-entorno.md
 │   ├── trampas-conocidas.md
 │   ├── brechas-diseno-vs-datos.md     B1–B36
-│   ├── checklist-produccion.md
+│   ├── checklist-produccion.md        pasos para publicar, borrar datos de prueba
 │   ├── glosario.md
 │   └── recursos-externos.md           artifacts, Flow, Transbank, MCP, Next docs
-├── 08-estado/                         ← dónde está el proyecto
-│   ├── avance.md
-│   └── registro-de-cambios.md
-└── _archivo/                          ← documentos originales (solo referencia histórica)
-    ├── avance-del-proyecto.md
-    ├── diseno-almacen.md
-    ├── pendientes-al-cierre-de-la-fase-7.md ← todo lo abierto al 28-10-2026, en un solo lugar
-    ├── pendientes-antes-de-produccion.md   ← lista única para publicar
-    ├── pendientes-del-dueno-fase-5.md
-    ├── pendientes-del-dueno-fase-6.md      ← tareas del dueño tras los pagos
-    └── pendientes-del-despliegue.md        ← lo que quedó del primer despliegue (audazia.dev)
+└── 08-estado/                         ← dónde está el proyecto
+    ├── avance.md
+    └── registro-de-cambios.md
 ```

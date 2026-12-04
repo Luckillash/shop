@@ -3,8 +3,8 @@ title: "Formatos y validaciones de Chile: CLP, RUT, teléfono, direcciones y fec
 description: "Implementación de referencia de formatCLP, la validación del RUT (módulo 11), el formato del teléfono móvil, regiones y comunas, y el formato de fechas de entrega y de límite en America/Santiago."
 keywords: ["CLP", "formatCLP", "pesos", "RUT", "dígito verificador", "módulo 11", "teléfono", "+56 9", "celular", "región", "comuna", "fechas", "America/Santiago", "Intl", "días hábiles"]
 related: ["04-diseno/estados-y-mensajes.md", "01-fundamentos/convenciones-de-codigo.md", "05-dominio/reglas-de-negocio.md"]
-source: ["_archivo/diseno-almacen.md §2.2, §5.2, §5.4"]
-estado: "vigente (implementado en src/lib/format/; faltan regiones, comunas y feriados)"
+source: ["diseno-almacen.md (original, en git) §2.2, §5.2, §5.4"]
+estado: "vigente (implementado en src/lib/format/ y src/lib/chile/)"
 ---
 
 # Formatos y validaciones de Chile
@@ -20,7 +20,14 @@ estado: "vigente (implementado en src/lib/format/; faltan regiones, comunas y fe
 | `src/lib/format/phone.ts` | `isValidChileanMobile`, `normalizeChileanMobile` (`"+56912345678"` o `null`), `formatChileanMobile` (`"+56 9 1234 5678"`) |
 | `src/lib/format/dates.ts` | `BUSINESS_TIME_ZONE`, `formatDeliveryDay` (sin coma), `formatTime`, `formatDeadline` |
 
-Todavía faltan las listas de regiones, comunas y feriados (ver más abajo). Los bloques de código siguientes son la referencia que se usó para implementar estas funciones.
+✅ **Regiones, comunas y feriados: desde la fase 5** (`src/lib/chile/`, B31):
+
+| Archivo | Exporta |
+|---|---|
+| `src/lib/chile/regions.ts` | 16 regiones y 346 comunas (343 con despacho: sin Isla de Pascua, Juan Fernández ni Antártica, `NO_DELIVERY_COMMUNES`), `isCommuneOf` |
+| `src/lib/chile/business-days.ts` | Feriados nacionales 2026–2027 y `addBusinessDays` (ver [Fechas](#fechas)) |
+
+Los bloques de código siguientes son la referencia que se usó para implementar estas funciones.
 
 ## Montos (CLP)
 
@@ -101,7 +108,7 @@ Error: *Revisa el dígito verificador: es el número o la K después del guion.*
 | Depto./casa/oficina | `line2` | `address-line2` | Opcional |
 
 - ✅ Lista de regiones y comunas en `src/lib/chile/regions.ts` (B31): 16 regiones y 346 comunas con los nombres de la SUBDERE sin "Región de" (`addresses.region` = `Metropolitana de Santiago`, que es lo que compara `place_order`). `isCommuneOf(región, comuna)` valida el select dependiente.
-- "Chile continental": el diseño no despacha a Isla de Pascua ni a Juan Fernández. Exclúyelos de la lista o muestra que no hay despacho.
+- "Chile continental": el diseño no despacha a Isla de Pascua ni a Juan Fernández. ✅ Excluidas del select, junto con Antártica (`NO_DELIVERY_COMMUNES`): quedan 343 comunas con despacho.
 
 ## Fechas
 
@@ -123,5 +130,8 @@ export const formatDeadline = (d: Date) => `${day.format(d)} a las ${time.format
 - El diseño escribe sin coma: *el jueves 24 de octubre*. `Intl` devuelve `"jueves, 24 de octubre"`: quita la coma (`.replace(",", "")`).
 - Entrega: *Llega el jueves 24 de octubre* · *Llega mañana, viernes 23 de octubre, si pagas antes de las 14:00* · *Disponible desde el lunes 26 de octubre*.
 - Límite de la transferencia: *hasta el sábado 24 de octubre a las 22:00*.
-- Días hábiles: de lunes a viernes, sin feriados. ✅ `src/lib/chile/business-days.ts`: feriados 2026–2027 (verificados el 24-10-2026; hay que agregar cada año) y `addBusinessDays` sobre fechas de calendario de Santiago.
+- Días hábiles: de lunes a viernes, sin feriados. ✅ `src/lib/chile/business-days.ts`: feriados nacionales 2026–2027 y `addBusinessDays` sobre fechas de calendario de Santiago.
+  - **Verificados el 24-10-2026** contra Chilevisión, 24horas.cl, Buk y el texto de la Ley 20.983. 2026 estaba correcto (16 feriados). En 2027 faltaba el **viernes 17 de septiembre**: la Ley 20.983 lo declara feriado cuando el 18 y el 19 de septiembre caen sábado y domingo, y en 2027 se cumple (2027 queda con 17). Los traslados ya están aplicados (San Pedro y San Pablo y Encuentro de Dos Mundos al lunes más cercano, Ley 19.668; Pueblos Indígenas el día del solsticio, Ley 21.357). Para revisar una lista nueva: [feriados.cl](https://www.feriados.cl) o el calendario del Gobierno, con cuidado con los traslados a lunes y los "interferiados".
+  - ⏳ **Hay que agregar los de 2028 antes de diciembre de 2027**, y después cada año (si falta el año, las fechas de entrega se calculan sin feriados).
+  - **No incluye feriados regionales** (7 de junio en Arica y Parinacota, 20 de agosto en Chillán y Chillán Viejo). Si se quieren considerar en las fechas de entrega, es una mejora aparte.
 - Cuidado con el cambio de horario de Chile (abril y septiembre): calcula siempre con `timeZone`, nunca sumando horas a mano a un offset fijo.

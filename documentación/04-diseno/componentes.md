@@ -3,7 +3,7 @@ title: "Componentes del design system Almacén"
 description: "Los 15 componentes (Button, IconButton, FilterChip, Badge, Price, Rating, VariantPicker, ProductCard, QuantityStepper, CartItem, FreeShippingBar, OrderSummary, TextField, Notice, Icon) más formatCLP: props, reglas y de qué datos se alimentan."
 keywords: ["componentes", "Button", "IconButton", "FilterChip", "Badge", "Price", "Rating", "VariantPicker", "ProductCard", "QuantityStepper", "CartItem", "FreeShippingBar", "OrderSummary", "TextField", "Notice", "Icon", "formatCLP", "Select", "props"]
 related: ["04-diseno/tokens.md", "06-implementacion/portar-design-system.md", "04-diseno/templates.md"]
-source: ["_archivo/diseno-almacen.md §2.10", "artifact del design system: project/components/bundle.js, index.d.ts, bundle.css (versión 1792726192-c055)", "src/components/ui/"]
+source: ["diseno-almacen.md (original, en git) §2.10", "artifact del design system: project/components/bundle.js, index.d.ts, bundle.css (versión 1792726192-c055)", "src/components/ui/"]
 estado: "vigente (portados a src/components/ui/ en la fase 2)"
 ---
 

@@ -1,17 +1,17 @@
 ---
 title: "Modelo de datos: visión general y relaciones"
-description: "Las 17 tablas del esquema de Supabase agrupadas por dominio, el diagrama de relaciones, los tipos enum, la vista product_catalog y las convenciones del esquema."
+description: "Las 19 tablas del esquema de Supabase agrupadas por dominio, el diagrama de relaciones, qué se borra en cascada y qué queda en null, los tipos enum, la vista product_catalog y las convenciones del esquema."
 keywords: ["modelo de datos", "ER", "relaciones", "tablas", "esquema", "supabase", "postgres", "enum", "product_catalog", "uuid", "snapshot", "jsonb"]
 related: ["03-base-de-datos/tablas-catalogo.md", "03-base-de-datos/tablas-usuarios-y-carrito.md", "03-base-de-datos/tablas-pedidos-y-pagos.md", "03-base-de-datos/funciones-y-triggers.md", "03-base-de-datos/seguridad-rls.md"]
 source: ["03-base-de-datos/sql/ecommerce_schema.sql"]
-estado: "definido (SQL escrito; no se ha verificado si está aplicado en Supabase)"
+estado: "vigente (aplicado en Supabase, M1–M4 y M6–M13)"
 ---
 
 # Modelo de datos
 
 > **Úsalo cuando:** necesitas entender el esquema completo o encontrar la tabla de un concepto. Para ver las columnas, abre el archivo del dominio.
 
-**Fuente de verdad:** [`sql/ecommerce_schema.sql`](sql/ecommerce_schema.sql), para Supabase con PostgreSQL 15+. Es idempotente (`if not exists`, `drop … if exists`, `on conflict do nothing`). No se ha confirmado si ya está ejecutado en el proyecto `nswchmyzgcutyehhuche`: verifícalo con el MCP `supabase` (`list_tables`).
+**Fuente de verdad:** [`sql/ecommerce_schema.sql`](sql/ecommerce_schema.sql), para Supabase con PostgreSQL 15+. Es idempotente (`if not exists`, `drop … if exists`, `on conflict do nothing`). Está aplicado en el proyecto `nswchmyzgcutyehhuche` (el mismo para desarrollo y `audazia.dev`); para un proyecto nuevo, ver [migraciones-y-seed.md](migraciones-y-seed.md#aplicar).
 
 ## Tablas por dominio
 
@@ -21,7 +21,7 @@ estado: "definido (SQL escrito; no se ha verificado si está aplicado en Supabas
 | Catálogo | `categories`, `brands`, `products`, `product_variants`, `product_images`, `inventory_movements` + vista `product_catalog` | [tablas-catalogo.md](tablas-catalogo.md) |
 | Carro y favoritos | `carts`, `cart_items`, `wishlist_items` | [tablas-usuarios-y-carrito.md](tablas-usuarios-y-carrito.md) |
 | Cupones | `coupons`, `coupon_redemptions` | [tablas-pedidos-y-pagos.md](tablas-pedidos-y-pagos.md) |
-| Pedidos y pagos | `orders`, `order_items`, `payments` | [tablas-pedidos-y-pagos.md](tablas-pedidos-y-pagos.md) |
+| Pedidos y pagos | `orders`, `order_items`, `payments`, `payment_alerts` (M4), `order_events` (M8) | [tablas-pedidos-y-pagos.md](tablas-pedidos-y-pagos.md) |
 | Opiniones | `reviews` | [tablas-catalogo.md](tablas-catalogo.md) |
 
 ## Diagrama de relaciones
@@ -42,8 +42,10 @@ coupons ─1:N─ coupon_redemptions ─N:1─ orders ─1:N─ order_items ─N
    └───────────1:N (coupon_id)──────────┘  └─1:N─ payments
 ```
 
-- **`on delete cascade`:** los hijos "propios": direcciones, carro, variantes, imágenes, ítems de pedido, pagos.
-- **`on delete set null`:** referencias históricas: `orders.user_id`, `order_items.product_id/variant_id`, `orders.coupon_id`, `products.category_id/brand_id`. Así el pedido sobrevive aunque se borre el producto o el usuario.
+- **`on delete cascade`:** los hijos "propios": direcciones, carro, favoritos, reseñas, variantes, imágenes, ítems de pedido, pagos, alertas de pago, historial del pedido y canjes de cupón.
+- **`on delete set null`:** referencias históricas: `orders.user_id`, `coupon_redemptions.user_id`, `order_events.actor_id`, `inventory_movements.created_by`, `inventory_movements.order_id`, `order_items.product_id/variant_id`, `orders.coupon_id`, `payment_alerts.payment_id`, `products.category_id/brand_id`. Así el pedido sobrevive aunque se borre el producto o el usuario (pero queda sin saber de quién era: por eso la limpieza de invitados, M13, solo borra a quien no tiene filas en esas tablas, D-033).
+- **Borrar un usuario** (`auth.users`): cae en cascada a `profiles` y, desde ahí, a `addresses`, `carts` (`cart_items`), `wishlist_items` y `reviews`. Sus pedidos, canjes, eventos y movimientos de inventario quedan con el usuario en `null`.
+- **Borrar un pedido** (`orders`): cae en cascada a `order_items`, `payments`, `payment_alerts`, `order_events` y `coupon_redemptions`, y deja `inventory_movements.order_id` en `null`. **No devuelve el stock** (eso lo hace `cancel_order`): para borrar pedidos de prueba, primero anular los pagados (ver el [checklist de producción](../07-referencia/checklist-produccion.md)).
 
 ## Tipos enum
 
@@ -84,4 +86,4 @@ Es la vista de lectura para listados y tarjetas. Usa `security_invoker = true`, 
 
 ## Lo que el esquema **no** tiene todavía
 
-Correo de contacto del pedido, RUT, método de despacho, documento tributario, vencimiento de la reserva, método de pago elegido, intentos de pago. Ver [07-referencia/brechas-diseno-vs-datos.md](../07-referencia/brechas-diseno-vs-datos.md).
+Lo que pedía el checkout (correo de contacto, RUT, método de despacho y de pago, documento tributario, vencimiento) e intentos de pago ya está (M1, M2, M4). Siguen pendientes los atributos de los filtros del Listado (M5). Ver [migraciones-y-seed.md](migraciones-y-seed.md#migraciones-pendientes-que-exige-el-diseño) y [07-referencia/brechas-diseno-vs-datos.md](../07-referencia/brechas-diseno-vs-datos.md).

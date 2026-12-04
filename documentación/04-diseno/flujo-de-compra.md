@@ -3,7 +3,7 @@ title: "Flujo de compra: recorrido y checkout en detalle"
 description: "El recorrido completo Inicio → Confirmación con sus bifurcaciones (rechazo, transferencia), la acción principal de cada paso y el detalle de los 3 pasos del checkout (Contacto, Despacho, Pago)."
 keywords: ["flujo de compra", "recorrido", "checkout", "pasos", "contacto", "despacho", "pago", "boleta", "factura", "medio de pago", "webpay", "flow", "transferencia", "móvil"]
 related: ["04-diseno/templates.md", "04-diseno/estados-y-mensajes.md", "05-dominio/reglas-de-negocio.md", "06-implementacion/checkout-y-pedidos.md"]
-source: ["_archivo/diseno-almacen.md §5.1, §5.2"]
+source: ["diseno-almacen.md (original, en git) §5.1, §5.2"]
 estado: "definido"
 ---
 

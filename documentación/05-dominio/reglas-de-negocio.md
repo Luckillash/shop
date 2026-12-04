@@ -3,7 +3,7 @@ title: "Reglas de negocio"
 description: "Precios, ofertas, despacho (zonas, tarifas, umbral de gratis, express, retiro), stock, cupones, cuenta e invitados, pagos, cambios y devoluciones, con el origen de cada regla y si ya está implementada."
 keywords: ["reglas de negocio", "precio", "oferta", "despacho", "envío", "tarifas", "39990", "starken", "express", "retiro en tienda", "stock", "cupón", "devoluciones", "30 días", "transferencia", "48 horas", "IVA"]
 related: ["05-dominio/ciclo-de-vida-del-pedido.md", "04-diseno/flujo-de-compra.md", "03-base-de-datos/funciones-y-triggers.md", "02-arquitectura/decisiones.md"]
-source: ["_archivo/diseno-almacen.md §5.3", "03-base-de-datos/sql/ecommerce_schema.sql §11"]
+source: ["diseno-almacen.md (original, en git) §5.3", "03-base-de-datos/sql/ecommerce_schema.sql §11"]
 estado: "definido (en diseño); implementación parcial en SQL"
 ---
 
@@ -105,6 +105,10 @@ si no                  → 6990
 | Contacto: *hola@almacen.cl*, respuesta en menos de un día hábil | D |
 | El reembolso de dinero se hace aparte con la pasarela (`cancel_order` no reembolsa) | SQL |
 
-## Datos de la empresa (del diseño, por confirmar)
+## Datos de la empresa
 
-Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl · pagos@almacen.cl · Banco de Chile, cuenta corriente 00-123-45678-09 · Tienda: Almacén Providencia.
+| Dato | Estado |
+|---|---|
+| Retiro en tienda | ✅ Real (dueño, 25-10-2026): **Local Tajamar**, Tajamar 223, Departamento 302, Las Condes (D-014, `STORE.pickup` en `src/lib/store.ts`). Reemplazó a *Almacén Providencia* del diseño |
+| Datos bancarios para la transferencia | ✅ Reales desde el 25-10-2026 (Itaú, cuenta corriente), en las variables `BANK_*` de `.env.local` y de Vercel (D-024; valores en [variables-de-entorno.md](../07-referencia/variables-de-entorno.md)). El diseño traía unos de ejemplo (Banco de Chile · 00-123-45678-09 · pagos@almacen.cl), que siguen solo en `.env.example` |
+| Razón social, RUT y correo de contacto | ⏳ **De ejemplo**: *Almacén SpA · 76.543.210-3 · hola@almacen.cl* (`src/lib/store.ts`). Los reales los pasa el dueño antes de producción ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)). El correo de contacto tiene que ser un buzón que el dueño lea: ahí escribe el cliente con una transferencia anulada para dar sus datos bancarios (T8) |

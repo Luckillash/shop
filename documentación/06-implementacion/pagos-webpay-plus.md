@@ -3,7 +3,7 @@ title: "Guía: pagos con Webpay Plus en la tienda"
 description: "Integración de Webpay Plus en Shop: variables, create con buy_order por intento, redirección por POST con token_ws, Route Handler de retorno (GET y POST) con todos los casos de tokens, commit idempotente con lock, registro en payments y recuperación con status."
 keywords: ["webpay", "webpay plus", "transbank", "token_ws", "TBK_TOKEN", "TBK_ORDEN_COMPRA", "commit", "status", "refund", "buy_order", "return_url", "AUTHORIZED", "response_code", "integración"]
 related: ["05-dominio/ciclo-de-vida-del-pedido.md", "03-base-de-datos/tablas-pedidos-y-pagos.md", "04-diseno/estados-y-mensajes.md", "06-implementacion/checkout-y-pedidos.md"]
-source: ["../transbank/documentación/README.md", "../transbank/documentación/02-guias/webpay-plus.md", "../transbank/documentación/07-referencia/trampas-conocidas.md", "_archivo/diseno-almacen.md §6"]
+source: ["../transbank/documentación/README.md", "../transbank/documentación/02-guias/webpay-plus.md", "../transbank/documentación/07-referencia/trampas-conocidas.md", "diseno-almacen.md (original, en git) §6"]
 estado: "vigente (fase 6, 2026-10-25)"
 ---
 

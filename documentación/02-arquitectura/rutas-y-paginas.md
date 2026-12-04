@@ -3,7 +3,7 @@ title: "Mapa de rutas: URL → template → datos → renderizado"
 description: "Las rutas propuestas de la tienda, con el template de diseño que implementa cada una, de dónde salen sus datos, si requieren sesión y cómo se renderizan con Cache Components."
 keywords: ["rutas", "URL", "páginas", "templates", "slug", "checkout", "retorno", "confirmación", "cuenta", "404", "renderizado", "suspense"]
 related: ["02-arquitectura/estructura-de-carpetas.md", "02-arquitectura/renderizado-y-cache.md", "04-diseno/templates.md", "04-diseno/flujo-de-compra.md"]
-source: ["_archivo/diseno-almacen.md §4-§5", "03-base-de-datos/sql/ecommerce_schema.sql"]
+source: ["diseno-almacen.md (original, en git) §4-§5", "03-base-de-datos/sql/ecommerce_schema.sql"]
 estado: "propuesta"
 ---
 

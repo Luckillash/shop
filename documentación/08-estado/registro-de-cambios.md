@@ -1,9 +1,9 @@
 ---
 title: "Registro de cambios"
-description: "Historial con fecha de los cambios al código, al esquema, al diseño y a la documentación. El proyecto no usa git, así que este archivo es el historial."
+description: "Historial con fecha de los cambios al código, al esquema, al diseño y a la documentación. El código está en el repositorio git `Luckillash/shop`; este archivo es el historial legible (y el único de antes del primer commit, el 25-10-2026)."
 keywords: ["changelog", "registro", "historial", "cambios", "versiones", "fechas"]
 related: ["08-estado/avance.md"]
-source: ["_archivo/avance-del-proyecto.md", "_archivo/diseno-almacen.md"]
+source: ["avance-del-proyecto.md (original, en git)", "diseno-almacen.md (original, en git)"]
 estado: "vigente"
 ---
 
@@ -12,6 +12,15 @@ estado: "vigente"
 > **Úsalo cuando:** terminas un cambio (agrega una entrada arriba) o necesitas saber cuándo cambió algo.
 
 Formato: `## AAAA-MM-DD` → una viñeta por cambio, con el área entre corchetes: `[código]`, `[bd]`, `[diseño]`, `[docs]`, `[config]`.
+
+## 2026-12-03
+- [docs] **Pendientes centralizados y `_archivo/` eliminado.** Todo lo abierto en los pendientes del dueño (fases 5 a 7), los pendientes antes de producción, del despliegue, antes de la fase 7, al cierre de la fase 7, el plan de la fase 7 y los prompts de las subetapas pasó a los documentos numerados. Con eso se borró la carpeta `_archivo/` (los archivos siguen en el historial de git, por ejemplo en el commit `2dd38cc`).
+  - `06-implementacion/hoja-de-ruta.md`: fase 7 con sus decisiones, **fase 8 · Pasar a producción** (tareas del dueño T8–T18, 7c, remitente y logo; desarrollo; datos del negocio; proveedores, con Vercel Pro porque Hobby no admite uso comercial; Supabase; infraestructura; verificación final) y *Mejoras para después*.
+  - `07-referencia/checklist-produccion.md`: los pasos de cada tarea (Redis, credenciales de pagos, Vercel Pro y cron, llave de Resend, ajustes de Supabase, base compartida, borrar datos de prueba con la cascada completa), con los datos al día (el admin ya existe, pedidos 1001–1048, 51 usuarios).
+  - `08-estado/avance.md`: resumen apuntando a la fase 8, fila de la fase 8, sección *Datos de prueba* con el estado verificado por SQL (sin cambios desde el 28-10-2026) y el registro por prueba, tareas del dueño ya cerradas.
+  - Nuevo `04-diseno/textos-propuestos.md`: los textos sin diseño de la 7.1 a la 7.8 con su aprobación (T2, T3 y T6 ✅; T10, T12, T14, T17 y T18 ⏳) y las alternativas descartadas.
+  - Nuevo `01-fundamentos/forma-de-trabajo.md`: las convenciones de trabajo de los prompts (subetapas, qué preguntar, datos de prueba, base compartida, git, qué actualizar al terminar).
+  - README (invariantes de la base compartida y de git, leyendas 👤/🤖/👥, 🔴/🟠/🟢 y T-n, índice y árbol), `entorno-local.md` (pruebas de punta a punta y cuentas de prueba), `convenciones-de-codigo.md`, `vision-general.md`, decisiones (D-008, D-012, D-021, D-022, D-029, D-030), autenticación (URL de Supabase Auth, T9, captcha), variables de entorno (Vercel, *sensitive*, Preview), `modelo-de-datos.md` (FK `set null` y cascada de `orders`), `pagos-flow.md`, estados y mensajes, reglas de negocio y formatos de Chile (datos que habían quedado viejos), brechas (B24), ciclo de vida, templates, trampas y recursos externos. Los `source:` que citaban `_archivo/` ahora citan los documentos originales en git.
 
 ## 2026-10-28
 - [operación] **7.8 desplegada:** el dueño subió el commit `b24396d` (deploy `dpl_ACwNBQX6FmU7C5TfFenAyEZxGVhQ`, `READY`). Verificado en `audazia.dev` a las 05:17 UTC: sin sesión y como invitado, 307 a Ingresar con `volver` (con la query) en todo `/cuenta/*` y `/admin`; con cliente, 200 en la cuenta, 404 en un pedido ajeno y en `/admin`; con el admin, 200 en `/admin`; el cron sin secreto, 401. Sin errores en los logs del deploy. `ANON_CLEANUP_ENABLED` sin definir: la limpieza solo cuenta (T18, paso 2).

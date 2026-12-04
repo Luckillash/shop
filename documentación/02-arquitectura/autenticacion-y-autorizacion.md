@@ -1,9 +1,9 @@
 ---
 title: "Autenticación y autorización (Supabase Auth + RLS)"
-description: "Los tres clientes de Supabase (anónimo, usuario, admin), cómo se maneja la sesión con cookies y proxy.ts, roles customer/admin, cómo resolver la compra como invitado y dónde se verifica el permiso."
-keywords: ["auth", "autenticación", "autorización", "supabase", "@supabase/ssr", "cookies", "proxy", "service_role", "anon key", "RLS", "admin", "invitado", "anonymous sign-in", "is_admin"]
+description: "Los tres clientes de Supabase (anónimo, usuario, admin), cómo se maneja la sesión con cookies y proxy.ts, roles customer/admin, cómo resolver la compra como invitado, dónde se verifica el permiso y la configuración de Supabase Auth en el panel (Site URL, Redirect URLs, SMTP, prueba con un correo real, quitar el rol admin, captcha)."
+keywords: ["auth", "autenticación", "autorización", "supabase", "@supabase/ssr", "cookies", "proxy", "service_role", "anon key", "RLS", "admin", "invitado", "anonymous sign-in", "is_admin", "site url", "redirect urls", "captcha", "captchaToken"]
 related: ["03-base-de-datos/seguridad-rls.md", "06-implementacion/integrar-supabase.md", "02-arquitectura/decisiones.md"]
-source: ["03-base-de-datos/sql/ecommerce_schema.sql §3, §9, §10, §11, §13", "_archivo/diseno-almacen.md §4.2, §5.3", "node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md"]
+source: ["03-base-de-datos/sql/ecommerce_schema.sql §3, §9, §10, §11, §13", "diseno-almacen.md (original, en git) §4.2, §5.3", "node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md"]
 estado: "vigente (fase 5)"
 ---
 
@@ -69,6 +69,38 @@ Reglas:
 - ✅ **SMTP propio en Supabase Auth** (dueño, 26-10-2026): Resend, `smtp.resend.com:465`, remitente *Almacén* en `mail.audazia.dev`; límite de envíos de Auth 30 por hora (antes 2). Antes usaba el SMTP por defecto, que solo envía al equipo del proyecto (respondía 429 a cualquier otra dirección). Las plantillas están en español y con el estilo de la tienda desde el 26-10-2026 (`supabase/templates/`, con enlaces `token_hash`).
 - ✅ **Plantillas de los correos en español** (`supabase/templates/`, pegadas por el dueño el 26-10-2026): enlaces a `/auth/confirm` con `token_hash`, que funcionan aunque el correo se abra en otro navegador. Las de Crear cuenta, contraseña nueva y cambio de correo usan `{{ .RedirectTo }}` (que arma `confirmUrl` con `?volver=`); verificadas con correos reales y el enlace abierto en otro navegador. Las plantillas por defecto (`{{ .ConfirmationURL }}`, PKCE) solo funcionaban en el mismo navegador.
 
+## Configuración de Supabase Auth
+
+Lo que está en el panel de Supabase y no en el código. Sirve para revisarlo, o para repetirlo si se crea un proyecto nuevo para producción ([migraciones-y-seed.md](../03-base-de-datos/migraciones-y-seed.md#proyecto-de-supabase-nuevo-por-ejemplo-uno-propio-para-producción)).
+
+| Dónde (Authentication →) | Cómo quedó |
+|---|---|
+| *URL Configuration* → *Site URL* | `https://audazia.dev` (dueño, 25-10-2026; antes `http://localhost:3000`) |
+| *URL Configuration* → *Redirect URLs* | `http://localhost:3000/auth/confirm` · `http://localhost:3000/**` · `https://audazia.dev/**` · `http://localhost:3310/**` (el puerto de `next start`) |
+| *Sign In / Providers* | Correo con confirmación activada · *Allow anonymous sign-ins* activado (D-008). *Secure password change* y *Leaked password protection* sin activar ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)) |
+| *SMTP Settings* | Resend (`smtp.resend.com:465`), remitente *Almacén* en `mail.audazia.dev` (D-022, D-027) |
+| *Email Templates* | Las 6 de `supabase/templates/`, con `token_hash` (ver arriba) |
+
+- **El desarrollo local sigue funcionando** con la *Site URL* de producción: `src/lib/auth/actions.ts` pasa `emailRedirectTo`/`redirectTo` con el `origin` de la petición (o `NEXT_PUBLIC_SITE_URL` si no viene), y `localhost:3000` y `localhost:3310` están en las *Redirect URLs*. Solo la plantilla *Reset password*, si usa `{{ .SiteURL }}`, lleva siempre a `audazia.dev`.
+- La plantilla ***Change email address*** es la que recibe el **invitado que crea su cuenta** desde la Confirmación (7.2, D-027): para Auth es un cambio de correo sobre la sesión anónima.
+- **Probar con un correo real** (✅ hecho el 25-10-2026 en `audazia.dev`; repetirlo en un proyecto nuevo o si cambian las URL o las plantillas):
+  1. Crear una cuenta en `/ingresar` con un correo real.
+  2. Abrir el correo: el enlace lleva a `/auth/confirm…` del mismo dominio y deja la sesión iniciada en `/cuenta`.
+  3. Cerrar sesión e ir a *¿Olvidaste tu contraseña?* (`/ingresar/recuperar`) con el mismo correo.
+  4. Abrir el correo: el enlace lleva a `/ingresar/nueva-contrasena`, cambia la contraseña y se puede ingresar con la nueva.
+  5. Repetir los enlaces abriéndolos en **otro navegador** (comprueba las plantillas con `token_hash`).
+  Las dos veces se termina con la sesión iniciada sin pasar por `localhost`. Anotar si los correos llegan a spam.
+- **Quitar el rol admin** (T9: a la cuenta de prueba de la 7.4), **solo con el visto bueno del dueño**:
+
+  ```sql
+  update public.profiles set role = 'customer'
+  where id = (select id from auth.users where email = 'prueba.fase5@almacen.cl')
+  returning id, role;
+  ```
+
+  Con el SQL editor o `service_role` (`protect_profile_role` lo permite porque `auth.uid()` es null). Si la cuenta se borra con los demás usuarios de prueba, el rol se va igual.
+- **Captcha (Turnstile o hCaptcha), pendiente:** activarlo en Supabase (*Attack Protection*) obliga a mandar `captchaToken` en `signInAnonymously` y en `signUp` (según la documentación de Supabase, también al ingresar con contraseña y al pedir la recuperación: confirmarlo al implementarlo). La app todavía no lo envía: si el dueño lo activa antes, **fallan la compra como invitado y Crear cuenta** (y quizás Ingresar y *¿Olvidaste tu contraseña?*). Primero el agente agrega el widget y el `captchaToken`; después el dueño lo activa.
+
 ## Compra como invitado (D-008 ✅, dueño 2026-10-24)
 
 **Conflicto:** el diseño permite comprar como invitado (*comprar como invitado* en Ingresar). Pero `place_order` exige `auth.uid()` (*Debes iniciar sesión para comprar*) y una dirección en `addresses` del mismo usuario.
@@ -87,7 +119,7 @@ Reglas:
 Requisitos:
 
 - Activar *Anonymous sign-ins* en Supabase Auth.
-- Agregar captcha o rate limiting (Redis) a la creación de sesiones anónimas.
+- Rate limiting de la creación de sesiones anónimas: ✅ `GUEST_RATE_LIMIT` por IP con Redis (fail-open: en producción todavía no hay Redis). Captcha: pendiente, y antes de activarlo la app tiene que enviar `captchaToken` (ver [Configuración de Supabase Auth](#configuración-de-supabase-auth)).
 - ✅ Limpieza de anónimos (7.8, D-033, M13): el cron diario borra los invitados sin pedidos (ni registros históricos), sin correo y con **30 días sin actividad** (creación, último ingreso o último refresco de sesión), hasta 500 por ejecución, con `delete_stale_anonymous_users` (solo `service_role`). **Solo borra con `ANON_CLEANUP_ENABLED=true`**; sin la variable, solo cuenta.
 - En las políticas, `auth.jwt() ->> 'is_anonymous'` permite diferenciarlos si hace falta (por ejemplo, que un anónimo no pueda escribir reseñas).
 

@@ -3,7 +3,7 @@ title: "Arquitectura: componentes y responsabilidades"
 description: "Diagrama de la arquitectura (navegador, Next.js, Supabase, Redis, Webpay, Flow), qué hace cada pieza, dónde vive la lógica de negocio y el recorrido de una compra de punta a punta."
 keywords: ["arquitectura", "diagrama", "server components", "server actions", "route handlers", "supabase", "redis", "webpay", "flow", "responsabilidades", "fuente de verdad"]
 related: ["02-arquitectura/estructura-de-carpetas.md", "02-arquitectura/renderizado-y-cache.md", "02-arquitectura/autenticacion-y-autorizacion.md", "05-dominio/ciclo-de-vida-del-pedido.md"]
-source: ["src/", "03-base-de-datos/sql/ecommerce_schema.sql", "_archivo/diseno-almacen.md §5-§6"]
+source: ["src/", "03-base-de-datos/sql/ecommerce_schema.sql", "diseno-almacen.md (original, en git) §5-§6"]
 estado: "propuesta (parcialmente implementada)"
 ---
 

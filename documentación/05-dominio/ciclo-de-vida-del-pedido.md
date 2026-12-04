@@ -2,8 +2,8 @@
 title: "Ciclo de vida del pedido y del pago"
 description: "Máquinas de estado de orders.status y payments.status, quién provoca cada transición, cómo se muestra cada estado en la UI (Badge y seguimiento), los vencimientos y los casos de carrera (un pago que llega con el pedido ya anulado)."
 keywords: ["estados", "máquina de estados", "order_status", "payment_status", "pending", "paid", "processing", "shipped", "delivered", "cancelled", "refunded", "vencimiento", "expires_at", "badge", "seguimiento", "carrera", "idempotencia"]
-related: ["03-base-de-datos/tablas-pedidos-y-pagos.md", "03-base-de-datos/funciones-y-triggers.md", "04-diseno/estados-y-mensajes.md", "06-implementacion/pago-transferencia.md"]
-source: ["03-base-de-datos/sql/ecommerce_schema.sql §1, §10, §11", "_archivo/diseno-almacen.md §5.3 (Pedidos), §6", "../transbank/documentación/README.md (Invariantes)", "../flow/documentación/03-api-reference/payment.md"]
+related: ["03-base-de-datos/tablas-pedidos-y-pagos.md", "03-base-de-datos/funciones-y-triggers.md", "04-diseno/estados-y-mensajes.md", "04-diseno/textos-propuestos.md", "06-implementacion/pago-transferencia.md"]
+source: ["03-base-de-datos/sql/ecommerce_schema.sql §1, §10, §11", "diseno-almacen.md (original, en git) §5.3 (Pedidos), §6", "../transbank/documentación/README.md (Invariantes)", "../flow/documentación/03-api-reference/payment.md"]
 estado: "definido (estados en SQL) · transiciones de app: propuesta"
 ---
 
@@ -56,7 +56,7 @@ Un pedido tiene **N intentos**. Solo uno debería quedar `paid`. Antes de crear 
 
 ## Cómo se muestra (UI)
 
-✅ Implementado en la 7.1 (`src/lib/orders/customer-view.ts`, D-026). La línea de cada estado (B24) está en `orderStatusLine`; las que no tienen diseño son propuestas del agente, aprobadas por el dueño el 26-10-2026 (`_archivo/pendientes-del-dueno-fase-7.md`, T2).
+✅ Implementado en la 7.1 (`src/lib/orders/customer-view.ts`, D-026). La línea de cada estado (B24) está en `orderStatusLine`; las que no tienen diseño son propuestas del agente, aprobadas por el dueño el 26-10-2026 (T2; textos en [textos propuestos](../04-diseno/textos-propuestos.md#71--mis-pedidos-y-detalle-de-pedido)).
 
 | `orders.status` | `Badge` (Mis pedidos) | Seguimiento (4 pasos) |
 |---|---|---|

@@ -3,7 +3,7 @@ title: "Guía: transferencia bancaria, reserva de 48 h y cron de vencimiento"
 description: "Cómo implementar el pago por transferencia (pantalla de datos, reserva con expires_at), la confirmación manual por un admin y el cron que anula los pedidos vencidos de cualquier medio de pago."
 keywords: ["transferencia", "48 horas", "reserva", "expires_at", "cron", "vencimiento", "cancel_order", "confirmar pago", "datos bancarios", "copiar", "CRON_SECRET"]
 related: ["05-dominio/ciclo-de-vida-del-pedido.md", "04-diseno/estados-y-mensajes.md", "03-base-de-datos/funciones-y-triggers.md"]
-source: ["_archivo/diseno-almacen.md §2.3, §4.4, §5.3", "03-base-de-datos/sql/ecommerce_schema.sql §11"]
+source: ["diseno-almacen.md (original, en git) §2.3, §4.4, §5.3", "03-base-de-datos/sql/ecommerce_schema.sql §11"]
 estado: "vigente (fase 6, 2026-10-25)"
 ---
 

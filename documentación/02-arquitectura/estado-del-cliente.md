@@ -3,7 +3,7 @@ title: "Estado del cliente: carro en Zustand y sincronización con la base de da
 description: "Cómo es useCartStore desde la fase 4 (CartItem por variante, setQuantity, persist v1 con migrate), cómo se evita el hydration mismatch, cómo se valida contra la BD y cómo se sincronizará con carts/cart_items en la fase 5."
 keywords: ["zustand", "useCartStore", "useCartUi", "carro", "carrito", "persist", "localStorage", "hidratación", "sync", "cart_items", "CartItem", "variant_id", "refreshCart", "migrate"]
 related: ["06-implementacion/carro.md", "03-base-de-datos/tablas-usuarios-y-carrito.md", "04-diseno/componentes.md"]
-source: ["src/store/cart-store.ts", "src/store/cart-ui-store.ts", "src/components/cart/", "_archivo/diseno-almacen.md §2.10, §6", "03-base-de-datos/sql/ecommerce_schema.sql §5, §11"]
+source: ["src/store/cart-store.ts", "src/store/cart-ui-store.ts", "src/components/cart/", "diseno-almacen.md (original, en git) §2.10, §6", "03-base-de-datos/sql/ecommerce_schema.sql §5, §11"]
 estado: "store e hidratación: vigente (fase 4) · sincronización con cart_items: vigente (fase 5)"
 ---
 

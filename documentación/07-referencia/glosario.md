@@ -3,7 +3,7 @@ title: "Glosario: términos del negocio, del diseño y del código"
 description: "Equivalencias entre los términos en español de Chile (UI y negocio), los identificadores del código y la base de datos, y los términos de las pasarelas de pago."
 keywords: ["glosario", "términos", "vocabulario", "carro", "despacho", "boleta", "factura", "comuna", "RUT", "giro", "razón social", "buy_order", "token_ws", "flowOrder", "SKU", "variante"]
 related: ["04-diseno/principios-voz-y-accesibilidad.md", "05-dominio/formatos-chile.md"]
-source: ["_archivo/diseno-almacen.md", "03-base-de-datos/sql/ecommerce_schema.sql"]
+source: ["diseno-almacen.md (original, en git)", "03-base-de-datos/sql/ecommerce_schema.sql"]
 estado: "vigente"
 ---
 

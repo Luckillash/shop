@@ -1,9 +1,9 @@
 ---
 title: "Convenciones de código"
-description: "Idioma, nombres, imports, separación servidor/cliente, estilos, manejo de dinero y fechas, y cómo dar una tarea por terminada."
-keywords: ["convenciones", "naming", "idioma", "alias @/", "server-only", "use client", "css modules", "dinero", "CLP", "enteros", "fechas", "zona horaria", "definition of done"]
-related: ["01-fundamentos/stack-y-versiones.md", "02-arquitectura/estructura-de-carpetas.md", "05-dominio/formatos-chile.md"]
-source: ["src/lib/redis.ts", "src/store/cart-store.ts", "src/app/api/health/route.ts", "tsconfig.json", "_archivo/diseno-almacen.md §2.2, §6"]
+description: "Idioma, nombres, imports, separación servidor/cliente, estilos, manejo de dinero y fechas, git y despliegue, y cómo dar una tarea por terminada."
+keywords: ["convenciones", "naming", "idioma", "alias @/", "server-only", "use client", "css modules", "dinero", "CLP", "enteros", "fechas", "zona horaria", "git", "commit", "push", "despliegue", "definition of done"]
+related: ["01-fundamentos/stack-y-versiones.md", "01-fundamentos/forma-de-trabajo.md", "01-fundamentos/entorno-local.md", "02-arquitectura/estructura-de-carpetas.md", "05-dominio/formatos-chile.md"]
+source: ["src/lib/redis.ts", "src/store/cart-store.ts", "src/app/api/health/route.ts", "tsconfig.json", "diseno-almacen.md (original, en git) §2.2, §6"]
 estado: "vigente"
 ---
 
@@ -62,10 +62,21 @@ estado: "vigente"
 
 - Pocos y en español. Explican el *por qué*, no el *qué* (ver `src/lib/redis.ts`).
 
+## Git y despliegue
+
+- Repositorio `Luckillash/shop` (público), rama de producción `main`. Vercel (proyecto `shop`) **despliega `audazia.dev` en cada push a `main`**: un push es un despliegue a producción.
+- Haz commit o push **solo cuando el dueño lo pida**.
+- **Un commit por subetapa.** Si `git status` muestra cambios sin commit de otra subetapa, no los mezcles con los tuyos sin preguntar; si te piden el commit, haz primero el de la subetapa anterior.
+- No subas secretos (`.env.local`, `.claude/settings.local.json`). `.mcp.json` está versionado: los tokens se leen de variables de entorno.
+- `AGENTS.md` lo regenera `next dev` (trampa 10): si aparece modificado, inclúyelo en el commit para dejar el árbol limpio.
+- Además de git, cada cambio se anota en [08-estado/registro-de-cambios.md](../08-estado/registro-de-cambios.md), que es el historial legible.
+- Antes de desplegar algo que borre datos o cambie producción, pregunta ([forma-de-trabajo.md](forma-de-trabajo.md#cambios-que-afectan-producción)).
+
 ## Cuándo una tarea está terminada
 
-1. `npm run build` termina sin errores (incluye la validación de TypeScript).
+1. `npm run build` termina sin errores (incluye la validación de TypeScript), sin *blocking-route* ni *resumable* y con las mismas marcas ○/◐ en las rutas.
 2. `npm run lint` no muestra errores.
 3. `npm run test:run` pasa. Si agregaste lógica pura (formatos, cálculos, mapeos de estados de pago), agregaste su `*.test.ts` al lado ([entorno-local.md](entorno-local.md#tests-vitest)).
-4. Si cambiaste el esquema: el SQL nuevo está en `03-base-de-datos/sql/` y está documentado en `03-base-de-datos/`.
-5. Si la tarea cerró una brecha o tomó una decisión: actualiza [07-referencia/brechas-diseno-vs-datos.md](../07-referencia/brechas-diseno-vs-datos.md), [02-arquitectura/decisiones.md](../02-arquitectura/decisiones.md) y [08-estado/avance.md](../08-estado/avance.md).
+4. Si tocaste pantallas o rutas: hiciste la [prueba de punta a punta](entorno-local.md#pruebas-de-punta-a-punta) con `next start` (Edge por CDP a 1280 y 390 px, códigos HTTP con `curl -I`).
+5. Si cambiaste el esquema: el SQL nuevo está en `03-base-de-datos/sql/` (en `ecommerce_schema.sql` y en su copia `AAAA-MM-DD_*.sql`), está documentado en `03-base-de-datos/`, revisaste los advisors y regeneraste `src/types/database.ts`.
+6. Actualizaste los documentos de la lista [Al terminar una subetapa](forma-de-trabajo.md#al-terminar-una-subetapa) que correspondan (avance, registro de cambios, hoja de ruta, brechas, decisiones…).

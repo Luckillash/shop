@@ -1,8 +1,8 @@
 ---
 title: "Variables de entorno"
-description: "Todas las variables de entorno, actuales y previstas: para qué sirven, si son públicas o secretas, sus valores de desarrollo y el problema de .gitignore con .env.example."
-keywords: ["env", ".env.local", ".env.example", "variables de entorno", "REDIS_URL", "SUPABASE", "SERVICE_ROLE", "WEBPAY", "FLOW", "CRON_SECRET", "NEXT_PUBLIC", "secretos"]
-related: ["01-fundamentos/entorno-local.md", "06-implementacion/integrar-supabase.md", "07-referencia/checklist-produccion.md"]
+description: "Todas las variables de entorno, actuales y previstas: para qué sirven, si son públicas o secretas, sus valores de desarrollo, cómo quedaron en Vercel (proyecto, secretas *sensitive*, Preview) y el problema de .gitignore con .env.example."
+keywords: ["env", ".env.local", ".env.example", "variables de entorno", "REDIS_URL", "SUPABASE", "SERVICE_ROLE", "WEBPAY", "FLOW", "CRON_SECRET", "NEXT_PUBLIC", "secretos", "vercel", "sensitive", "preview"]
+related: ["01-fundamentos/entorno-local.md", "06-implementacion/integrar-supabase.md", "07-referencia/checklist-produccion.md", "06-implementacion/hoja-de-ruta.md"]
 source: [".env.example", ".gitignore", "src/lib/redis.ts", "src/lib/payments/config.ts", "src/lib/email/send.ts"]
 estado: "vigente"
 ---
@@ -36,6 +36,24 @@ estado: "vigente"
 `GITHUB_PERSONAL_ACCESS_TOKEN` no es de la app: la usa el MCP `github` y vive como variable de entorno del usuario de Windows (no en `.env.local`). Token *fine-grained* limitado al repositorio `Luckillash/shop`.
 
 Las credenciales que usan los MCP `flow` y `transbank` viven en `../flow/.env` y `../transbank/.env`. Esos archivos **no** los lee la app: las de Flow sandbox se copiaron a `.env.local` el 2026-10-25.
+
+## En Vercel
+
+Primer despliegue: 25-10-2026 (`dpl_4JNAArWFKKNiZ4cWJdupzYwedcCS`, commit `e7a0578`).
+
+| Qué | Cómo quedó |
+|---|---|
+| Proyecto | `shop` (`prj_B1J18wYtEqSEEY8dwFGpAziwU62q`), equipo `lucas-projects-d43692ba`, plan **Hobby** (cron diario, D-021) |
+| Git | `Luckillash/shop`, rama de producción `main`: **cada push a `main` despliega** |
+| Dominios | `audazia.dev` (producción, HTTPS de Vercel) y `www.audazia.dev` → 308 a `audazia.dev` |
+| Región de las funciones | `iad1` (Washington). Falta compararla con la región de Supabase ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)) |
+| Variables (Production y Preview) | 19, copiadas de `.env.local` salvo: `NEXT_PUBLIC_SITE_URL=https://audazia.dev`, un `CRON_SECRET` propio (distinto del local) y **sin** `REDIS_URL` (sin Redis el rate limiting es fail-open, D-005, y `/api/health` responde 503) |
+| Secretas | `SUPABASE_SECRET_KEY`, `WEBPAY_API_KEY`, `FLOW_SECRET_KEY`, `CRON_SECRET` y `RESEND_API_KEY` se cargaron como *sensitive*: **no se pueden volver a leer** desde Vercel. Para disparar el cron a mano (o para `pg_cron`, D-021) hay que generar un `CRON_SECRET` nuevo, cargarlo y redesplegar |
+| Sin definir todavía | `BEST_SELLERS_SINCE` (al lanzar, con la fecha de lanzamiento, por ejemplo `2026-11-15T00:00:00-03:00`; T17) y `ANON_CLEANUP_ENABLED` (`true` borra cada día hasta 500 invitados sin pedidos con 30 días sin actividad; T18). Las dos se aplican recién en el próximo deploy. Ver las [tareas del dueño](../06-implementacion/hoja-de-ruta.md#tareas-del-dueño) |
+
+- **`NEXT_PUBLIC_SITE_URL` de Preview apunta a producción.** En un despliegue de preview, el `return_url` de Webpay, `urlReturn`/`urlConfirmation` de Flow y los enlaces de los correos van a `audazia.dev`, no al preview. Si se van a probar pagos en previews: sacar la variable de Preview y hacer que el código use `VERCEL_URL` (o la URL del branch) cuando falte. Si no, se puede dejar así.
+- **Resend de producción:** en Vercel quedó la llave local (`almacen-local`), que comparte la llave entre el equipo del dueño y producción. Falta la llave `almacen-produccion` (*Sending access* solo para `mail.audazia.dev`): la crea el dueño en Resend → *API Keys* y la carga **él mismo** en Vercel (`RESEND_API_KEY`, Production), para que no pase por el chat. Después, redesplegar y comprobar con un pedido por transferencia que llega el correo.
+- **Para producción** también faltan `REDIS_URL` y las credenciales de producción de Webpay (`WEBPAY_ENV=production`, `WEBPAY_COMMERCE_CODE`, `WEBPAY_API_KEY`) y Flow (`FLOW_API_URL=https://www.flow.cl/api`, `FLOW_API_KEY`, `FLOW_SECRET_KEY`). Ver el [checklist de producción](checklist-produccion.md).
 
 ## Reglas
 

@@ -3,7 +3,7 @@ title: "Diseño Almacén: principios, voz y contenido, accesibilidad"
 description: "Los 4 principios del diseño, cómo escribir los textos de la interfaz (tú, español de Chile, sentence case, sin exclamaciones, fechas concretas, cifras) y las reglas de accesibilidad."
 keywords: ["principios", "voz", "tono", "microcopy", "textos", "sentence case", "tú", "español de chile", "accesibilidad", "a11y", "aria", "focus", "role alert", "role status", "WCAG"]
 related: ["04-diseno/estados-y-mensajes.md", "04-diseno/componentes.md", "05-dominio/formatos-chile.md"]
-source: ["_archivo/diseno-almacen.md §1, §2.1, §2.2, §2.9"]
+source: ["diseno-almacen.md (original, en git) §1, §2.1, §2.2, §2.9"]
 estado: "definido"
 ---
 

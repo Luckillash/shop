@@ -3,7 +3,7 @@ title: "Tokens del design system Almacén"
 description: "Valores de color (claro/oscuro), tipografía, espaciado, tamaños, breakpoints, radios, sombras, z-index, imágenes, movimiento e íconos, y cómo declararlos como variables CSS en globals.css."
 keywords: ["tokens", "colores", "color", "paleta", "tipografía", "fuentes", "Bricolage Grotesque", "Instrument Sans", "espaciado", "breakpoints", "radius", "sombras", "z-index", "dark mode", "variables css", "globals.css"]
 related: ["04-diseno/componentes.md", "06-implementacion/portar-design-system.md", "04-diseno/principios-voz-y-accesibilidad.md"]
-source: ["_archivo/diseno-almacen.md §2.4-§2.8, §6"]
+source: ["diseno-almacen.md (original, en git) §2.4-§2.8, §6"]
 estado: "vigente (aplicado en src/app/globals.css)"
 ---
 

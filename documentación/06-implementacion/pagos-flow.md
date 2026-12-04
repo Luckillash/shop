@@ -61,7 +61,7 @@ Redirección: `redirect(url + "?token=" + token)` (GET), directo desde la Server
 
 ## Probar en sandbox
 
-- `urlConfirmation` debe ser **alcanzable desde internet**. Flow acepta `http://localhost` al crear la orden, pero no puede enviar la confirmación ahí. Usa un túnel (cloudflared, ngrok) y pon su URL en `NEXT_PUBLIC_SITE_URL`.
+- `urlConfirmation` debe ser **alcanzable desde internet**. Flow acepta `http://localhost` al crear la orden, pero no puede enviar la confirmación ahí. Usa un túnel (cloudflared, ngrok) y pon su URL en `NEXT_PUBLIC_SITE_URL`, o prueba desde el sitio desplegado (`audazia.dev`, ver abajo). Ojo: en los previews de Vercel `NEXT_PUBLIC_SITE_URL` apunta a producción ([variables-de-entorno.md](../07-referencia/variables-de-entorno.md#en-vercel)).
 - Tarjeta `4051885600446623`, CVV `123`, RUT `11111111-1`, clave `123`.
 - **No uses `@example.com` en `email`**: Flow responde 400 con el código 1620.
 - MCP `flow`: `flow_payment_create` y `flow_payment_getStatus` para explorar las respuestas sin escribir código.
@@ -82,3 +82,14 @@ Redirección: `redirect(url + "?token=" + token)` (GET), directo desde la Server
 Diferencias con la propuesta: **sin `optional`** (Flow lo muestra al pagador, trampa 70). Un intento `failed` (reemplazado o anulado por el cron) que Flow cobra igual se registra como `paid` y se reembolsa (D-020).
 
 **Verificado en sandbox** (pedidos 1027, 1028, 1030): rechazo en el simulador (`status` 3) → *Tu pago en Flow no se completó* con Flow preseleccionado → reintento pagado (`status` 2) → Confirmación *Pagado con Webpay vía Flow*; confirmación simulada con `curl` (repetida e idempotente); pago después de que el cron anuló el pedido → reembolso en Flow + alerta. **Sin túnel** (D-024). **`urlConfirmation` real** probada el 25-10-2026 desde `https://audazia.dev` (pedido 1036): con la pestaña cerrada al aprobarse el pago, el aviso de Flow dejó el pedido `paid` sin pasar por `urlReturn`.
+
+### `urlConfirmation` en `audazia.dev` (25-10-2026) ✅
+
+Compra en Flow sandbox desde `https://audazia.dev`, pedido **1036** ($18.990), cerrando la pestaña al aprobarse el pago:
+
+- Antes de comprar: la ruta respondió `200 ok` con un token desconocido y `400` sin token.
+- Flow envió el **POST** a `/api/pagos/flow/confirmacion` a las **00:29:23 UTC** (petición `wt6jl-1792974562240-e3480420aafd`, despliegue `dpl_7i3NUYBRvUy6brAJCyEyHeTNhwc1`). El intento `1036-1` pasó a `paid` **0,8 s** después y el pedido a `paid`, con el stock descontado (movimiento `sale` −1) y el correo de confirmación enviado desde `pedidos@mail.audazia.dev`.
+- **No hubo ningún GET a `/api/pagos/flow/retorno`**: el pago quedó registrado solo por el aviso del servidor.
+- Sin Redis en producción, el lock cayó al de la BD (`claim_payment`), como estaba previsto (D-005).
+
+⏳ **Repetirla con las credenciales de producción** de Flow (`FLOW_API_URL=https://www.flow.cl/api`, `FLOW_API_KEY`, `FLOW_SECRET_KEY`) antes de abrir la tienda ([checklist de producción](../07-referencia/checklist-produccion.md)). El pedido 1036 es de prueba: se borra con los demás.

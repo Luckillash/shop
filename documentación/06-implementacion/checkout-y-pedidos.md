@@ -3,7 +3,7 @@ title: "Guía: checkout y creación del pedido"
 description: "Implementación del checkout en 3 pasos con Server Actions: sesión (o sesión anónima), validación de Contacto y Despacho, cálculo del despacho, place_order, creación del intento de pago y redirección a Webpay, Flow o la transferencia."
 keywords: ["checkout", "server action", "place_order", "pedido", "validación", "useActionState", "contacto", "despacho", "pago", "redirect", "buy_order", "intento de pago", "invitado"]
 related: ["04-diseno/flujo-de-compra.md", "03-base-de-datos/funciones-y-triggers.md", "06-implementacion/pagos-webpay-plus.md", "06-implementacion/pagos-flow.md", "06-implementacion/pago-transferencia.md"]
-source: ["_archivo/diseno-almacen.md §5.2, §5.4", "03-base-de-datos/sql/ecommerce_schema.sql §11", "node_modules/next/dist/docs/01-app/02-guides/forms.md"]
+source: ["diseno-almacen.md (original, en git) §5.2, §5.4", "03-base-de-datos/sql/ecommerce_schema.sql §11", "node_modules/next/dist/docs/01-app/02-guides/forms.md"]
 estado: "vigente (fases 5 y 6)"
 ---
 
