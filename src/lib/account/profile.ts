@@ -42,6 +42,8 @@ export const PROFILE_MESSAGES = {
   generic: "No pudimos guardar tus cambios. Vuelve a intentarlo.",
   password: `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres en tu contraseña.`,
   samePassword: "Usa una contraseña distinta a la actual.",
+  currentPassword: "Escribe tu contraseña actual.",
+  currentPasswordWrong: "La contraseña actual no es correcta. Revísala y vuelve a intentarlo.",
   passwordChanged: "Cambiamos tu contraseña. Cerramos tu sesión en los demás dispositivos.",
   reauthenticate: "Por seguridad, vuelve a ingresar con tu contraseña actual y cámbiala de nuevo.",
   newsletterOn: "Listo: te vamos a escribir con novedades y ofertas.",
@@ -118,10 +120,18 @@ export function greetingName(row: Pick<ProfileRow, "first_name" | "full_name"> |
   return row?.full_name?.trim().split(/\s+/)[0] || null;
 }
 
-/** Contraseña nueva de Datos personales: un solo campo, mínimo 8 caracteres (artboard) */
-export function validatePasswordChange(input: { password: unknown }) {
+export type PasswordField = "currentPassword" | "password";
+
+/**
+ * Contraseña de Datos personales: la actual (la exige Supabase con *Require current password*,
+ * D-037; el artboard solo tiene la nueva) y la nueva, mínimo 8 caracteres
+ */
+export function validatePasswordChange(input: { currentPassword: unknown; password: unknown }):
+  Validation<{ currentPassword: string; password: string }, PasswordField> {
+  const currentPassword = typeof input.currentPassword === "string" ? input.currentPassword : "";
   const password = typeof input.password === "string" ? input.password : "";
-  return password.length >= MIN_PASSWORD_LENGTH
-    ? { ok: true as const, data: { password } }
-    : { ok: false as const, errors: { password: PROFILE_MESSAGES.password } };
+  const errors: FieldErrors<PasswordField> = {};
+  if (!currentPassword) errors.currentPassword = PROFILE_MESSAGES.currentPassword;
+  if (password.length < MIN_PASSWORD_LENGTH) errors.password = PROFILE_MESSAGES.password;
+  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, data: { currentPassword, password } };
 }

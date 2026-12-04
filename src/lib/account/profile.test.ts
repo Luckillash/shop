@@ -81,8 +81,21 @@ test("fullNameOf", () => {
   expect(fullNameOf("Camila", null)).toBe("Camila");
 });
 
-test("validatePasswordChange: mínimo 8 caracteres", () => {
-  expect(validatePasswordChange({ password: "corta" })).toEqual({ ok: false, errors: { password: PROFILE_MESSAGES.password } });
-  expect(validatePasswordChange({ password: "suficiente" })).toEqual({ ok: true, data: { password: "suficiente" } });
-  expect(validatePasswordChange({ password: null }).ok).toBe(false);
+test("validatePasswordChange: la actual es obligatoria y la nueva, de mínimo 8 caracteres", () => {
+  expect(validatePasswordChange({ currentPassword: "actual", password: "corta" })).toEqual({
+    ok: false,
+    errors: { password: PROFILE_MESSAGES.password },
+  });
+  expect(validatePasswordChange({ currentPassword: "", password: "suficiente" })).toEqual({
+    ok: false,
+    errors: { currentPassword: PROFILE_MESSAGES.currentPassword },
+  });
+  expect(validatePasswordChange({ currentPassword: null, password: null })).toEqual({
+    ok: false,
+    errors: { currentPassword: PROFILE_MESSAGES.currentPassword, password: PROFILE_MESSAGES.password },
+  });
+  expect(validatePasswordChange({ currentPassword: "actual", password: "suficiente" })).toEqual({
+    ok: true,
+    data: { currentPassword: "actual", password: "suficiente" },
+  });
 });

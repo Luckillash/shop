@@ -10,6 +10,7 @@ import {
   PROFILE_FIELDS,
   PROFILE_MESSAGES,
   profileFieldError,
+  type PasswordField,
   type ProfileField,
   type ProfileValues,
 } from "@/lib/account/profile";
@@ -103,19 +104,39 @@ export function ProfileForm({ initial, email, contactEmail }: { initial: Profile
 
 const PASSWORD_IDLE: PasswordState = { status: "idle" };
 
-/** Contraseña nueva: un campo (artboard). Al cambiarla se cierran las demás sesiones */
+const PASSWORD_INPUT_IDS: Record<PasswordField, string> = { currentPassword: "current-password", password: "new-password" };
+
+/**
+ * Contraseña actual y nueva (el artboard solo tiene la nueva; la actual la exige Supabase, D-037).
+ * Al cambiarla se cierran las demás sesiones
+ */
 export function PasswordForm() {
+  const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<FieldErrors<PasswordField>>({});
+  const focusField = useRef<PasswordField | null>(null);
   const [state, action, pending] = useActionState(async (prev: PasswordState, formData: FormData) => {
     const next = await changePassword(prev, formData);
-    if (next.status === "changed") setPassword("");
+    setErrors(next.status === "error" ? next.errors : {});
+    if (next.status === "error") focusField.current = next.errors.currentPassword ? "currentPassword" : next.errors.password ? "password" : null;
+    if (next.status === "changed") {
+      setCurrentPassword("");
+      setPassword("");
+    }
     return next;
   }, PASSWORD_IDLE);
-  const error = state.status === "error" ? state.errors.password : undefined;
+
+  // Como en *Tus datos*: el primer campo con error recibe el foco cuando dejan de estar deshabilitados
+  useEffect(() => {
+    if (pending || !focusField.current) return;
+    document.getElementById(PASSWORD_INPUT_IDS[focusField.current])?.focus();
+    focusField.current = null;
+  }, [pending]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData();
+    formData.set("currentPassword", currentPassword);
     formData.set("password", password);
     startTransition(() => action(formData));
   }
@@ -130,9 +151,18 @@ export function PasswordForm() {
       </div>
       {state.status === "changed" && <Notice tone="success">{PROFILE_MESSAGES.passwordChanged}</Notice>}
       {state.status === "error" && state.message && <Notice tone="danger">{state.message}</Notice>}
-      <TextField id="new-password" label="Contraseña nueva" type="password" autoComplete="new-password"
-        hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`} value={password} error={error} disabled={pending}
-        onChange={(e) => setPassword(e.target.value)} />
+      <TextField id={PASSWORD_INPUT_IDS.currentPassword} label="Contraseña actual" type="password" autoComplete="current-password"
+        value={currentPassword} error={errors.currentPassword} disabled={pending}
+        onChange={(e) => {
+          setCurrentPassword(e.target.value);
+          if (errors.currentPassword) setErrors((err) => ({ ...err, currentPassword: undefined }));
+        }} />
+      <TextField id={PASSWORD_INPUT_IDS.password} label="Contraseña nueva" type="password" autoComplete="new-password"
+        hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`} value={password} error={errors.password} disabled={pending}
+        onChange={(e) => {
+          setPassword(e.target.value);
+          if (errors.password) setErrors((err) => ({ ...err, password: undefined }));
+        }} />
       <div className={styles.formActions}>
         <Button type="submit" variant="secondary" loading={pending}>
           {pending ? "Cambiando la contraseña" : "Cambiar contraseña"}

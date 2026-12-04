@@ -158,7 +158,7 @@ Lo que no está en los artboards de Direcciones, Favoritos y Datos personales (D
 - Solo el nombre es obligatorio; apellido, teléfono y RUT son opcionales.
 - *Correos de la tienda* se guarda al marcar o desmarcar: *Listo: te vamos a escribir con novedades y ofertas.* / *Listo: ya no te vamos a escribir con novedades.*
 - Después de cambiar la contraseña: *Cambiamos tu contraseña. Cerramos tu sesión en los demás dispositivos.* Las otras sesiones caen al renovar su token (hasta 1 hora). Si se activa *Secure password change* en Supabase y la sesión es antigua: *Por seguridad, vuelve a ingresar con tu contraseña actual y cámbiala de nuevo.*
-- **Recomendación de seguridad (opcional):** hoy se puede cambiar la contraseña sin escribir la actual (así es el artboard). Activar *Secure password change* en Supabase → Authentication → Providers → Email obliga a haber ingresado hace poco; la app ya tiene el aviso para ese caso.
+- **Contraseña actual (D-037, 04-12-2026):** el artboard solo tiene *Contraseña nueva*; ahora va antes un campo *Contraseña actual*. Sin escribirla: *Escribe tu contraseña actual.* Si no coincide: *La contraseña actual no es correcta. Revísala y vuelve a intentarlo.* Lo exige Supabase con *Require current password* (se descartó *Secure password change* porque rompe la cuenta del invitado).
 - La nota para eliminar la cuenta se muestra también en móvil. El correo de contacto sigue siendo `hola@almacen.cl` (de ejemplo, T8).
 
 **Checkout**

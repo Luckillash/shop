@@ -7,7 +7,7 @@ import { PASSWORD_RATE_LIMIT } from "@/lib/rate-limit";
 import { rateLimiter } from "@/lib/rate-limit-server";
 import { accountClient } from "@/lib/wishlist/server";
 import { ADDRESS_MESSAGES, MAX_ADDRESSES, validateAddress } from "./addresses";
-import { PROFILE_MESSAGES, validatePasswordChange, validateProfile } from "./profile";
+import { PROFILE_MESSAGES, validatePasswordChange, validateProfile, type PasswordField } from "./profile";
 
 // Direcciones y Datos personales (7.5, D-030). Cada acción verifica que la sesión sea de una cuenta
 // normal (no invitado), usa el cliente del usuario (RLS) y filtra además por user_id: así nunca toca
@@ -176,16 +176,17 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
 
 export type PasswordState =
   | { status: "idle" }
-  | { status: "error"; errors: FieldErrors; message?: string }
+  | { status: "error"; errors: FieldErrors<PasswordField>; message?: string }
   | { status: "changed" };
 
 /**
- * Contraseña nueva (artboard: un solo campo). updateUser con la sesión actual; si Supabase pide
- * reautenticación (*Secure password change*), se le pide volver a ingresar. Después se cierran las
- * demás sesiones, como dice el artboard.
+ * Contraseña nueva con la actual (D-037). updateUser con la sesión actual y current_password, que
+ * Supabase valida con *Require current password* (sin la opción, lo ignora). *Secure password
+ * change* queda desactivada porque rompe la cuenta del invitado (D-037); si alguna vez se activa,
+ * reauthentication_needed pide volver a ingresar. Después se cierran las demás sesiones (artboard).
  */
 export async function changePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
-  const parsed = validatePasswordChange({ password: formData.get("password") });
+  const parsed = validatePasswordChange({ currentPassword: formData.get("currentPassword"), password: formData.get("password") });
   if (!parsed.ok) return { status: "error", errors: parsed.errors };
 
   const account = await accountClient();
@@ -197,8 +198,14 @@ export async function changePassword(_prev: PasswordState, formData: FormData): 
   }
   await rateLimiter.hit(PASSWORD_RATE_LIMIT, userId);
 
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+    current_password: parsed.data.currentPassword,
+  });
   if (error) {
+    if (error.code === "current_password_mismatch" || error.code === "current_password_required") {
+      return { status: "error", errors: { currentPassword: PROFILE_MESSAGES.currentPasswordWrong } };
+    }
     if (error.code === "same_password") return { status: "error", errors: { password: PROFILE_MESSAGES.samePassword } };
     if (error.code === "weak_password") return { status: "error", errors: { password: PROFILE_MESSAGES.password } };
     if (error.code === "reauthentication_needed" || error.code === "reauthentication_not_valid") {
