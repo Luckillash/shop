@@ -177,7 +177,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | **Borrar los usuarios y pedidos de prueba** (pasos en el checklist, *Base de datos*) | 👥 | 🔴 |
 | Activar **Leaked password protection** | 👤 | 🔴 |
 | **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |
-| Activar **Require current password**, no *Secure password change* (D-037: esa rompe la cuenta del invitado con una sesión de más de 24 h). ✅ El código ya pide *Contraseña actual* en Datos personales (04-12-2026); falta desplegarlo, activar la opción y probarla ([checklist](../07-referencia/checklist-produccion.md)) | 👥 | 🟠 |
+| ✅ **Require current password when updating** activa desde el 04-12-2026 (D-037), en vez de *Secure password change*, que rompe la cuenta del invitado con una sesión de más de 24 h. Datos personales pide *Contraseña actual* (`70d2725`); probado por el dueño en `audazia.dev`: la actual equivocada da el error y la correcta cambia la contraseña | 👥 | 🟠 |
 | ✅ **Captcha** con Turnstile: activo desde el 04-12-2026 (D-035). Widget, variable en Vercel, *Secret key* en Supabase, prueba en `audazia.dev` y Cloudflare en la política de privacidad | 👥 | 🟠 |
 
 ### Infraestructura (👥)

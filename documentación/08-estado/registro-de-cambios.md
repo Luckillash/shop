@@ -15,6 +15,7 @@ Formato: `## AAAA-MM-DD` → una viñeta por cambio, con el área entre corchete
 
 ## 2026-12-04
 
+- [config] ***Require current password when updating* activa** en Supabase (D-037), después de desplegar `70d2725`. Probado por el dueño en `audazia.dev` con `prueba.fase5@almacen.cl` (contraseña temporal puesta con la llave secreta): la actual equivocada da el error y la correcta cambia la contraseña. Trampa 111: las sesiones abiertas con un enlace del correo no piden la actual.
 - [código] **Contraseña actual en Datos personales** (D-037): campo *Contraseña actual* antes de *Contraseña nueva*, `validatePasswordChange` con las dos (tests), `changePassword` envía `current_password` y muestra *La contraseña actual no es correcta…* con `current_password_mismatch`. Se descarta *Secure password change* porque rompe la cuenta del invitado con una sesión de más de 24 h (trampa 110). Falta desplegar y activar *Require current password* en Supabase.
 - [config] **Captcha activo en producción** (D-035): *Secret key* de Turnstile en Supabase y despliegue `305ee09`. Supabase rechaza sin token (`captcha_failed`); en `audazia.dev` pasan los cuatro formularios (invitado, Ingresar, Crear cuenta y la recuperación de punta a punta, probados por el dueño en incógnito); E2E con el captcha activo: `acceso` y `checkout-transferencia` (escritorio) pasan y la pantalla de invitado se omite con el aviso del captcha. Pedido 1076 creado y anulado.
 - [texto] Política de privacidad (borrador T20): Cloudflare Turnstile en los datos, en *Con quién los compartimos* y en cookies.

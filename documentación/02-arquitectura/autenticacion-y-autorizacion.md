@@ -77,7 +77,7 @@ Lo que está en el panel de Supabase y no en el código. Sirve para revisarlo, o
 |---|---|
 | *URL Configuration* → *Site URL* | `https://audazia.dev` (dueño, 25-10-2026; antes `http://localhost:3000`) |
 | *URL Configuration* → *Redirect URLs* | `http://localhost:3000/auth/confirm` · `http://localhost:3000/**` · `https://audazia.dev/**` · `http://localhost:3310/**` (el puerto de `next start`) |
-| *Sign In / Providers* | Correo con confirmación activada · *Allow anonymous sign-ins* activado (D-008). *Leaked password protection* y *Require current password* (D-037) sin activar; *Secure password change* queda apagada a propósito (trampa 110) ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)) |
+| *Sign In / Providers* | Correo con confirmación activada · *Allow anonymous sign-ins* activado (D-008). *Require current password when updating* activa (D-037, 04-12-2026; no se aplica a las sesiones abiertas con un enlace del correo, trampa 111); *Leaked password protection* sin activar; *Secure password change* queda apagada a propósito (trampa 110) ([hoja de ruta, fase 8](../06-implementacion/hoja-de-ruta.md#fase-8--pasar-a-producción-)) |
 | *SMTP Settings* | Resend (`smtp.resend.com:465`), remitente *Almacén* en `mail.audazia.dev` (D-022, D-027) |
 | *Email Templates* | Las 6 de `supabase/templates/`, con `token_hash` (ver arriba) |
 
@@ -129,7 +129,7 @@ Alternativa descartada por ahora: crear el pedido con el cliente admin desde el 
 
 - **Server Actions** (`src/lib/account/actions.ts`, `src/lib/wishlist/actions.ts`): `accountClient()` (`src/lib/wishlist/server.ts`) verifica con `getClaims()` una sesión **no anónima** y devuelve el cliente del usuario; cada consulta filtra además por `user_id` (el RLS de un admin deja ver las filas de todos). Sin la llave secreta.
 - **`profiles`**: el cliente solo puede actualizar las columnas editables (grant por columna, M10); `role` se cambia con SQL. `newsletter_opt_in_at` la fecha la pone la BD.
-- **Contraseña desde Datos personales:** `updateUser({ password, current_password })` con la sesión actual + `signOut({ scope: 'others' })`; rate limiting por usuario. Supabase valida la actual solo con *Require current password* activa (D-037); sin ella la ignora. Las otras sesiones caen al renovar su token (trampa 86).
+- **Contraseña desde Datos personales:** `updateUser({ password, current_password })` con la sesión actual + `signOut({ scope: 'others' })`; rate limiting por usuario. Supabase valida la actual con *Require current password when updating* (activa desde el 04-12-2026, D-037), salvo en las sesiones abiertas con un enlace del correo (trampa 111). Las otras sesiones caen al renovar su token (trampa 86).
 - **Favoritos:** solo con cuenta. Un invitado o alguien sin sesión va a `/ingresar?volver=…&favorito=<id>`; `signIn` guarda el producto pendiente (B23).
 
 ## Checklist por acción
