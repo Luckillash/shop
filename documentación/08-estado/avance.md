@@ -99,7 +99,7 @@ Antes de la fase 5: Supabase tiene el esquema, el seed de Almacén y las funcion
 | 0 · Base del proyecto | ✅ Terminada (23-10-2026) | — |
 | 1 · Base de datos y Supabase | ✅ Terminada (23-10-2026) | — |
 | 2 · Design system | ✅ Terminada (23-10-2026; revisión visual 24-10-2026) | — |
-| 3 · Catálogo | ✅ Terminada (24-10-2026) | Filtros Tipo y Color ✅ (04-12-2026, M5, D-039; sin commit ni despliegue). Pendientes registrados en la [hoja de ruta](../06-implementacion/hoja-de-ruta.md): fecha de entrega por comuna (B35) → fase 5; `next/image` (D-015) → cuando estén las fotos reales, antes de producción; filtros Tipo y Color (M5, B17) → cuando se definan los tipos |
+| 3 · Catálogo | ✅ Terminada (24-10-2026) | Filtros Tipo y Color ✅ (04-12-2026, M5, D-039; desplegados con `aeb6e34`). Pendientes registrados en la [hoja de ruta](../06-implementacion/hoja-de-ruta.md): fecha de entrega por comuna (B35) → fase 5; `next/image` (D-015) → cuando estén las fotos reales, antes de producción; filtros Tipo y Color (M5, B17) → cuando se definan los tipos |
 | 4 · Carro | ✅ Terminada (24-10-2026) | — |
 | 5 · Cuenta y checkout | ✅ Terminada (24-10-2026; fecha en la Ficha 25-10-2026) | — |
 | 6 · Pagos | ✅ Terminada (25-10-2026) | `urlConfirmation` real ✅ probada en `audazia.dev` (25-10-2026, pedido 1036). Resend ✅ y datos bancarios reales ✅ (25-10-2026) |
