@@ -19,6 +19,7 @@ Formato: `## AAAA-MM-DD` → una viñeta por cambio, con el área entre corchete
 - [config] **`ANON_CLEANUP_ENABLED=true`** en Vercel → Production (T18, decisión del dueño): el cron borra los invitados sin pedidos con 30 días sin actividad.
 - [bd] Cupones de prueba **BIENVENIDA10 y DESCUENTO5000 desactivados** (`is_active = false`, decisión del dueño).
 - [docs] Decisiones del dueño: reglas de despacho confirmadas (express en toda la RM, también las rurales; retiro desde el día hábil siguiente) y suscripción del footer deshabilitada hasta tener un proveedor (7c). Las alertas de pago (`payment_alerts`) las atiende el dueño.
+- [docs] Hoja de ruta: lista de lo que le queda al dueño, por bloques de lo más rápido a lo más lento, y la revisión pendiente del cron del 05-12 (primer borrado real de invitados).
 - [config] **Leaked password protection** activada en Supabase por el dueño; comprobado con `get_advisors` (el aviso ya no aparece).
 
 - [código] **Metadata y Open Graph por página** (D-042): `metadataBase`, título y descripción en cada página, canónicas sin filtros ni página, `noindex, nofollow` en carro, checkout, pedido, cuenta, ingresar y administración (`/buscar`, `noindex, follow`), `robots.txt` (`Disallow: /` en previews), `sitemap.xml` con los productos activos (`getSitemapProducts`) e imagen OG de la marca (`opengraph-image.tsx`). Helpers en `src/lib/seo/metadata.ts`, con tests. Textos en textos propuestos; trampa 114.

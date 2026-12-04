@@ -75,7 +75,7 @@ estado: "vigente"
 - [ ] Emisión de boleta o factura electrónica resuelta (D-012). El pedido ya guarda el tipo de documento y los datos de la factura, pero no se emite nada.
 
 ## Infraestructura y monitoreo
-- [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17). ✅ `ANON_CLEANUP_ENABLED=true` en Production desde el 04-12-2026 (T18, *plain*; desplegado con `ce54742`).
+- [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17). ✅ `ANON_CLEANUP_ENABLED=true` en Production desde el 04-12-2026 (T18, *plain*; desplegado con `ce54742`). ⏳ Falta comprobar el cron del 05-12-2026: `[cron] limpiar-anonimos` con `dryRun: false` y `deleted` > 0, sin errores.
 - [x] Región de las funciones (04-12-2026, con el visto bueno del dueño): `"regions": ["pdx1"]` en `vercel.json` (commit `ce54742`), junto a Supabase (`us-west-2`). Antes estaban en `iad1` (Washington). Medido desde Chile con `curl -w "%{time_total}"`, 12 veces: `/buscar?q=<palabra al azar>` (sin caché, consulta la BD) bajó de una mediana de **1,25 s a ~0,66 s**. La Ficha casi no cambia (0,71 s → 0,62–0,73 s) porque sale del caché (`X-Vercel-Cache: HIT`); su TTFB no sirve para medir la región.
 - [x] `NEXT_PUBLIC_SITE_URL` solo en Production (04-12-2026, D-040): un preview usa su propia URL (`VERCEL_URL`). Para probar pagos en un preview hace falta un *Protection Bypass* (trampa 116).
 - [ ] Monitoreo: la portada `https://audazia.dev` en un servicio de uptime; revisar *Observability* de Vercel (errores de las funciones) después de las primeras compras.
