@@ -148,7 +148,7 @@ Decisión del dueño (25-10-2026): los datos de prueba **se dejan** hasta produc
 | Enviado / entregados (`cancel_order` no los acepta: stock a mano o con el catálogo real) | 1040 / 1043, 1044, 1047, 1077 |
 | Reembolsados | 1029, 1045 |
 | Anulados | el resto (1001–1004, 1007–1019, 1023–1026, 1030–1035, 1039, 1041, 1042, 1046, 1048). El 1042 tiene el pago de Flow sandbox sin reembolsar y la alerta `refund_failed` abierta |
-| Usuarios | 72: 9 con correo (`lucassalazarc@outlook.com`, que se queda, `prueba.fase5@almacen.cl`, 6 de mailinator y `prueba-e2e-resena-mx992l6h@maildrop.cc`) y 63 anónimos (el más antiguo, del 25-10-2026; 13 son de la suite E2E y 6 de la revisión visual, la mayoría con pedidos, así que la limpieza de invitados no los borra) |
+| Usuarios | 37 (04-12-2026, después del primer borrado de invitados del cron): 9 con correo (`lucassalazarc@outlook.com`, que se queda, `prueba.fase5@almacen.cl`, 6 de mailinator y `prueba-e2e-resena-mx992l6h@maildrop.cc`) y 28 anónimos (el más antiguo, del 25-10-2026; 18 tienen pedidos, así que la limpieza de invitados no los borra; los otros 10 tienen menos de 30 días sin actividad). El cron borró 35 el 04-12-2026 a las 23:20 UTC |
 | Reseñas | 0 |
 
 **Registro por prueba** (qué se creó y cómo quedó):

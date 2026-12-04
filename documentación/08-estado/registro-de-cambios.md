@@ -15,7 +15,7 @@ Formato: `## AAAA-MM-DD` → una viñeta por cambio, con el área entre corchete
 
 ## 2026-12-04
 
-- [config] **Vercel Pro** (el dueño): el cron de `vercel.json` vuelve a cada 10 min (`*/10 * * * *`, D-021) y se actualizó el comentario de `src/app/api/cron/expirar-pedidos/route.ts`. Se quitaron de la documentación las menciones al cron diario y a Hobby, y la mejora *Más de 500 invitados por día*, que ya no aplica (ahora son 500 por ejecución). Falta el push y comprobar las primeras ejecuciones.
+- [config] **Vercel Pro** (el dueño): el cron de `vercel.json` vuelve a cada 10 min (`*/10 * * * *`, D-021) y se actualizó el comentario de `src/app/api/cron/expirar-pedidos/route.ts`. Se quitaron de la documentación las menciones al cron diario y a Hobby, y la mejora *Más de 500 invitados por día*, que ya no aplica (ahora son 500 por ejecución). Desplegado con `d01fed3`: la primera ejecución (23:20 UTC) corrió los tres trabajos sin error y borró 35 invitados (`dryRun: false`); quedan 37 usuarios (9 con correo y 28 anónimos).
 - [config] **Funciones en `pdx1`** (Portland), junto a Supabase (`us-west-2`): `"regions": ["pdx1"]` en `vercel.json` (`ce54742`), con el visto bueno del dueño. Búsqueda sin caché medida desde Chile: mediana de 1,25 s → ~0,66 s.
 - [config] **`ANON_CLEANUP_ENABLED=true`** en Vercel → Production (T18, decisión del dueño): el cron borra los invitados sin pedidos con 30 días sin actividad.
 - [bd] Cupones de prueba **BIENVENIDA10 y DESCUENTO5000 desactivados** (`is_active = false`, decisión del dueño).
