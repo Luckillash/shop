@@ -13,6 +13,11 @@ estado: "vigente"
 
 Formato: `## AAAA-MM-DD` → una viñeta por cambio, con el área entre corchetes: `[código]`, `[bd]`, `[diseño]`, `[docs]`, `[config]`.
 
+## 2026-12-04
+
+- [código] Rate limiting: el timeout del fail-open sube de 500 a 1500 ms (`TIMEOUT_MS` en `src/lib/rate-limit.ts`). Cada chequeo es ahora una llamada HTTP a Supabase y en la prueba en producción una de ~21 consultas superó los 500 ms y se dejó pasar (`[rate-limit] no disponible`).
+- [docs] Prueba del rate limiting en producción (checklist): en `audazia.dev/carro`, 10 cupones inexistentes → «no es válido», el 11.º → «Hiciste muchos intentos»; `rate_limits` quedó en 10 (el bloqueado no suma). Timeout actualizado en decisiones (D-005), renderizado y caché, modelo de datos, carro y avance.
+
 ## 2026-12-03
 - [código] **Redis eliminado del sistema** (decisión del dueño): se quitaron la dependencia `redis`, `src/lib/redis.ts`, la variable `REDIS_URL` (`.env.example`), la ruta `/api/health` (solo hacía PING a Redis) y el lock de confirmación de pago en Redis (`src/lib/payments/lock.ts` y su test). En producción nunca hubo Redis, así que el rate limiting dejaba pasar todo; ahora funciona con la misma BD y no hay que contratar nada ni levantar Docker en local.
 - [bd] **M14 (`rate_limits_m14`, D-005):** tabla `public.rate_limits (key, hits, expires_at)` con RLS y sin policies (sin permisos para `anon` ni `authenticated`) e índice por `expires_at`; funciones `security definer`, `search_path = ''`, `EXECUTE` solo para `service_role`: `rate_limit_count(p_key)`, `rate_limit_hit(p_key, p_window_seconds)` (un `INSERT … ON CONFLICT` atómico; si la ventana venció, abre una nueva desde 1) y `purge_rate_limits()`. Aplicada con `apply_migration`. Archivo `sql/2026-12-03_rate_limits_m14.sql`.

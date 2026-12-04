@@ -47,7 +47,7 @@ export const PASSWORD_RATE_LIMIT: RateLimitRule = { action: "password", limit: 5
 /** Publicar o editar una opinión (7.6): 10 por hora por usuario */
 export const REVIEW_RATE_LIMIT: RateLimitRule = { action: "review", limit: 10, windowSeconds: 3600 };
 
-const TIMEOUT_MS = 500;
+const TIMEOUT_MS = 1500;
 
 export function rateLimitKey(rule: RateLimitRule, id: string): string {
   return `rl:${rule.action}:${id}`;
