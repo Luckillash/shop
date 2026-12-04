@@ -12,7 +12,8 @@ npm run test:e2e                  # levanta `next start -p 3310` si no hay un se
 
 - Un spec o un proyecto: `npx playwright test carro --project=movil`.
 - Informe: `npx playwright show-report`. Trazas y capturas solo de los tests que fallan, en `test-results/` (pueden mostrar los datos bancarios de la pantalla de transferencia: no las compartas).
-- Otro puerto: `E2E_PORT=3320`, y compila con `NEXT_PUBLIC_SITE_URL=http://localhost:3320`.
+- Otro puerto: `E2E_PORT=3320`, y `NEXT_PUBLIC_SITE_URL=http://localhost:3320` tanto al compilar como al correr Playwright (los retornos de pago la leen al arrancar `next start`, trampa 73).
+- Si hay un `next start` viejo en el puerto, Playwright lo reusa aunque hayas vuelto a compilar (trampa 113).
 - Si `next start` lo levantó Playwright, lo cierra al terminar. Si lo levantaste tú, ciérralo por el puerto (trampa 81).
 - Si cambias `.env.local`, reinicia `next start`: lee las variables al arrancar.
 

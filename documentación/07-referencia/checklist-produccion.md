@@ -88,7 +88,8 @@ estado: "vigente"
 - [ ] `lang="es-CL"`, metadata y Open Graph por página.
 - [ ] Imágenes 4:5 optimizadas con `next/image` (`remotePatterns` hacia Storage). Hoy el catálogo usa `<img>` porque los placeholders son SVG (D-015); se cambia cuando estén las fotos reales.
 - [x] Página 404 (fase 3) y `error.tsx` por grupo de rutas más `global-error.tsx` (04-12-2026, D-034). Los textos son propuestas del agente.
-- [ ] Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px, y de los correos que recibe el cliente (en maildrop.cc, trampa 80).
+- [x] Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px (04-12-2026, ver el [avance](../08-estado/avance.md)). Repetirla cuando estén las fotos reales.
+- [ ] Revisión de los correos que recibe el cliente (en maildrop.cc, trampa 80).
 
 ## Verificación final
 - [ ] Compra real con Webpay ($50) y anularla o reembolsarla.

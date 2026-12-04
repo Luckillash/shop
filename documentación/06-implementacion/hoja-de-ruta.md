@@ -107,7 +107,7 @@ Todo lo que falta para abrir la tienda, por bloque. Los pasos detallados están 
 
 **Orden mínimo:** páginas legales y de ayuda → datos reales → proveedores en producción → Supabase y servidor de producción → verificación con una compra real.
 
-**Estado del sitio (03-12-2026):** `audazia.dev` con la 7.8 desplegada (commit `b24396d`). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, rate limiting en la BD (M14, 03-12-2026), cron diario (Hobby). Datos de prueba sin cambios desde el 28-10-2026: 51 usuarios (8 con correo y 43 anónimos), pedidos 1001–1048 (no hay 1037; el próximo es el 1049), 0 reseñas. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
+**Estado del sitio (04-12-2026):** `audazia.dev` con el commit `713db45` desplegado (Audazia, captcha, E2E). Pagos en integración/sandbox, base de Supabase compartida entre desarrollo y producción, rate limiting en la BD (M14, 03-12-2026), cron diario (Hobby). Datos de prueba al 04-12-2026: 72 usuarios (9 con correo y 63 anónimos), pedidos 1001–1085 (no hay 1005, 1006 ni 1037; el próximo es el 1086), 0 reseñas; detalle en el [avance](../08-estado/avance.md#datos-de-prueba-para-borrar-antes-de-producción). En la administración, *Necesitan una acción* muestra pedidos de prueba: los pagados en Flow sandbox y anulados piden *Devolver el pago* (1053, 1056, 1059, 1063, 1067, 1071, 1081 y 1085; trampa 84) y no son de clientes. Mientras no haya credenciales de producción, **no anuncies el sitio**: cualquiera puede "comprar" con la tarjeta de prueba y descontar stock.
 
 ### Tareas del dueño
 
@@ -139,6 +139,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | ✅ `error.tsx` por grupo de rutas (tienda, checkout, administración) y `global-error.tsx`, con `Notice danger`, el código del error e *Intentar de nuevo* (04-12-2026, D-034). Textos propuestos | 🟠 |
 | ✅ **Tests E2E** con Playwright (04-12-2026): `e2e/`, `npm run test:e2e`; catálogo, carro, acceso y checkout de invitado con transferencia, Flow sandbox y Webpay anulado, a 1280 y 390 px. 31 pasan y 1 se omite a propósito. Crean y anulan pedidos en la BD compartida ([entorno local](../01-fundamentos/entorno-local.md#tests-e2e-playwright)). Además, 329 tests unitarios | 🟠 |
 | `next/image` con las fotos reales (`remotePatterns` hacia Storage, D-015) cuando el dueño suba las fotos. Revisado el 04-12-2026: el bucket está vacío y las 12 imágenes del catálogo siguen siendo de `placehold.co` | 🟠 (espera las fotos) |
+| **Desplegar el arreglo de la lista de `/admin` en móvil** (`position: relative` en `.tableWrap`, trampa 112): hecho y verificado en local el 04-12-2026, **sin commit ni despliegue** | 🟠 |
 | ✅ `npm audit` en 0 (04-12-2026, D-036): eran 9 (1 crítica de desarrollo y 7 avisos de Next 16.4.2); `npm audit fix` y Next 16.5.0, con el visto bueno del dueño | 🟠 |
 | Región de las funciones: **no coinciden** (04-12-2026). Vercel en `iad1` (Washington) y Supabase en `us-west-2` (Oregón): mover las funciones a `pdx1` (Portland) y medir la Ficha antes y después. El dueño lo dejó para más adelante | 🟠 (pendiente, decisión del dueño) |
 | `NEXT_PUBLIC_SITE_URL` de Preview apunta a producción ([variables](../07-referencia/variables-de-entorno.md)) | 🟢 |
@@ -204,7 +205,8 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Rate limiting en producción (M14): el cupón inexistente número 11 en 10 minutos queda bloqueado | 🤖 | 🔴 |
 | Seed de prueba fuera de la base de producción y caché de Next invalidada después de cargar el catálogo real (trampa 47) | 🤖 | 🔴 |
 | Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
-| Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px | 👥 | 🟠 |
+| ✅ Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px (04-12-2026): 53 pantallas y estados × 4 variantes, con chequeos automáticos (sin desborde, sin texto bajo AA, sin errores de consola). Un arreglo: la lista de `/admin` ensanchaba la página en móvil (trampa 112). Detalle y mejoras menores en el [avance](../08-estado/avance.md) | 🤖 | 🟠 |
+| **Repetir la revisión visual con las fotos reales** (después de `next/image`, D-015): las imágenes cambian el alto de las tarjetas, la Ficha y el tema oscuro (hoy son *placeholders* claros). A 1280 y 390 px, claro y oscuro, y además **en un celular real** (el zoom, el teclado y el widget de Turnstile no se ven igual en Playwright). Cómo rehacer el spec: [avance](../08-estado/avance.md) | 👥 | 🟠 |
 | Revisar los correos que recibe el cliente (confirmación, transferencia, despacho, anulación, confirmación de cuenta; sin buzón propio, en maildrop.cc, trampa 80) | 👤 | 🟠 |
 | ✅ Opinar como invitado **con** un pedido pagado (04-12-2026, pedido 1077): crear la cuenta desde el modal → confirmar el correo → *Puedes opinar cuando recibas este producto* → entregado → opinión publicada con *Prueba · Providencia* y *Compra verificada*. Reseña borrada al terminar ([avance](../08-estado/avance.md)) | 🤖 | 🟢 |
 
@@ -234,3 +236,8 @@ Se hacen cuando se cumple su condición o cuando el dueño las pida. Ninguna blo
 | Más de 500 invitados por día para borrar: subir el tope (la función acepta hasta 1000) o pasar a Pro y correr el cron más seguido | Si pasa | 7.8, D-033 |
 | Aviso para el invitado en Ingresar (*Para ver tu cuenta, ingresa o crea una*) | Si el dueño lo pide | 7.8 |
 | *Pago no completado en Flow*, versión móvil | Sin diseño ([templates](../04-diseno/templates.md)) | Diseño |
+| Color agotado en el `VariantPicker`: solo baja la opacidad, y en oscuro parece un color más (Terracota se ve café). Agregar una diagonal o un borde punteado | — | Revisión visual (04-12-2026) |
+| *Te podría gustar* del Carro sugiere productos que ya están en el carro (la sección es del servidor y no ve el carro del cliente) | — | Revisión visual |
+| Mis pedidos ordena solo por `placed_at`: con dos pedidos del mismo instante (solo en el seed) el orden cambia. Agregar `order_number` como desempate | — | Revisión visual |
+| *Sin resultados* usa comillas rectas en el título (*"xilofono"*) y curvas en el consejo (*“taza”*) | Si el dueño lo pide | Revisión visual |
+| Modal *Anular el pedido* en móvil: *Volver al pedido* y *Anular pedido* quedan en dos filas alineadas a la derecha, de distinto ancho; a todo el ancho se leerían mejor | Sin diseño móvil | Revisión visual |
