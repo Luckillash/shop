@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 // Borrador del agente (03-12-2026) que describe lo que hace la tienda hoy (cuentas e invitados en
-// Supabase, pagos en Webpay Plus y Flow, correos con Resend, sitio en Vercel, sin analítica ni
-// publicidad). NO es asesoría legal: un abogado debe revisarlo (Ley 19.628 y su reforma, Ley 21.719).
+// Supabase, pagos en Webpay Plus y Flow, correos con Resend, sitio en Vercel, captcha de Cloudflare
+// Turnstile en los formularios de acceso desde el 04-12-2026, sin analítica ni publicidad). NO es asesoría legal: un abogado debe revisarlo (Ley 19.628 y su reforma, Ley 21.719).
 // Si se agrega un servicio que recibe datos (analítica, newsletter), actualizar aquí.
 export default function PrivacyHelpPage() {
   const mail = <a href={`mailto:${STORE.contactEmail}`}>{STORE.contactEmail}</a>;
@@ -36,6 +36,7 @@ export default function PrivacyHelpPage() {
             "Si creas una cuenta: además, tu contraseña (cifrada, nunca la vemos), tus direcciones guardadas, tus favoritos, tus opiniones y, si nos lo das, tu RUT.",
             "Del pago: el medio que usaste, el estado y el monto. Los datos de tu tarjeta los recibe directamente Webpay Plus o Flow: nosotros no los vemos ni los guardamos.",
             "Para la seguridad del sitio: la dirección IP de tu conexión, para limitar los intentos repetidos de ingreso, de cupones y de pago.",
+            "Al ingresar, crear una cuenta, recuperar tu contraseña o comprar como invitado: datos técnicos de tu navegador y de tu conexión, que Cloudflare revisa para comprobar que no eres un robot.",
           ]}
         />
       </HelpSection>
@@ -60,6 +61,7 @@ export default function PrivacyHelpPage() {
             "La empresa de transporte (Starken u otra), tu nombre, dirección y teléfono para entregar el pedido.",
             "Supabase, donde guardamos la base de datos y las cuentas.",
             "Vercel, que aloja el sitio, y Resend, que envía nuestros correos.",
+            "Cloudflare (Turnstile), que comprueba que no eres un robot en los formularios de acceso.",
           ]}
         />
         <HelpText>
@@ -71,7 +73,8 @@ export default function PrivacyHelpPage() {
       <HelpSection id="cookies" title="Cookies y almacenamiento en tu navegador">
         <HelpText>
           Usamos solo lo necesario para que la tienda funcione: una cookie para mantener tu sesión, el carro guardado en
-          tu navegador y una cookie con tu comuna para mostrarte la fecha de llegada. No usamos cookies de publicidad ni
+          tu navegador y una cookie con tu comuna para mostrarte la fecha de llegada. En los formularios de acceso,
+          Cloudflare carga su verificación anti-robots, que no se usa para publicidad. No usamos cookies de publicidad ni
           de seguimiento de terceros.
         </HelpText>
       </HelpSection>
