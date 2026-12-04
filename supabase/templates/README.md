@@ -32,3 +32,5 @@ Si cambias el texto o el estilo, cambia los seis archivos igual (comparten el mi
 **26-10-2026 (7.3):** el `layout` pasó al del artboard `CorreoConfirmacion` (logo en Georgia, márgenes del diseño, pie fuera de la tarjeta), igual que los correos de pedidos. Los textos, enlaces y asuntos no cambiaron. El dueño volvió a pegar los cuerpos el mismo día (T7 de `documentación/_archivo/pendientes-del-dueno-fase-7.md`), verificado con *Crea una contraseña nueva*. El `<style>` lleva espacios entre las llaves para no confundirse con las de los Go templates.
 
 **04-12-2026:** la tienda pasa a llamarse *Audazia* y el logo en Georgia se reemplaza por el logotipo *audazia.* (Arial negrita, el punto en `#1f5a44`), igual que en los correos de pedidos. La razón social del pie (*Almacén SpA*) no cambió. El dueño volvió a pegar los seis cuerpos y el asunto de *Invite user* el mismo día (T21).
+
+**04-12-2026 (T8 y T22):** el pie pasa a *Tecnologías Salazar SpA · RUT 78.564.976-1 · tecnologiaslusar@outlook.com*, y los textos que decían *escríbenos a hola@almacen.cl* usan el buzón real. **Hay que volver a pegar los seis cuerpos** en el panel de Supabase.

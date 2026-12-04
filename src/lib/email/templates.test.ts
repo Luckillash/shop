@@ -65,7 +65,7 @@ describe("layout", () => {
     const { html } = orderConfirmedEmail(order(), LINKS);
     expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
     expect(html).toContain("Pedido N.º 1040 · Llega el martes 27 de octubre</p>");
-    expect(html).toContain("Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl<br>Recibes este correo porque compraste en Audazia.");
+    expect(html).toContain("Tecnologías Salazar SpA · RUT 78.564.976-1 · hola@almacen.cl<br>Recibes este correo porque compraste en Audazia.");
     expect(html).toContain("letter-spacing:-0.5px\">audazia<span style=\"color:#1f5a44\">.</span></p>");
   });
 
@@ -291,7 +291,7 @@ describe("con buzón real (T8)", () => {
     expect(email.text).toContain("No hicimos ningún cargo\nSi ya transferiste, respóndenos con el comprobante y te devolvemos el monto completo.");
     expect(email.text).toContain("Si tienes dudas, responde este correo o escríbenos a hola@tienda.cl.");
     expect(email.html).toContain('Si tienes dudas, responde este correo o escríbenos a <a href="mailto:hola@tienda.cl"');
-    expect(email.html).toContain("Almacén SpA · RUT 76.543.210-3 · hola@tienda.cl<br>");
+    expect(email.html).toContain("Tecnologías Salazar SpA · RUT 78.564.976-1 · hola@tienda.cl<br>");
   });
 
   it("transferencia por devolver: respóndenos con los datos bancarios", async () => {

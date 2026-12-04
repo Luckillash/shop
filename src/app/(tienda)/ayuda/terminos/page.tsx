@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 // Borrador del agente (03-12-2026), escrito a partir de las reglas que implementa la tienda. NO es
-// asesoría legal: un abogado debe revisarlo antes de abrir (Ley 19.496 del Consumidor). Falta el
-// domicilio legal de la empresa, que el dueño no ha dado.
+// asesoría legal: un abogado debe revisarlo antes de abrir (Ley 19.496 del Consumidor). Razón social,
+// RUT y domicilio legal: datos reales del dueño (04-12-2026).
 export default function TermsHelpPage() {
   const mail = <a href={`mailto:${STORE.contactEmail}`}>{STORE.contactEmail}</a>;
   return (
@@ -24,7 +24,8 @@ export default function TermsHelpPage() {
     >
       <HelpSection id="quienes" title="Quiénes somos">
         <HelpText>
-          Esta tienda la opera {STORE.legalName}, RUT {STORE.rut}. Puedes escribirnos a {mail}. Al comprar aceptas
+          Esta tienda la opera {STORE.legalName}, RUT {STORE.rut}, con domicilio en {STORE.legalAddress}. Puedes
+          escribirnos a {mail}. Al comprar aceptas
           estos términos y la <Link href="/ayuda/privacidad">política de privacidad</Link>.
         </HelpText>
       </HelpSection>

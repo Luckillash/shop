@@ -9,8 +9,9 @@ export const metadata: Metadata = {
   description: "Escríbenos y te respondemos en menos de un día hábil.",
 };
 
-// Borrador del agente (03-12-2026). Solo datos que ya tiene la tienda: el correo (T8: de ejemplo
-// hasta que haya buzón real), el retiro en Local Tajamar y la razón social. Sin teléfono ni WhatsApp.
+// Borrador del agente (03-12-2026). Solo datos que ya tiene la tienda: el correo (T8, buzón real con
+// NEXT_PUBLIC_CONTACT_EMAIL), el retiro en Local Tajamar, la razón social y el domicilio legal. Sin
+// teléfono ni WhatsApp.
 export default function ContactHelpPage() {
   const { pickup } = STORE;
   return (
@@ -58,6 +59,7 @@ export default function ContactHelpPage() {
         <HelpText>
           {STORE.legalName} · RUT {STORE.rut}
         </HelpText>
+        <HelpText>Domicilio legal: {STORE.legalAddress}</HelpText>
       </HelpSection>
     </HelpPage>
   );

@@ -16,8 +16,11 @@ function parseMailbox(value: string | undefined): string | null {
 
 export const STORE = {
   name: "Audazia",
-  legalName: "Almacén SpA",
-  rut: "76.543.210-3",
+  /** Datos reales del dueño (04-12-2026, T22) */
+  legalName: "Tecnologías Salazar SpA",
+  rut: "78.564.976-1",
+  /** Domicilio legal (04-12-2026): el mismo del retiro. Va en Términos y en Contacto */
+  legalAddress: "Tajamar 223, Departamento 302, Las Condes, Región Metropolitana",
   contactEmail: contactMailbox ?? "hola@almacen.cl",
   /** El correo de contacto recibe las respuestas de los correos de la tienda (T8) */
   acceptsReplies: contactMailbox !== null,
