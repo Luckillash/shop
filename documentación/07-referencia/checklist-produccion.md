@@ -57,7 +57,7 @@ estado: "vigente"
 - [x] **Cron funcionando (T11, 03-12-2026).** En *Settings → Cron Jobs* aparece `/api/cron/expirar-pedidos` y la ejecución responde 200 (no 401). En los logs aparecen `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` (respuesta `{ expire, anonymous }`); solo se escriben después de validar el secreto. La primera ejecución corrió el 26-10-2026 a las 09:00:47 UTC (200); la del 27-10 no aparece (el sitio estaba deshabilitado). Las del 02-12 y del 03-12 (09:00:48 UTC) escribieron los dos logs sin error, así que respondieron 200. Desde el 03-12-2026 (M14) corre además `limpiar-rate-limits` (`purge_rate_limits()`; respuesta `{ expire, anonymous, rateLimits }` y un tercer log `[cron] limpiar-rate-limits`): comprobarlo en la primera ejecución después del deploy. El MCP de Vercel no llega más atrás de unos 2 días. Para volver a revisarlo: `get_runtime_logs` con `query: "cron"` y `since` del día anterior. Para dispararlo a mano: el `CRON_SECRET` no se puede leer desde Vercel; el agente genera uno nuevo, lo carga, redespliega y lo usa en el `curl`.
 - [x] Datos bancarios reales de la transferencia en `BANK_*` de `.env.local` y en Vercel (Production y Preview) (25-10-2026, D-024).
 - [x] Datos reales del retiro en tienda (25-10-2026): Local Tajamar, Tajamar 223, Departamento 302, Las Condes, en `src/lib/store.ts` y en `place_order` (`store.test.ts` vigila que coincidan).
-- [ ] Revisar las alertas abiertas de `payment_alerts` (B13, doble pago, reembolsos fallidos; hoy la `refund_failed` del 1042, que se va con los datos de prueba) y definir quién las atiende.
+- [ ] Revisar las alertas abiertas de `payment_alerts` (B13, doble pago, reembolsos fallidos; hoy la `refund_failed` del 1042 del 27-10-2026, la única abierta al 04-12-2026, que se va con los datos de prueba) y definir quién las atiende.
 
 ## Correos
 - [x] SMTP propio en Supabase Auth (Resend, 26-10-2026) y dominio verificado `mail.audazia.dev` (SPF, DKIM y DMARC `p=none`, 25-10-2026, D-022).
@@ -71,12 +71,12 @@ estado: "vigente"
 ## Legal y contenido
 - [ ] Razón social, RUT y correo de contacto reales (hoy *Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl*, de ejemplo, en `src/lib/store.ts`).
 - [ ] Términos y condiciones y política de privacidad publicados (el checkout los enlaza), idealmente revisados por un abogado (Ley del Consumidor, protección de datos). Las páginas `/ayuda/*` existen desde el 03-12-2026 con **borradores del agente** que muestran *Texto en revisión* (T20): al aprobar cada una, quitarle `draft` y poner la fecha.
-- [ ] Catálogo real (productos, precios, stock, fotos 4:5) y cupones reales; BIENVENIDA10 y DESCUENTO5000 desactivados si no se usan.
+- [ ] Catálogo real (productos, precios, stock, fotos 4:5) y cupones reales. ✅ BIENVENIDA10 y DESCUENTO5000 desactivados (`is_active = false`, 04-12-2026, decisión del dueño): siguen en la tabla y se pueden reactivar. Ningún código ni test los usa.
 - [ ] Emisión de boleta o factura electrónica resuelta (D-012). El pedido ya guarda el tipo de documento y los datos de la factura, pero no se emite nada.
 
 ## Infraestructura y monitoreo
-- [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17) y `ANON_CLEANUP_ENABLED` (T18).
-- [ ] Región de las funciones: **no coincide** (04-12-2026): las funciones están en `iad1` (Washington) y Supabase en `us-west-2` (Oregón). La que coincide es `pdx1` (Portland): `"regions": ["pdx1"]` en `vercel.json` o *Settings → Functions → Function Region*, y volver a desplegar. Medir antes y después el tiempo de la Ficha (`curl -w "%{time_starttransfer}"` varias veces, sin caché) y de una acción con consultas (el carro con sesión). El dueño lo dejó para más adelante.
+- [ ] Variables de producción: credenciales de Webpay y Flow, llave de Resend; cuando el dueño lo apruebe, `BEST_SELLERS_SINCE` (T17). ✅ `ANON_CLEANUP_ENABLED=true` en Production desde el 04-12-2026 (T18, *plain*; desplegado con `ce54742`).
+- [x] Región de las funciones (04-12-2026, con el visto bueno del dueño): `"regions": ["pdx1"]` en `vercel.json` (commit `ce54742`), junto a Supabase (`us-west-2`). Antes estaban en `iad1` (Washington). Medido desde Chile con `curl -w "%{time_total}"`, 12 veces: `/buscar?q=<palabra al azar>` (sin caché, consulta la BD) bajó de una mediana de **1,25 s a ~0,66 s**. La Ficha casi no cambia (0,71 s → 0,62–0,73 s) porque sale del caché (`X-Vercel-Cache: HIT`); su TTFB no sirve para medir la región.
 - [x] `NEXT_PUBLIC_SITE_URL` solo en Production (04-12-2026, D-040): un preview usa su propia URL (`VERCEL_URL`). Para probar pagos en un preview hace falta un *Protection Bypass* (trampa 116).
 - [ ] Monitoreo: la portada `https://audazia.dev` en un servicio de uptime; revisar *Observability* de Vercel (errores de las funciones) después de las primeras compras.
 
