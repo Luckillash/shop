@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { METROPOLITAN_REGION } from "@/lib/chile/regions";
 import {
   lateRefundEmail,
@@ -265,5 +265,60 @@ describe("correos de la fase 6", () => {
 
   it("pago devuelto (B13)", () => {
     expect(lateRefundEmail(base).subject).toBe("Te devolvimos el pago del pedido N.º 1007");
+  });
+});
+
+// T8: con un buzón real (NEXT_PUBLIC_CONTACT_EMAIL) vuelven los textos del diseño. STORE se lee al
+// cargar el módulo: se vuelve a importar con la variable definida.
+describe("con buzón real (T8)", () => {
+  async function withMailbox() {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", " Hola@Tienda.cl ");
+    vi.resetModules();
+    return import("./templates");
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("anulación: respóndenos y responde este correo", async () => {
+    const templates = await withMailbox();
+    const email = templates.orderCancelledEmail(
+      order({ status: "cancelled", cancel_reason: "vencio", payment_method: "transfer", paid_at: null, payments: [] }),
+      LINKS,
+    );
+    expect(email.text).toContain("No hicimos ningún cargo\nSi ya transferiste, respóndenos con el comprobante y te devolvemos el monto completo.");
+    expect(email.text).toContain("Si tienes dudas, responde este correo o escríbenos a hola@tienda.cl.");
+    expect(email.html).toContain('Si tienes dudas, responde este correo o escríbenos a <a href="mailto:hola@tienda.cl"');
+    expect(email.html).toContain("Almacén SpA · RUT 76.543.210-3 · hola@tienda.cl<br>");
+  });
+
+  it("transferencia por devolver: respóndenos con los datos bancarios", async () => {
+    const templates = await withMailbox();
+    const email = templates.orderCancelledEmail(
+      order({
+        status: "cancelled",
+        cancel_reason: "tienda",
+        payment_method: "transfer",
+        payments: [{ ...order().payments[0], provider: "transfer", raw_response: {} }],
+      }),
+      LINKS,
+    );
+    expect(email.text).toContain("Te lo devolvemos por transferencia. Respóndenos con tu banco, el tipo de cuenta, el número de cuenta y tu RUT.");
+  });
+
+  it("pago devuelto (B13)", async () => {
+    const templates = await withMailbox();
+    const email = templates.lateRefundEmail({ to: "c@correo.cl", orderNumber: 1007, total: 43960, orderUrl: "https://almacen.cl/pedido/abc" });
+    expect(email.text).toContain("Si tienes dudas, responde este correo o escríbenos a hola@tienda.cl.");
+  });
+
+  it("una dirección inválida se ignora", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "no-es-un-correo");
+    vi.resetModules();
+    const { STORE } = await import("@/lib/store");
+    expect(STORE.contactEmail).toBe("hola@almacen.cl");
+    expect(STORE.acceptsReplies).toBe(false);
   });
 });

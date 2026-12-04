@@ -35,7 +35,7 @@ estado: "vigente"
   - Opción b: seguir con uno solo. Antes de abrir, borrar los datos de prueba (abajo) y dejar de probar contra él (o usar las ramas de Supabase).
 - [ ] Migraciones aplicadas y documentadas (M1–M4 y M6–M13 ✅; falta M5 con los filtros Tipo y Color).
 - [ ] Seed de prueba **no** cargado en producción (o borrado). Cupones de prueba desactivados.
-- [x] Al menos un admin: `lucassalazarc@outlook.com` (`role = 'admin'`, 27-10-2026). Quitarle el rol a `prueba.fase5@almacen.cl` (T9) o borrarla con los demás usuarios de prueba.
+- [x] Al menos un admin: `lucassalazarc@outlook.com` (`role = 'admin'`, 27-10-2026). El rol de `prueba.fase5@almacen.cl` ya se quitó (T9 ✅, 03-12-2026); se borra con los demás usuarios de prueba.
 - [x] M1 y M2 registradas en el historial de migraciones (`orders_checkout_fields_place_order_v2`, 24-10-2026).
 - [ ] Respaldos activados y plan de Supabase revisado (límites de Auth, base y almacenamiento).
 - [ ] **Borrar los datos de prueba** (decisión del dueño del 25-10-2026: se dejan hasta producción y entonces se borran). Datos al 03-12-2026, iguales que al 28-10-2026: pedidos 1001–1048 (no hay 1037) y 51 usuarios (8 con correo y 43 anónimos). Inventario en el [avance](../08-estado/avance.md#datos-de-prueba-para-borrar-antes-de-producción). Pasos:
@@ -73,11 +73,11 @@ estado: "vigente"
   1. 👤 En Resend → *API Keys*, crear `almacen-produccion` con *Sending access* solo para `mail.audazia.dev`, y cargarla en Vercel (*Settings → Environment Variables*, `RESEND_API_KEY`, Production) para que no pase por el chat.
   2. 🤖 Volver a desplegar y hacer un pedido con transferencia para comprobar que llega el correo.
 - [ ] Los correos llegan a la bandeja principal (el 25-10-2026 llegaban a spam en Outlook por ser un dominio nuevo). Cuando los reportes DMARC estén limpios, subir a `p=quarantine`.
-- [ ] Buzón real para las respuestas (T8), `reply_to` en los correos y textos *respóndenos* del diseño.
+- [ ] Buzón real para las respuestas (T8). El código está listo: definir `NEXT_PUBLIC_CONTACT_EMAIL` en Vercel y redesplegar activa el correo de contacto real, `reply_to` y los textos *respóndenos* del diseño. Después, cambiar `hola@almacen.cl` en las plantillas de Supabase Auth (`supabase/templates/`) y pegarlas en el panel.
 
 ## Legal y contenido
 - [ ] Razón social, RUT y correo de contacto reales (hoy *Almacén SpA · RUT 76.543.210-3 · hola@almacen.cl*, de ejemplo, en `src/lib/store.ts`).
-- [ ] Términos y condiciones y política de privacidad publicados (el checkout los enlaza), idealmente revisados por un abogado (Ley del Consumidor, protección de datos). Las páginas `/ayuda/terminos`, `/ayuda/privacidad`, `/ayuda/despacho` y `/ayuda/contacto` **no existen todavía** (dan 404).
+- [ ] Términos y condiciones y política de privacidad publicados (el checkout los enlaza), idealmente revisados por un abogado (Ley del Consumidor, protección de datos). Las páginas `/ayuda/*` existen desde el 03-12-2026 con **borradores del agente** que muestran *Texto en revisión* (T20): al aprobar cada una, quitarle `draft` y poner la fecha.
 - [ ] Catálogo real (productos, precios, stock, fotos 4:5) y cupones reales; BIENVENIDA10 y DESCUENTO5000 desactivados si no se usan.
 - [ ] Emisión de boleta o factura electrónica resuelta (D-012). El pedido ya guarda el tipo de documento y los datos de la factura, pero no se emite nada.
 

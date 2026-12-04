@@ -116,12 +116,13 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | # | Qué | Quién | Prioridad | Estado |
 |---|---|---|---|---|
 | T11 | **Confirmar que el cron diario corre con 200.** El del 27-10 nunca apareció en los logs (el sitio estuvo deshabilitado hasta el 28-10, T15). La ruta solo escribe `[cron] expirar-pedidos` y `[cron] limpiar-anonimos` después de validar el secreto: sin log no se sabe si respondió 401, si no corrió o si se perdió el log. El último evento del sistema en la BD es del 27-10-2026 (03-12-2026), pero sin pedidos vencidos el cron no deja eventos. El agente lo revisa con el MCP de Vercel; tú puedes mirarlo en *Settings → Cron Jobs* | 👥 | 🔴 | ⏳ |
-| T8 | **Buzón real** para las respuestas de los correos (por ejemplo `hola@` en tu dominio). El cliente con una transferencia anulada manda ahí sus datos bancarios (decisión 5). Hoy `hola@almacen.cl` es de ejemplo y los correos no tienen `reply_to`. Después, 🤖: cambiar `STORE.contactEmail` (`src/lib/store.ts`), agregar `reply_to` en `src/lib/email/send.ts` y volver a los textos del diseño (*respóndenos con el comprobante*, *responde este correo*) en vez de *escríbenos a …* (correos de anulación y de transferencia vencida, aviso de la administración, Datos personales, *No encontramos ese pago*, Pago rechazado) | 👤 → 🤖 | 🔴 (junto con el contacto real del bloque *Datos del negocio*) | ⏳ |
-| T9 | Quitarle el rol `admin` a `prueba.fase5@almacen.cl` (dijiste *todavía no*, 28-10-2026). Se va igual al borrar los usuarios de prueba. SQL en [autenticación](../02-arquitectura/autenticacion-y-autorizacion.md) | 🤖 con tu aviso | 🔴 antes de producción | ⏳ |
+| T8 | **Buzón real** para las respuestas de los correos (por ejemplo `hola@` en tu dominio). El cliente con una transferencia anulada manda ahí sus datos bancarios (decisión 5). Hoy `hola@almacen.cl` es de ejemplo. **El código ya está listo (03-12-2026):** cuando tengas el buzón, define `NEXT_PUBLIC_CONTACT_EMAIL` en Vercel (Production y Preview) y en `.env.local`, y redespliega. Con eso cambia el correo de contacto en todo el sitio, los correos llevan `reply_to` y vuelven a los textos del diseño (*respóndenos*, *responde este correo o escríbenos a …*). Después, 🤖: el correo en las plantillas de Supabase Auth (`supabase/templates/`, pegarlas otra vez en el panel) | 👤 | 🔴 (junto con el contacto real del bloque *Datos del negocio*) | ⏳ |
+| T9 | ✅ Rol `admin` quitado a `prueba.fase5@almacen.cl` (03-12-2026, con el visto bueno del dueño). Queda un solo admin: `lucassalazarc@outlook.com` | 🤖 | 🔴 antes de producción | ✅ |
 | T10 | Revisar los [textos propuestos de la 7.4](../04-diseno/textos-propuestos.md#74--administración) (administración: motivos de anulación para el cliente, *Esperando el pago*, *Devuelve el pago*, correo de una transferencia anulada que pide los datos bancarios, avisos *Listo: …*) | 👤 | — (quedan así si no dices nada) | ⏳ |
 | T12 | Revisar los [textos y propuestas de la 7.5](../04-diseno/textos-propuestos.md#75--direcciones-favoritos-y-datos-personales) (estado vacío y avisos de Direcciones, tope de 10, confirmar al eliminar, favorito pendiente que se guarda al ingresar, *Deshacer*, sin *Te avisamos si baja de precio*, precarga del nombre y el teléfono en el checkout) | 👤 | — | ⏳ |
 | T14 | Revisar los [textos y propuestas de la 7.6](../04-diseno/textos-propuestos.md#76--reseñas) (invitado, sin pedido entregado, editar la propia, *Tu nombre*, firma fija, sin opiniones, sin *Ver las N opiniones*) | 👤 | — | ⏳ |
 | T17 | Al lanzar: `BEST_SELLERS_SINCE` con la fecha de lanzamiento (por ejemplo `2026-11-15T00:00:00-03:00`) en Vercel → *Settings → Environment Variables* → Production, y redesplegar (sin ella, *Destacados*). Revisar las [propuestas de la 7.7](../04-diseno/textos-propuestos.md#77--los-más-vendidos) (ventana de 90 días, solo con stock, *Destacados* entero con 0 a 3 vendidos, empate por la venta más reciente) | 👤 | 🟢 | ⏳ |
+| T20 | **Revisar los borradores de Ayuda** (03-12-2026): las 7 páginas `/ayuda/*` las escribió el agente con las reglas de la tienda y muestran *Texto en revisión*. Las decisiones que tomó por ti están en [textos propuestos](../04-diseno/textos-propuestos.md#fase-8--páginas-de-ayuda). Términos y privacidad, además, con un abogado. Cuando apruebes una página, 🤖 le quita el aviso y pone la fecha | 👤 | 🔴 (términos y privacidad) | ⏳ |
 | T18 | **Activar la limpieza de invitados.** Hoy no borra nada (sin `ANON_CLEANUP_ENABLED` solo cuenta). Después de ver un par de logs `[cron] limpiar-anonimos { checked, deleted: 0, dryRun: true }`, define `ANON_CLEANUP_ENABLED=true` en Vercel → Production y redespliega. Desde ahí borra cada día hasta 500 invitados sin pedidos con 30 días sin actividad (el más antiguo es del 25-10-2026: ya hay candidatos). Revisar las [propuestas de la 7.8](../04-diseno/textos-propuestos.md#78--proxy-de-cuenta-y-limpieza-de-invitados) | 👤 | 🟢 | ⏳ |
 | 7c | Suscripción del footer (B21): recomendación, dejarla deshabilitada hasta tener un proveedor de newsletter. No bloquea nada | 👤 | 🟢 | ⏳ |
 | — | Remitente de los correos: por ahora *Almacén* (decisión del 26-10-2026). Si cambia: `EMAIL_FROM` en `.env.local` y en Vercel, y el nombre en Supabase *Authentication → SMTP Settings* (D-022) | 👤 | 🟢 | Cuando quieras |
@@ -131,9 +132,9 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 
 | Qué | Prioridad |
 |---|---|
-| **Páginas de ayuda y legales** (`/ayuda/terminos`, `/ayuda/privacidad`, `/ayuda/despacho`, `/ayuda/contacto`): el header, el footer y el checkout ya enlazan a ellas y dan 404. El texto lo pone el dueño. Con `/ayuda/contacto`, *Necesito ayuda con este pedido* puede enlazar ahí | 🔴 |
-| `reply_to` y textos *respóndenos* en los correos (después de T8) | 🔴 |
-| Si se cierra el sitio mientras tanto: página "próximamente" (o el dueño activa *Deployment Protection* también en producción) | 🔴 si se decide |
+| ✅ **Páginas de ayuda y legales** (03-12-2026): las 7 que enlaza el footer (`despacho`, `cambios-y-devoluciones`, `preguntas-frecuentes`, `terminos`, `privacidad`, `contacto`, `nosotros`) con el template Contenido; `/ayuda` lleva a Preguntas frecuentes. Textos en borrador hasta T20. *Necesito ayuda con este pedido* sigue con el `mailto:` (lleva el número de pedido en el asunto) | 🔴 |
+| ✅ `reply_to` y textos *respóndenos* en los correos (03-12-2026): se activan solos con `NEXT_PUBLIC_CONTACT_EMAIL` (T8) | 🔴 |
+| Si se cierra el sitio mientras tanto: página "próximamente" (o el dueño activa *Deployment Protection* también en producción). El dueño decidió dejarlo abierto (03-12-2026) | — (descartado por ahora) |
 | Captcha: enviar `captchaToken` en `signInAnonymously` y `signUp` **antes** de que el dueño active el captcha en Supabase (si no, fallan) | 🟠 (con el captcha) |
 | `error.tsx` por grupo de rutas, con un `Notice` útil (hoy sale la página de error por defecto de Next) | 🟠 |
 | **Tests E2E** (Playwright) del flujo de compra y de los pagos (hoy 318 tests unitarios y pruebas con scripts de CDP; ojo con la trampa 63, una pestaña por vista) | 🟠 |
@@ -150,10 +151,10 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Qué | Prioridad |
 |---|---|
 | **Razón social, RUT y correo de contacto reales** (hoy *Almacén SpA · 76.543.210-3 · hola@almacen.cl*, de ejemplo, en `src/lib/store.ts`) | 🔴 |
-| **Términos y condiciones** y **política de privacidad**, idealmente revisados por un abogado (Ley del Consumidor, protección de datos) | 🔴 |
+| **Términos y condiciones** y **política de privacidad**: hay borradores del agente en `/ayuda/terminos` y `/ayuda/privacidad` (T20); falta tu revisión, idealmente con un abogado (Ley 19.496 del Consumidor; Ley 19.628 y su reforma, la Ley 21.719), y el domicilio legal de la empresa | 🔴 |
 | **Catálogo real:** productos, precios, stock y fotos 4:5 | 🔴 |
 | **Cupones reales** (desactivar o borrar BIENVENIDA10 y DESCUENTO5000) | 🔴 |
-| Textos de *Despacho y plazos* y del contacto | 🟠 |
+| Textos de *Despacho y plazos* y del contacto: borradores en `/ayuda/*` (T20) | 🟠 |
 | Tipos de producto para los filtros del Listado | 🟠 |
 | Confirmar las reglas propuestas: express en todas las comunas de la RM (también las rurales), retiro desde el día hábil siguiente | 🟢 |
 

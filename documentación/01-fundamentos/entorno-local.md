@@ -125,7 +125,7 @@ La base es la de producción: antes de crear o cambiar datos, lee [forma-de-trab
 
 | Cuenta | Rol | Para qué sirve |
 |---|---|---|
-| `prueba.fase5@almacen.cl` | `admin` hasta que se cierre la tarea T9 del dueño ([hoja de ruta](../06-implementacion/hoja-de-ruta.md)) | Probar la administración. No la uses como cliente |
+| `prueba.fase5@almacen.cl` | `customer` desde el 03-12-2026 (fue `admin` para probar la 7.4; T9 ✅) | Cliente de prueba con 30 pedidos. Para probar la administración, usa la cuenta del dueño |
 | `almacen.registro72@mailinator.com` | Cliente | Pedidos **1044** (entregado a domicilio, con comuna), **1047** (retiro en tienda, sin comuna) y **1048** (anulado por el cliente). Tiene una dirección en Providencia |
 | `almacen.invitado72@mailinator.com` | Cliente (ex invitado) | Pedidos **1038**, **1039** y **1043** |
 

@@ -341,6 +341,32 @@ export function orderShippedEmail(order: EmailOrder, links: EmailLinks & { hasAc
   };
 }
 
+// ----- Cómo contestarnos (T8) -----
+// El diseño dice *respóndenos* y *responde este correo o escríbenos a …*. Vale solo si el correo de
+// contacto es un buzón real (STORE.acceptsReplies: los correos llevan reply_to); si no, *escríbenos a …*.
+
+/** *Respóndenos* o *Escríbenos a hola@…* (con mayúscula inicial) */
+function writeToUs(): string {
+  return STORE.acceptsReplies ? "Respóndenos" : `Escríbenos a ${STORE.contactEmail}`;
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+function helpLine(): string {
+  return STORE.acceptsReplies
+    ? `Si tienes dudas, responde este correo o escríbenos a ${STORE.contactEmail}.`
+    : `Si tienes dudas, escríbenos a ${STORE.contactEmail}.`;
+}
+
+function helpLineHtml(): string {
+  const mail = link(`mailto:${STORE.contactEmail}`, STORE.contactEmail);
+  return STORE.acceptsReplies
+    ? `Si tienes dudas, responde este correo o escríbenos a ${mail}.`
+    : `Si tienes dudas, escríbenos a ${mail}.`;
+}
+
 // ----- Pedido anulado (CorreoAnulacion, tweak motivo) -----
 
 /** Qué pasó con el dinero: devuelto (intento refunded), por devolver (pagado) o sin cargo */
@@ -360,11 +386,11 @@ function cancelMoney(order: EmailOrder): { title: string; text: string } {
   if (paid || order.paid_at) {
     const title = `Te vamos a devolver ${clp(paid?.amount ?? order.total)}`;
     // Transferencia (decisión 5 del dueño): la tienda no guarda datos bancarios del cliente; se los
-    // pide por correo. *Escríbenos a …*: el remitente no recibe respuestas (T8). Propuesta
+    // pide por correo (propuesta). *Respóndenos* solo con un buzón real (T8)
     if ((paid?.provider ?? order.payment_method) === "transfer") {
       return {
         title,
-        text: `Te lo devolvemos por transferencia. Escríbenos a ${STORE.contactEmail} con tu banco, el tipo de cuenta, el número de cuenta y tu RUT.`,
+        text: `Te lo devolvemos por transferencia. ${writeToUs()} con tu banco, el tipo de cuenta, el número de cuenta y tu RUT.`,
       };
     }
     return { title, text: "Lo devolvemos por el mismo medio con el que pagaste." };
@@ -373,7 +399,7 @@ function cancelMoney(order: EmailOrder): { title: string; text: string } {
     title: "No hicimos ningún cargo",
     text:
       order.payment_method === "transfer"
-        ? `Si ya transferiste, escríbenos a ${STORE.contactEmail} con el comprobante y te devolvemos el monto completo.`
+        ? `Si ya transferiste, ${lowerFirst(writeToUs())} con el comprobante y te devolvemos el monto completo.`
         : "No tienes nada más que hacer.",
   };
 }
@@ -404,7 +430,7 @@ export function orderCancelledEmail(order: EmailOrder, links: EmailLinks): Email
   }
   const rows = itemRows(order);
   const subject = `Anulamos tu pedido N.º ${order.order_number}`;
-  const help = `Si tienes dudas, escríbenos a ${STORE.contactEmail}.`;
+  const help = helpLine();
 
   return {
     to: order.contact_email,
@@ -418,7 +444,7 @@ export function orderCancelledEmail(order: EmailOrder, links: EmailLinks): Email
         box(COLOR.neutral, strongLine(money.title) + mutedLine(escapeHtml(money.text))),
         table(rows, true),
         button(links.store, "Volver a la tienda"),
-        mutedLine(`Si tienes dudas, escríbenos a ${link(`mailto:${STORE.contactEmail}`, STORE.contactEmail)}.`, "0"),
+        mutedLine(helpLineHtml(), "0"),
       ],
     }),
   };
@@ -464,7 +490,7 @@ export function lateRefundEmail(data: OrderEmailData): Email {
   const lines = [
     `Recibimos tu pago de ${formatCLP(data.total)} después de que venció el plazo del pedido N.º ${data.orderNumber}, y ya habíamos liberado los productos.`,
     "Te devolvimos el pago completo. Según tu banco, puede tardar unos días hábiles en verse en tu cuenta.",
-    `Si tienes dudas, escríbenos a ${STORE.contactEmail}.`,
+    helpLine(),
   ];
   const subject = `Te devolvimos el pago del pedido N.º ${data.orderNumber}`;
   return {

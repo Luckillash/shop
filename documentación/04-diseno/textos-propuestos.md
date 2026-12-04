@@ -11,7 +11,7 @@ estado: "vigente"
 
 > **Úsalo cuando:** necesitas el texto exacto de una pantalla, aviso o correo que no está en el canvas, o el dueño pide cambiar uno. Si el dueño cambia un texto, actualízalo aquí y en el código, y marca la tarea en la [hoja de ruta](../06-implementacion/hoja-de-ruta.md#tareas-del-dueño).
 
-Los textos definidos por el diseño están en [estados-y-mensajes.md](estados-y-mensajes.md) y en [templates.md](templates.md). Estos los propuso el agente. **Si el dueño no dice nada, quedan así.** Estado: T2, T3 y T6 ✅ aprobados (26-10-2026); T10, T12, T14, T17 y T18 ⏳ por revisar.
+Los textos definidos por el diseño están en [estados-y-mensajes.md](estados-y-mensajes.md) y en [templates.md](templates.md). Estos los propuso el agente. **Si el dueño no dice nada, quedan así.** Estado: T2, T3 y T6 ✅ aprobados (26-10-2026); T10, T12, T14, T17, T18 y T20 ⏳ por revisar.
 
 **Alternativas descartadas por el dueño** (no volver a proponerlas):
 - T2 (7.1): *Falta pagar $X…*, *El pago no se completó a tiempo…*, el plazo del banco en el reembolso, poner la causa antes del monto, *en los últimos 6 meses* con filtro, el estado vacío sin la frase del invitado, *Listo en la tienda* y *Se atrasó un poco…*.
@@ -221,3 +221,21 @@ La 7.8 no agrega textos a la interfaz. Lo que decidió el agente (D-033) y el du
 - **30 días sin actividad, no desde que se creó:** un invitado que vuelve con su carro abierto renueva la sesión y no se borra. Se cuenta la creación, el último ingreso o el último refresco de su sesión.
 - **Qué nunca se borra:** cuentas con correo (también el invitado que pidió crear su cuenta y no confirmó), admins y cualquiera con pedidos, cupones usados o registros en el historial.
 - **Mismo cron:** vencer pedidos y limpiar invitados corren por separado en la misma ejecución diaria; si uno falla, el otro sigue, y la respuesta es 500 para que se note en Vercel.
+
+## Fase 8 · Páginas de Ayuda
+
+**Estado:** T20 ⏳ (03-12-2026). Las 7 páginas muestran *Texto en revisión* hasta que el dueño las apruebe. Al aprobar una: quitar `draft` en su `page.tsx` y cambiar `updatedAt` por la fecha del día.
+
+Solo *Despacho y plazos* tiene diseño (template Contenido); su texto es el del artboard. Lo demás lo escribió el agente con las reglas de [reglas de negocio](../05-dominio/reglas-de-negocio.md) y lo que hace el código. **No es asesoría legal.**
+
+Lo que agregó o decidió el agente, para que el dueño lo confirme:
+
+- **Despacho y plazos:** filas nuevas en la tabla para el *Express, solo Región Metropolitana* ($4.990, día hábil siguiente si pagas antes de las 14:00) y el *Retiro en Local Tajamar* (gratis, desde el día hábil siguiente), que el dueño agregó después del diseño. Nota: *el despacho gratis se calcula sobre el total de los productos con el descuento del cupón, y no aplica al express*. Sección *Retiro en tienda* con la dirección, el horario y *Te avisamos por correo cuando esté listo*. La entrega entre 9:00 y 20:00 va en *¿Qué pasa si no hay nadie en casa?*. Se mantuvo la pregunta del diseño *¿Mi pedido llega en una sola entrega?* (*si un producto sale de otra bodega… el segundo envío no tiene costo*): confirmar que es real.
+- **Cambios y devoluciones** (propuestas): producto *sin uso, con su embalaje original y sus accesorios*; el cliente escribe al correo y recibe los pasos; **el despacho de vuelta lo paga la tienda si hay falla o error, y el cliente si es un cambio por gusto** (o lo trae gratis a Local Tajamar); garantía legal de 6 meses (reparación, cambio o devolución); anular un pedido que no ha salido escribiendo al correo.
+- **Preguntas frecuentes:** compra como invitado, medios de pago, pago rechazado, transferencia no hecha a tiempo, cupones, despacho, retiro, seguimiento, cambios, contraseña olvidada y eliminar la cuenta. No hay pregunta sobre la boleta (sin proveedor, D-012).
+- **Contacto:** solo el correo, el retiro y la razón social. **Sin teléfono ni WhatsApp** (el dueño no ha dado uno).
+- **Nosotros:** borrador mínimo con la frase del footer; no inventa historia. Lo ideal es que el dueño escriba el suyo.
+- **Términos y condiciones:** quiénes somos, cuenta, precios en pesos con IVA incluido, el precio al confirmar es el que vale, reserva del stock (30 minutos con tarjeta o Flow, 48 horas con transferencia), anulación por falta de stock con devolución, medios de pago (la tienda no ve los datos de la tarjeta), despacho, cambios y garantía, cupones (uno por pedido, no canjeables por dinero), opiniones (con pedido entregado, firmadas *Nombre · Comuna*, se pueden ocultar las ofensivas), Ley 19.496 y Sernac, cambios a los términos. **Falta el domicilio legal** de la empresa.
+- **Política de privacidad:** responsable, datos que se guardan (pedido, cuenta, pago sin datos de tarjeta, IP para limitar intentos), para qué, con quién (Transbank, Flow, el transportista, Supabase, Vercel, Resend; algunos fuera de Chile), cookies (solo sesión, carro en el navegador y comuna; sin publicidad ni seguimiento), plazos (pedidos según la ley tributaria; invitados sin pedidos se borran a los 30 días sin actividad, **que solo es cierto con T18 activado**), derechos (acceso, corrección, eliminación, oposición) por correo. Si se agrega analítica, newsletter u otro servicio que reciba datos, actualizarla. Un abogado debe revisarla con la Ley 21.719, que reforma la 19.628.
+- **Aviso *Texto en revisión*** (`Notice warning`): *Este texto es provisional y puede cambiar antes de que abramos la tienda.*
+- **Menú de Ayuda:** el del template más *Política de privacidad* y *Nosotros*, que enlaza el footer. *Ayuda* en las migas lleva a Preguntas frecuentes (no hay página índice).

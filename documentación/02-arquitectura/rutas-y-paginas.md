@@ -27,7 +27,7 @@ Las URL están en español. Existen `/api/health` y, desde la fase 3 (2026-10-24
 | `/ingresar` | Ingresar o crear cuenta | Supabase Auth | No | ✅ Formularios con Server Actions; `?volver=` (solo rutas internas, `safeNext`); `?favorito=<id>` (7.5): aviso y el producto se guarda al ingresar |
 | `/ingresar/recuperar` | (sin template) *¿Olvidaste tu contraseña?* | Supabase Auth | No | ✅ Pide el correo; `?error=enlace` si el enlace venció |
 | `/ingresar/nueva-contrasena` | (sin template) Contraseña nueva | Supabase Auth | Sí (sesión de recuperación) | ✅ Destino del enlace del correo, después de `/auth/confirm` |
-| `/ayuda/[slug]` | Página de contenido | Contenido estático (MDX o TS) | No | Estático |
+| `/ayuda/<página>` | Página de contenido | Texto en el propio `page.tsx` (una carpeta por página: `despacho`, `cambios-y-devoluciones`, `preguntas-frecuentes`, `terminos`, `privacidad`, `contacto`, `nosotros`), con `HelpPage` de `src/components/help/` y el menú de `src/lib/help/pages.ts` | No | ✅ Estático (○). `/ayuda` redirige a Preguntas frecuentes (`next.config.ts`) |
 
 ## Checkout y pago (layout reducido)
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { STORE } from "@/lib/store";
 
 // Correo transaccional con Resend (API REST, sin SDK). Sin RESEND_API_KEY no se envía nada y
 // queda un aviso en el log: el pedido no depende del correo. Llamar dentro de after() para no
@@ -20,6 +21,8 @@ export async function sendEmail(email: Email): Promise<string | null> {
       body: JSON.stringify({
         from: process.env.EMAIL_FROM?.trim() || "Almacén <pedidos@mail.audazia.dev>",
         to: [email.to],
+        // El remitente no tiene buzón: las respuestas van al de la tienda, si hay uno real (T8)
+        ...(STORE.acceptsReplies ? { reply_to: STORE.contactEmail } : {}),
         subject: email.subject,
         html: email.html,
         text: email.text,
