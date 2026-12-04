@@ -206,7 +206,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
 | Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px | 👥 | 🟠 |
 | Revisar los correos que recibe el cliente (confirmación, transferencia, despacho, anulación, confirmación de cuenta; sin buzón propio, en maildrop.cc, trampa 80) | 👤 | 🟠 |
-| Opinar como invitado **con** un pedido pagado (crear la cuenta desde el modal): no se probó de punta a punta en la 7.6 | 🤖 | 🟢 |
+| ✅ Opinar como invitado **con** un pedido pagado (04-12-2026, pedido 1077): crear la cuenta desde el modal → confirmar el correo → *Puedes opinar cuando recibas este producto* → entregado → opinión publicada con *Prueba · Providencia* y *Compra verificada*. Reseña borrada al terminar ([avance](../08-estado/avance.md)) | 🤖 | 🟢 |
 
 ## Mejoras para después (sin fase)
 
