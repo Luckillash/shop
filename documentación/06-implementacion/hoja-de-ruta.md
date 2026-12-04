@@ -179,7 +179,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 |---|---|---|
 | ✅ **Base de datos compartida:** el dueño decidió seguir con un solo proyecto, `nswchmyzgcutyehhuche`, que es el de producción (04-12-2026, D-038). No habrá un proyecto aparte para desarrollo. Antes de abrir hay que borrar los datos de prueba (fila siguiente) | 👥 | 🔴 |
 | **Borrar los usuarios y pedidos de prueba** (pasos en el checklist, *Base de datos*) | 👥 | 🔴 |
-| Activar **Leaked password protection** | 👤 | 🔴 |
+| ✅ **Leaked password protection** activa (04-12-2026, el dueño). Comprobado con `get_advisors`: el aviso ya no aparece | 👤 | 🔴 |
 | **Respaldos** y revisar el plan de Supabase (límites de Auth, base y almacenamiento) | 👤 | 🔴 |
 | ✅ **Require current password when updating** activa desde el 04-12-2026 (D-037), en vez de *Secure password change*, que rompe la cuenta del invitado con una sesión de más de 24 h. Datos personales pide *Contraseña actual* (`70d2725`); probado por el dueño en `audazia.dev`: la actual equivocada da el error y la correcta cambia la contraseña | 👥 | 🟠 |
 | ✅ **Captcha** con Turnstile: activo desde el 04-12-2026 (D-035). Widget, variable en Vercel, *Secret key* en Supabase, prueba en `audazia.dev` y Cloudflare en la política de privacidad | 👥 | 🟠 |
@@ -194,7 +194,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | **Pagos en sandbox sobre un sitio público:** no anunciar el sitio hasta tener las credenciales de producción | 🔴 |
 | ✅ `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`: **no aplica en Vercel** (04-12-2026, D-041). Next la genera en el build y la deja en la salida, así que todas las instancias de un despliegue usan la misma. Solo haría falta si se sale de Vercel a varios servidores con builds distintos | — |
 | **Monitoreo:** revisar *Observability* de Vercel después de las primeras compras (y, si se quiere, un servicio de uptime sobre la página de inicio) | 🟠 |
-| `get_advisors` (seguridad y rendimiento) justo antes de publicar. **Corrido el 04-12-2026: sin errores**, solo los avisos ya aceptados ([seguridad RLS](../03-base-de-datos/seguridad-rls.md)), *Leaked password protection* (👤, fila de Supabase), 7 índices sin uso (normal con poco tráfico) y *Auth DB connections* fijo en 10 (INFO: solo importa si se agranda la instancia). Repetirlo antes de abrir | 🟠 |
+| `get_advisors` (seguridad y rendimiento) justo antes de publicar. **Corrido el 04-12-2026: sin errores**, solo los avisos ya aceptados ([seguridad RLS](../03-base-de-datos/seguridad-rls.md)), 7 índices sin uso (normal con poco tráfico) y *Auth DB connections* fijo en 10 (INFO: solo importa si se agranda la instancia). Repetirlo antes de abrir | 🟠 |
 
 ### Verificación final (antes de abrir)
 
@@ -207,7 +207,7 @@ Siguen la numeración de la fase 7 (T1–T7 y T15 ✅; T13, T16 y T19 eran solo 
 | Compra como invitado y con cuenta, en escritorio y en un celular real; un correo de transferencia llega con la llave de producción | 👥 | 🔴 |
 | ✅ Rate limiting en producción (M14): el cupón inexistente número 11 en 10 minutos queda bloqueado. Repetido el 04-12-2026 en `audazia.dev` con Playwright: del 1 al 10, *no es válido*; el 11, *Hiciste muchos intentos*; `rate_limits` con una clave y 10 intentos | 🤖 | 🔴 |
 | Seed de prueba fuera de la base de producción y caché de Next invalidada después de cargar el catálogo real (trampa 47) | 🤖 | 🔴 |
-| Revisar las alertas abiertas de `payment_alerts` (hoy la `refund_failed` del 1042) y definir quién las atiende | 👤 | 🟠 |
+| ✅ Alertas de `payment_alerts`: **las atiende el dueño** (04-12-2026), desde *Necesitan una acción* en `/admin`. La única abierta, la `refund_failed` del 1042, es de prueba y se va con los datos de prueba | 👤 | 🟠 |
 | ✅ Revisión visual de todas las pantallas en claro y oscuro, a 1280 y 390 px (04-12-2026): 53 pantallas y estados × 4 variantes, con chequeos automáticos (sin desborde, sin texto bajo AA, sin errores de consola). Un arreglo: la lista de `/admin` ensanchaba la página en móvil (trampa 112). Detalle y mejoras menores en el [avance](../08-estado/avance.md) | 🤖 | 🟠 |
 | **Repetir la revisión visual con las fotos reales** (después de `next/image`, D-015): las imágenes cambian el alto de las tarjetas, la Ficha y el tema oscuro (hoy son *placeholders* claros). A 1280 y 390 px, claro y oscuro, y además **en un celular real** (el zoom, el teclado y el widget de Turnstile no se ven igual en Playwright). Cómo rehacer el spec: [avance](../08-estado/avance.md) | 👥 | 🟠 |
 | Revisar los correos que recibe el cliente (confirmación, transferencia, despacho, anulación, confirmación de cuenta; sin buzón propio, en maildrop.cc, trampa 80) | 👤 | 🟠 |
